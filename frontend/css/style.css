@@ -221,6 +221,29 @@ details.faq-item[open] .faq-chevron {
   border-color: #e2e9e5;
   box-shadow: 0 2px 12px rgb(25 57 38 / 3%);
 }
+.site-header-inner {
+  width: min(100% - 32px, 1320px);
+  height: 60px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  column-gap: 28px;
+}
+.site-header-inner > a { justify-self: start; }
+.site-header-inner > nav { justify-self: center; gap: 30px; }
+.site-header-inner > div { justify-self: end; }
+.site-header-inner .micar-brand { font-size: 27px; }
+.site-header-inner #user-menu-btn { gap: 8px; padding: 4px 10px 4px 5px; }
+.site-header-inner #user-menu-btn > span:first-child { width: 30px; height: 30px; }
+@media (max-width: 767px) {
+  .site-header-inner {
+    width: calc(100% - 32px);
+    height: 56px;
+    display: flex;
+    justify-content: space-between;
+  }
+}
 .customer header nav a {
   transition: color 160ms ease;
 }

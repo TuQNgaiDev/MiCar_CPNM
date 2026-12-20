@@ -77,12 +77,12 @@
 
     mount.innerHTML = `
       <header class="sticky top-0 z-40 bg-white border-b border-neutral-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
+        <div class="site-header-inner">
           <a href="index.html" class="flex items-center gap-2 shrink-0">
             <span class="micar-brand">Mi<span>Car</span></span>
           </a>
 
-          <nav class="hidden md:flex items-center gap-7" aria-label="Điều hướng chính">
+          <nav class="site-header-nav hidden md:flex items-center gap-7" aria-label="Điều hướng chính">
             ${navItem("index.html", "Trang chủ", "home")}
             ${navItem("vehicles.html", "Thuê xe", "vehicles")}
             ${navItem("my-bookings.html", "Đơn của tôi", "bookings")}
