@@ -1,0 +1,34 @@
+{
+  "cities": [
+    {
+      "id": "hn",
+      "name": "Hà Nội",
+      "shortName": "Hà Nội",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/a/a9/Hanoi%2C_Vietnam_%2812036409636%29.jpg"
+    },
+    {
+      "id": "dn",
+      "name": "Đà Nẵng",
+      "shortName": "Đà Nẵng",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Dragon_Bridge%2C_Da_Nang_during_day_-_20230819.jpg"
+    },
+    {
+      "id": "hcm",
+      "name": "TP. Hồ Chí Minh",
+      "shortName": "TP.HCM",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/2/20/Ho_Chi_Minh_City%2C_Saigon%2C_Vietnam_%2849579093048%29.jpg"
+    }
+  ],
+  "faqs": [],
+  "site": {
+    "companyName": "MiCar",
+    "phone": "",
+    "email": "",
+    "hours": "",
+    "address": "",
+    "registration": "",
+    "officeHn": "",
+    "officeDn": "",
+    "officeHcm": ""
+  }
+}

@@ -1,0 +1,129 @@
+<?php
+declare(strict_types=1);
+$localConfig = dirname(__DIR__) . "/.env";
+if (is_file($localConfig)) {
+    $settings = parse_ini_file($localConfig, false, INI_SCANNER_RAW);
+    if ($settings === false) {
+        throw new RuntimeException("Không đọc được cấu hình .env.");
+    }
+    foreach ($settings as $key => $value) {
+        if (str_starts_with($key, "MICAR_") && getenv($key) === false) {
+            putenv($key . "=" . $value);
+        }
+    }
+}
+date_default_timezone_set("Asia/Ho_Chi_Minh");
+session_start([
+    "cookie_httponly" => true,
+    "cookie_samesite" => "Lax",
+    "cookie_secure" => !empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off",
+    "use_strict_mode" => true,
+]);
+function db(): PDO
+{
+    static $connection;
+    return $connection ??= new PDO(
+        getenv("MICAR_DSN") ?: "pgsql:host=/tmp;dbname=micar",
+        getenv("MICAR_DB_USER") ?: null,
+        getenv("MICAR_DB_PASSWORD") ?: null,
+        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION],
+    );
+}
+function query(string $sql, array $params = []): PDOStatement
+{
+    $statement = db()->prepare($sql);
+    $statement->execute($params);
+    return $statement;
+}
+function respond(array $data, int $status = 200): never
+{
+    http_response_code($status);
+    header("Content-Type: application/json; charset=utf-8");
+    header("Cache-Control: no-store");
+    echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    exit();
+}
+function fail(string $message, int $status = 422): never
+{
+    respond(["ok" => false, "message" => $message], $status);
+}
+function currentUser(): ?array
+{
+    if (empty($_SESSION["uid"])) {
+        return null;
+    }
+    $row = query("SELECT * FROM users WHERE id=?", [$_SESSION["uid"]])->fetch(
+        PDO::FETCH_ASSOC,
+    );
+    if (!$row) {
+        return null;
+    }
+    if ((int) ($_SESSION["authVersion"] ?? 0) !== (int) $row["auth_version"]) {
+        unset($_SESSION["uid"], $_SESSION["authVersion"]);
+        return null;
+    }
+    return array_merge(json_decode($row["profile"], true), [
+        "id" => (string) $row["id"],
+        "email" => $row["email"],
+        "phone" => $row["phone"],
+        "role" => $row["role"],
+    ]);
+}
+function requireUser(bool $staff = false): array
+{
+    $user = currentUser();
+    if (!$user) {
+        fail("Bạn cần đăng nhập.", 401);
+    }
+    if ($staff && !in_array($user["role"], ["admin", "staff"], true)) {
+        fail("Bạn không có quyền thực hiện.", 403);
+    }
+    return $user;
+}
+function requireAdmin(): array
+{
+    $user = requireUser();
+    if ($user["role"] !== "admin") {
+        fail("Chỉ quản trị viên có quyền thực hiện.", 403);
+    }
+    return $user;
+}
+function required(array $data, array $fields): void
+{
+    foreach ($fields as $field) {
+        $value = $data[$field] ?? null;
+        if (
+            $value === null ||
+            (is_array($value)
+                ? count($value) === 0
+                : trim((string) $value) === "")
+        ) {
+            fail("Thiếu thông tin $field.");
+        }
+    }
+}
+function expireBookings(): void
+{
+    query(
+        "WITH expired AS (UPDATE bookings SET status='expired' WHERE status='pending' AND expires_at<=now() RETURNING id) INSERT INTO booking_events(booking_id,action) SELECT id,'expired' FROM expired",
+    );
+}
+function bookingView(array $row): array
+{
+    return array_merge(json_decode($row["data"], true), [
+        "id" => $row["id"],
+        "userId" => (string) $row["user_id"],
+        "status" => $row["status"],
+        "expiresAt" => $row["expires_at"],
+        "createdAt" => $row["created_at"],
+        "vehicle" => isset($row["vehicle_data"])
+            ? json_decode($row["vehicle_data"], true)
+            : null,
+        "paymentStatus" => $row["payment_status"],
+        "deliveryStatus" => $row["delivery_status"],
+        "cancelRequested" => (bool) $row["cancel_requested"],
+        "assignedTo" => isset($row["assigned_to"])
+            ? (string) $row["assigned_to"]
+            : null,
+    ]);
+}

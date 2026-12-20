@@ -1,0 +1,11 @@
+PASS registration, server pricing, conflict, ownership, cancellation, expiry, profile privilege protection, staff authorization, review eligibility, logout.
+PASS staff lifecycle, duplicate deposit protection, completed-trip review, duplicate review rejection, contact persistence.
+PASS confirmed cancellation request, manual refund, duplicate refund protection.
+PASS three roles, admin-only APIs, assignment ownership, duplicate acceptance, staff cancellation denial, customer receipt and last self-role protection.
+PASS admin assignment, reassignment and revoked worker access.
+PASS REG-01 full prepayment refund includes balance and deposit.
+PASS REG-02 stale price rejected, updated quote must be accepted.
+PASS REG-03 delivery, handover, customer receipt and settlement guards.
+PASS REG-04 identity numbers and both document photos required.
+PASS REG-05 new cancellation request clears the previous response.
+PASS REG-06 refund tier uses request time and cancellation reasons remain in history.

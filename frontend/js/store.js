@@ -1,0 +1,315 @@
+// MiCar — API client, session cache, formatting and notifications.
+(function () {
+  window.MICAR_DATA = {
+    vehicles: [],
+    cities: [],
+    promos: [],
+    reviews: [],
+    faqs: [],
+  };
+  // Escape HTML to avoid XSS when rendering user inputs
+  function escapeHTML(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function formatVND(amount) {
+    const num = Math.round(Number(amount) || 0);
+    return num.toLocaleString("vi-VN") + "đ";
+  }
+
+  function formatShortPrice(amount) {
+    const num = Number(amount) || 0;
+    if (num >= 1000000) {
+      const tr = num / 1000000;
+      const fixed =
+        tr % 1 === 0 ? tr.toFixed(0) : tr.toFixed(2).replace(/0$/, "");
+      return fixed + "tr";
+    }
+    return Math.round(num / 1000) + "K";
+  }
+
+  function formatDateVN(isoDate) {
+    if (!isoDate) return "";
+    const parts = String(isoDate).split("-");
+    if (parts.length !== 3) return isoDate;
+    return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  }
+
+  function toISODate(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function getDefaultDates() {
+    const start = new Date();
+    start.setDate(start.getDate() + 1);
+    const end = new Date();
+    end.setDate(end.getDate() + 3);
+    return { pickupDate: toISODate(start), returnDate: toISODate(end) };
+  }
+
+  function calcRentalDays(pickupDate, returnDate) {
+    if (!pickupDate || !returnDate) return 1;
+    const d1 = new Date(pickupDate + "T00:00:00");
+    const d2 = new Date(returnDate + "T00:00:00");
+    const diff = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+    return diff >= 1 ? diff : 1;
+  }
+
+  function validatePromo(code, subtotal, days) {
+    const clean = String(code || "")
+      .trim()
+      .toUpperCase();
+    if (!clean) return { valid: false, discount: 0, message: "" };
+    const promo = (window.MICAR_DATA.promos || []).find(
+      (p) => p.code === clean,
+    );
+    const parts = promo?.validUntil?.split("/");
+    const expired =
+      parts &&
+      new Date(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0]) + 1) <=
+        new Date();
+    if (!promo || expired) {
+      return {
+        valid: false,
+        discount: 0,
+        message: "Mã giảm giá không tồn tại hoặc đã hết hạn.",
+      };
+    }
+    if (promo.minDays && days < promo.minDays) {
+      return {
+        valid: false,
+        discount: 0,
+        message: `Mã ${promo.code} áp dụng cho đơn thuê từ ${promo.minDays} ngày trở lên.`,
+      };
+    }
+    let discount = 0;
+    if (promo.discountPercent) {
+      discount = Math.round((subtotal * promo.discountPercent) / 100);
+      if (promo.maxDiscount) discount = Math.min(discount, promo.maxDiscount);
+    } else if (promo.discountFixed) {
+      discount = promo.discountFixed;
+    }
+    return {
+      valid: true,
+      code: promo.code,
+      discount,
+      message: `Đã áp dụng mã ${promo.code} (-${formatVND(discount)})`,
+    };
+  }
+
+  // Toast helper
+  function showToast(message, type = "success") {
+    let container = document.getElementById("toast-container");
+    if (!container) {
+      container = document.createElement("div");
+      container.id = "toast-container";
+      document.body.appendChild(container);
+    }
+    const toast = document.createElement("div");
+    const toneClass =
+      type === "error"
+        ? "bg-red-700 text-white border-red-800"
+        : type === "info"
+          ? "bg-neutral-900 text-white border-neutral-800"
+          : "bg-neutral-900 text-white border-neutral-800";
+    const dotClass =
+      type === "error"
+        ? "bg-red-300"
+        : type === "info"
+          ? "bg-sky-300"
+          : "bg-emerald-400";
+
+    toast.className = `toast-item flex items-center gap-2.5 px-4 py-3 rounded-lg border text-sm font-medium shadow-lg ${toneClass}`;
+    toast.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0 ${dotClass}"></span><span>${escapeHTML(
+      message,
+    )}</span>`;
+    container.appendChild(toast);
+
+    setTimeout(() => {
+      toast.style.opacity = "0";
+      toast.style.transition = "opacity 180ms ease";
+      setTimeout(() => toast.remove(), 200);
+    }, 3000);
+  }
+
+  let currentUser = null;
+  let bookings = [];
+  let csrf = "";
+  async function api(action, payload) {
+    const response = await fetch(
+      "api/index.php?action=" + encodeURIComponent(action),
+      {
+        method: payload === undefined ? "GET" : "POST",
+        headers:
+          payload === undefined
+            ? {}
+            : { "Content-Type": "application/json", "X-CSRF-Token": csrf },
+        credentials: "same-origin",
+        body: payload === undefined ? undefined : JSON.stringify(payload),
+      },
+    );
+    const result = await response.json();
+    if (!response.ok) {
+      const error=new Error(result.message || 'Không thể xử lý yêu cầu.');
+      error.status=response.status;error.data=result;throw error;
+    }
+    return result;
+  }
+  async function initialize() {
+    const result = await api("bootstrap");
+    csrf = result.csrf;
+    currentUser = result.user;
+    Object.assign(window.MICAR_DATA, result.catalog);
+    document.querySelectorAll("[data-site]").forEach((element) => {
+      element.textContent =
+        window.MICAR_DATA.site?.[element.dataset.site] || "Chưa cập nhật";
+    });
+    if (currentUser) bookings = (await api("bookings")).bookings;
+  }
+  function getCurrentUser() {
+    return currentUser;
+  }
+  async function login(identifier, password) {
+    try {
+      const result = await api("login", { identifier, password });
+      currentUser = result.user;
+      bookings = (await api("bookings")).bookings;
+      return result;
+    } catch (error) {
+      return { ok: false, message: error.message };
+    }
+  }
+  async function register(payload) {
+    try {
+      const result = await api("register", payload);
+      currentUser = result.user;
+      return result;
+    } catch (error) {
+      return { ok: false, message: error.message };
+    }
+  }
+  async function logout() {
+    await api("logout", {});
+    currentUser = null;
+    bookings = [];
+  }
+  async function updateProfile(patch) {
+    try {
+      const result = await api("updateProfile", patch);
+      currentUser = result.user;
+      return result;
+    } catch (error) {
+      return { ok: false, message: error.message };
+    }
+  }
+  async function changePassword(currentPassword, newPassword) {
+    try {
+      return await api("changePassword", { currentPassword, newPassword });
+    } catch (error) {
+      return { ok: false, message: error.message };
+    }
+  }
+  function getBookings() {
+    return bookings;
+  }
+  async function createBooking(data) {
+    if(data.totalAmount===undefined || data.depositAmount===undefined) {
+      const result=await api('quote',data);data={...data,...result.quote};
+    }
+    const result = await api("createBooking", data);
+    bookings.unshift(result.booking);
+    return result.booking;
+  }
+  async function cancelBooking(id, reason) {
+    await api("cancelBooking", { id, reason });
+    bookings = (await api("bookings")).bookings;
+    return true;
+  }
+  function getReviewsByCar(car) {
+    return (window.MICAR_DATA.reviews || [])
+      .filter((review) => review.car_id === car.id)
+      .map((review) => ({
+        ...review,
+        date: new Date(review.date).toLocaleDateString("vi-VN"),
+      }));
+  }
+  async function addReview(carId, review) {
+    await api("review", { carId, ...review });
+    const result = await api("bootstrap");
+    window.MICAR_DATA.reviews = result.catalog.reviews;
+  }
+  function getCarById(id) {
+    return (
+      window.MICAR_DATA.vehicles.find((car) => car.id === id) ||
+      bookings.find((booking) => booking.carId === id)?.vehicle ||
+      null
+    );
+  }
+  async function saveContactMessage(data) {
+    return (await api("contact", data)).entry;
+  }
+
+  async function uploadDocument(kind, file) {
+    const form = new FormData();
+    form.append("kind", kind);
+    form.append("document", file);
+    const response = await fetch("api/index.php?action=documents", {
+      method: "POST",
+      headers: { "X-CSRF-Token": csrf },
+      body: form,
+      credentials: "same-origin",
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.message);
+    return result;
+  }
+  async function uploadVehiclePhoto(file) {
+    const form = new FormData();
+    form.append("photo", file);
+    const response = await fetch("api/index.php?action=vehiclePhoto", {
+      method: "POST",
+      headers: { "X-CSRF-Token": csrf },
+      credentials: "same-origin",
+      body: form,
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.message);
+    return result.url;
+  }
+  window.MiCar = {
+    uploadVehiclePhoto,
+    uploadDocument,
+    initialize,
+    api,
+    escapeHTML,
+    formatVND,
+    formatShortPrice,
+    formatDateVN,
+    toISODate,
+    getDefaultDates,
+    calcRentalDays,
+    validatePromo,
+    showToast,
+    getCurrentUser,
+    login,
+    register,
+    logout,
+    updateProfile,
+    changePassword,
+    getBookings,
+    createBooking,
+    cancelBooking,
+    getReviewsByCar,
+    addReview,
+    getCarById,
+    saveContactMessage,
+  };
+})();

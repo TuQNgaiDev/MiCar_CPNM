@@ -1,0 +1,10 @@
+PASS registration, server pricing, conflict, ownership, cancellation, expiry, profile privilege protection, staff authorization, review eligibility, logout.
+PASS staff lifecycle, duplicate deposit protection, completed-trip review, duplicate review rejection, contact persistence.
+PASS confirmed cancellation request, manual refund, duplicate refund protection.
+PASS three roles, admin-only APIs, assignment ownership, duplicate acceptance, staff cancellation denial, customer receipt and last self-role protection.
+PASS admin assignment, reassignment and revoked worker access.
+PASS content settings round-trip, FAQ validation, role protection, local photo upload, vehicle create/edit/archive and computed statistics.
+PASS support ticket ownership/private notes, customer-visible reply, cancellation rejection and authorized booking history.
+PASS administrator reauthentication for reset, old-password rejection and session revocation after password reset/change.
+PASS backend promotion lookup, minimum days, discount cap and disabled-code rejection.
+PASS unlimited discount cap matches frontend preview and conflicting discount types are rejected.

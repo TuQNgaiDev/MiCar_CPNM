@@ -1,0 +1,3 @@
+PASS browser three-role lifecycle: customer booking, staff acceptance/deposit/handover, customer receipt, balance collection, completion. Test car disabled.
+PASS browser stale-price warning, updated summary, second explicit confirmation and correct booking total.
+PASS browser stale-price warning, updated summary, second explicit confirmation and correct booking total.

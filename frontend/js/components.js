@@ -1,0 +1,347 @@
+// MiCar - Reusable UI components (Header, Footer, Car Card, Icons)
+(function () {
+  const esc = (s) => window.MiCar.escapeHTML(s);
+
+  const ICONS = {
+    pin: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-4.5 7-11a7 7 0 1 0-14 0c0 6.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>`,
+    star: `<svg class="w-4 h-4 shrink-0 text-amber-400 fill-amber-400" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.96a1 1 0 0 0 .95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.367 2.447a1 1 0 0 0-.364 1.118l1.287 3.96c.3.921-.755 1.688-1.54 1.118l-3.366-2.447a1 1 0 0 0-1.176 0l-3.366 2.447c-.784.57-1.838-.197-1.539-1.118l1.287-3.96a1 1 0 0 0-.364-1.118L2.063 9.387c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 0 0 .95-.69l1.286-3.96Z"/></svg>`,
+    bolt: `<svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M11.3 1.046A1 1 0 0 1 12 2v5h4a1 1 0 0 1 .82 1.573l-7 10A1 1 0 0 1 8 18v-5H4a1 1 0 0 1-.82-1.573l7-10a1 1 0 0 1 1.12-.38Z"/></svg>`,
+    check: `<svg class="w-4 h-4 shrink-0 text-[#10a352]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7"/></svg>`,
+    menu: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>`,
+    chevronDown: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>`,
+    logo: `<svg class="w-7 h-7 shrink-0" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#10a352"/><path d="M7.5 19.5h17l-2.1-5.8a2 2 0 0 0-1.9-1.2h-9a2 2 0 0 0-1.9 1.2L7.5 19.5Z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M7.5 19.5v3h2.5v-1.5h12V22.5h2.5v-3" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11" cy="17.5" r="1" fill="#fff"/><circle cx="21" cy="17.5" r="1" fill="#fff"/></svg>`,
+  };
+
+  function getInitials(name) {
+    if (!name) return "U";
+    const parts = name.trim().split(/\s+/);
+    if (parts.length === 1) return parts[0][0].toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  function renderHeader(activePage) {
+    const mount = document.getElementById("site-header");
+    if (!mount) return;
+    const user = window.MiCar.getCurrentUser();
+
+    const navItem = (href, label, key) => {
+      const isActive = activePage === key;
+      return `<a href="${href}" class="text-sm font-medium transition-colors whitespace-nowrap ${
+        isActive ? "text-[#10a352]" : "text-neutral-700 hover:text-neutral-950"
+      }">${label}</a>`;
+    };
+
+    const authDesktop = user
+      ? `
+        <div class="relative" id="user-menu-wrap">
+          <button id="user-menu-btn" type="button" class="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full border border-neutral-200 hover:border-neutral-300 bg-white transition-colors">
+            <span class="w-7 h-7 rounded-full bg-[#10a352] text-white text-xs font-semibold flex items-center justify-center">${esc(getInitials(user.fullName))}</span>
+            <span class="text-sm font-medium text-neutral-800 max-w-[130px] truncate">${esc(user.fullName)}</span>
+            ${ICONS.chevronDown}
+          </button>
+          <div id="user-menu-panel" class="hidden absolute right-0 mt-2 w-56 rounded-xl bg-white border border-neutral-200 shadow-lg py-1.5 z-50">
+            <div class="px-3.5 py-2 border-b border-neutral-100">
+              <p class="text-sm font-semibold text-neutral-900 truncate">${esc(user.fullName)}</p>
+              <p class="text-xs text-neutral-500 truncate">${esc(user.email)}</p>
+            </div>
+            ${["admin", "staff"].includes(user.role) ? '<a href="staff.html" class="block px-3.5 py-2 text-sm font-semibold text-[#10a352] hover:bg-emerald-50">' + (user.role === "admin" ? "Trang Admin" : "Trang Nhân viên") + "</a>" : ""}
+            <a href="profile.html" class="block px-3.5 py-2 text-sm text-neutral-700 hover:bg-neutral-50">Thông tin cá nhân</a>
+            <a href="my-bookings.html" class="block px-3.5 py-2 text-sm text-neutral-700 hover:bg-neutral-50">Đơn thuê của tôi</a>
+            <div class="border-t border-neutral-100 mt-1 pt-1">
+              <button type="button" data-action="logout" class="w-full text-left px-3.5 py-2 text-sm text-red-600 hover:bg-red-50">Đăng xuất</button>
+            </div>
+          </div>
+        </div>
+      `
+      : `
+        <a href="register.html" class="text-sm font-medium text-neutral-800 hover:text-neutral-950 px-3 py-2 rounded-lg transition-colors whitespace-nowrap">Đăng ký</a>
+        <a href="login.html" class="text-sm font-semibold text-neutral-900 border border-neutral-900 hover:bg-neutral-900 hover:text-white px-4 py-2 rounded-lg transition-colors whitespace-nowrap">Đăng nhập</a>
+      `;
+
+    const authMobile = user
+      ? `
+        <div class="pt-3 mt-3 border-t border-neutral-100 flex flex-col gap-1">
+          <p class="px-3 py-1 text-xs font-semibold text-neutral-500 uppercase tracking-wide">${esc(user.fullName)}</p>
+          ${["admin", "staff"].includes(user.role) ? '<a href="staff.html" class="px-3 py-2.5 text-sm font-semibold text-[#10a352] rounded-lg hover:bg-emerald-50">' + (user.role === "admin" ? "Trang Admin" : "Trang Nhân viên") + "</a>" : ""}
+          <a href="profile.html" class="px-3 py-2.5 text-sm font-medium text-neutral-800 rounded-lg hover:bg-neutral-100">Thông tin cá nhân</a>
+          <a href="my-bookings.html" class="px-3 py-2.5 text-sm font-medium text-neutral-800 rounded-lg hover:bg-neutral-100">Đơn thuê của tôi</a>
+          <button type="button" data-action="logout" class="text-left px-3 py-2.5 text-sm font-medium text-red-600 rounded-lg hover:bg-red-50">Đăng xuất</button>
+        </div>
+      `
+      : `
+        <div class="pt-3 mt-3 border-t border-neutral-100 grid grid-cols-2 gap-2 px-1">
+          <a href="register.html" class="text-center text-sm font-medium border border-neutral-300 text-neutral-800 py-2.5 rounded-lg">Đăng ký</a>
+          <a href="login.html" class="text-center text-sm font-semibold bg-[#10a352] text-white py-2.5 rounded-lg">Đăng nhập</a>
+        </div>
+      `;
+
+    mount.innerHTML = `
+      <header class="sticky top-0 z-40 bg-white border-b border-neutral-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
+          <a href="index.html" class="flex items-center gap-2 shrink-0">
+            <span class="micar-brand">Mi<span>Car</span></span>
+          </a>
+
+          <nav class="hidden md:flex items-center gap-7" aria-label="Điều hướng chính">
+            ${navItem("index.html", "Trang chủ", "home")}
+            ${navItem("vehicles.html", "Thuê xe", "vehicles")}
+            ${navItem("my-bookings.html", "Đơn của tôi", "bookings")}
+            ${navItem("contact.html", "Liên hệ", "contact")}
+          </nav>
+
+          <div class="hidden md:flex items-center gap-2 shrink-0">
+            ${authDesktop}
+          </div>
+
+          <button id="mobile-menu-btn" type="button" class="md:hidden p-2 rounded-lg text-neutral-700 hover:bg-neutral-100" aria-label="Mở menu" aria-expanded="false">
+            ${ICONS.menu}
+          </button>
+        </div>
+
+        <div id="mobile-menu-panel" class="hidden md:hidden border-t border-neutral-200 bg-white px-4 py-3">
+          <nav class="flex flex-col gap-1">
+            <a href="index.html" class="px-3 py-2.5 text-sm font-medium rounded-lg ${activePage === "home" ? "bg-emerald-50 text-[#10a352]" : "text-neutral-800 hover:bg-neutral-100"}">Trang chủ</a>
+            <a href="vehicles.html" class="px-3 py-2.5 text-sm font-medium rounded-lg ${activePage === "vehicles" ? "bg-emerald-50 text-[#10a352]" : "text-neutral-800 hover:bg-neutral-100"}">Thuê xe</a>
+            <a href="my-bookings.html" class="px-3 py-2.5 text-sm font-medium rounded-lg ${activePage === "bookings" ? "bg-emerald-50 text-[#10a352]" : "text-neutral-800 hover:bg-neutral-100"}">Đơn của tôi</a>
+            <a href="contact.html" class="px-3 py-2.5 text-sm font-medium rounded-lg ${activePage === "contact" ? "bg-emerald-50 text-[#10a352]" : "text-neutral-800 hover:bg-neutral-100"}">Liên hệ</a>
+          </nav>
+          ${authMobile}
+        </div>
+      </header>
+    `;
+
+    // Bind dropdown & mobile menu
+    const userBtn = document.getElementById("user-menu-btn");
+    const userPanel = document.getElementById("user-menu-panel");
+    if (userBtn && userPanel) {
+      userBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        userPanel.classList.toggle("hidden");
+      });
+      document.addEventListener("click", (e) => {
+        if (
+          !userPanel.classList.contains("hidden") &&
+          !e.target.closest("#user-menu-wrap")
+        ) {
+          userPanel.classList.add("hidden");
+        }
+      });
+    }
+
+    const mobileBtn = document.getElementById("mobile-menu-btn");
+    const mobilePanel = document.getElementById("mobile-menu-panel");
+    if (mobileBtn && mobilePanel) {
+      mobileBtn.addEventListener("click", () => {
+        const isHidden = mobilePanel.classList.toggle("hidden");
+        mobileBtn.setAttribute("aria-expanded", String(!isHidden));
+      });
+    }
+
+    mount.querySelectorAll('[data-action="logout"]').forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        try {
+          await window.MiCar.logout();
+        } catch (error) {
+          window.MiCar.showToast(error.message, "error");
+          return;
+        }
+        window.MiCar.showToast("Đã đăng xuất khỏi tài khoản", "info");
+        setTimeout(() => {
+          window.location.href = "index.html";
+        }, 400);
+      });
+    });
+  }
+
+  function renderFooter() {
+    const mount = document.getElementById("site-footer");
+    if (!mount) return;
+    const site = window.MICAR_DATA.site || {};
+    mount.innerHTML = `
+      <footer class="bg-white border-t border-neutral-200 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div>
+              <a href="index.html" class="flex items-center gap-2 mb-3">
+                <span class="micar-brand">Mi<span>Car</span></span>
+              </a>
+              <p class="text-sm text-neutral-600 leading-relaxed mb-4">
+                Nền tảng thuê xe tự lái minh bạch, nhanh gọn tại Hà Nội, Đà Nẵng và TP.HCM.
+              </p>
+              <div class="text-sm text-neutral-700 space-y-1">
+                <p><span class="font-semibold">Tổng đài:</span> ${esc(site.phone || "Chưa cập nhật")} ${esc(site.hours || "")}</p>
+                <p><span class="font-semibold">Email:</span> ${esc(site.email || "Chưa cập nhật")}</p>
+              </div>
+            </div>
+
+            <div>
+              <h3 class="text-sm font-semibold text-neutral-900 mb-3">Dịch vụ xe</h3>
+              <ul class="space-y-2.5 text-sm text-neutral-600">
+                <li><a href="vehicles.html" class="hover:text-[#10a352]">Thuê xe tự lái</a></li>
+                <li><a href="my-bookings.html" class="hover:text-[#10a352]">Quản lý đơn thuê</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 class="text-sm font-semibold text-neutral-900 mb-3">Chính sách & hỗ trợ</h3>
+              <ul class="space-y-2.5 text-sm text-neutral-600">
+                <li><a href="contact.html#faq" class="hover:text-[#10a352]">Câu hỏi thường gặp</a></li>
+                <li><a href="contact.html#faq" class="hover:text-[#10a352]">Thủ tục thuê xe</a></li>
+                <li><a href="contact.html#faq" class="hover:text-[#10a352]">Chính sách hủy chuyến</a></li>
+                <li><a href="contact.html" class="hover:text-[#10a352]">Liên hệ hỗ trợ</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 class="text-sm font-semibold text-neutral-900 mb-3">Khu vực hoạt động</h3>
+              <ul class="space-y-2.5 text-sm text-neutral-600">
+                <li><a href="vehicles.html?city=hn" class="hover:text-[#10a352]">Thuê xe Hà Nội</a></li>
+                <li><a href="vehicles.html?city=dn" class="hover:text-[#10a352]">Thuê xe Đà Nẵng</a></li>
+                <li><a href="vehicles.html?city=hcm" class="hover:text-[#10a352]">Thuê xe TP. Hồ Chí Minh</a></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="mt-10 pt-6 border-t border-neutral-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-neutral-500">
+            <p>© ${new Date().getFullYear()} ${esc(site.companyName || "MiCar")}${site.registration ? " · ĐKKD: " + esc(site.registration) : ""}</p>
+            <p>${esc(site.address || "")}</p>
+          </div>
+        </div>
+      </footer>
+    `;
+  }
+
+  function renderCarCard(car, queryString = "") {
+    const detailHref = `vehicle-detail.html?id=${encodeURIComponent(car.id)}${queryString ? "&" + queryString : ""}`;
+    const imgSrc = (car.images && car.images[0]) || "";
+
+    return `
+      <article class="car-card bg-white border border-neutral-200 rounded-xl overflow-hidden flex flex-col">
+        <div class="relative aspect-[4/3] bg-neutral-100 overflow-hidden">
+          <a href="${detailHref}" class="block w-full h-full">
+            <img
+              src="${esc(imgSrc)}"
+              alt="${esc(car.name)}"
+              loading="lazy"
+              class="car-thumb w-full h-full object-cover"
+              onerror="this.src='https://placehold.co/640x480/f3f4f6/6b7280?text=${encodeURIComponent(car.brand)}'"
+            />
+          </a>
+          <div class="absolute bottom-2.5 left-2.5 flex items-center gap-1.5">
+            ${car.discountTag ? `<span class="px-2 py-0.5 rounded-md bg-orange-500 text-white text-[11px] font-semibold">Giảm ${esc(car.discountTag.replace("-", ""))}</span>` : ""}
+            ${car.noDeposit ? `<span class="px-2 py-0.5 rounded-md bg-neutral-900/80 text-white text-[11px] font-medium">Miễn thế chấp</span>` : ""}
+          </div>
+        </div>
+
+        <a href="${detailHref}" class="p-3.5 flex flex-col flex-1">
+          <div class="flex flex-wrap items-center gap-1.5 mb-2">
+            <span class="px-2 py-0.5 rounded bg-emerald-50 text-[#0d8a44] text-[11px] font-medium">${esc(car.transmission)}</span>
+            <span class="px-2 py-0.5 rounded bg-neutral-100 text-neutral-700 text-[11px] font-medium">${car.seats} chỗ</span>
+            ${car.delivery ? `<span class="px-2 py-0.5 rounded bg-sky-50 text-sky-700 text-[11px] font-medium">Giao tận nơi</span>` : ""}
+          </div>
+
+          <h3 class="text-[15px] font-bold text-neutral-900 leading-snug mb-1.5 line-clamp-1">${esc(car.name)}</h3>
+
+          <div class="flex items-center gap-1 text-xs text-neutral-500 mb-3">
+            ${ICONS.pin}
+            <span class="truncate">${esc(car.district)}, ${esc(car.city)}</span>
+          </div>
+
+          <div class="mt-auto pt-2.5 border-t border-neutral-100 flex items-end justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1 text-xs text-neutral-600">
+              ${car.rating > 0 ? ICONS.star + '<span class="font-semibold text-neutral-900">' + car.rating.toFixed(1) + "</span>" : "<span>Chưa có đánh giá</span>"}
+              ${car.trips > 0 ? '<span class="text-neutral-300">•</span><span>' + car.trips + " chuyến</span>" : ""}
+            </div>
+            <div class="text-right leading-tight">
+              ${car.originalPrice > car.pricePerDay ? `<span class="block text-[11px] text-neutral-400 line-through">${window.MiCar.formatShortPrice(car.originalPrice)}</span>` : ""}
+              <span class="text-base font-bold text-[#10a352]">${window.MiCar.formatShortPrice(car.pricePerDay)}</span><span class="text-xs text-neutral-500 font-normal">/ngày</span>
+            </div>
+          </div>
+        </a>
+      </article>
+    `;
+  }
+
+  function renderAccountSidebar(activeTab) {
+    const user = window.MiCar.getCurrentUser();
+    if (!user) return "";
+    const item = (href, label, key) =>
+      `<a href="${href}" class="block px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+        activeTab === key
+          ? "bg-emerald-50 text-[#0d8a44]"
+          : "text-neutral-700 hover:bg-neutral-50 hover:text-neutral-950"
+      }">${label}</a>`;
+
+    return `
+      <aside class="bg-white border border-neutral-200 rounded-xl p-5 lg:sticky lg:top-24">
+        <div class="flex items-center gap-3 pb-4 mb-4 border-b border-neutral-100">
+          <div class="w-12 h-12 rounded-full bg-[#10a352] text-white font-bold flex items-center justify-center shrink-0">
+            ${esc(getInitials(user.fullName))}
+          </div>
+          <div class="min-w-0">
+            <p class="font-bold text-neutral-900 truncate">${esc(user.fullName)}</p>
+            <p class="text-xs text-neutral-500">Thành viên từ ${esc(user.joined || "2025")}</p>
+          </div>
+        </div>
+        <nav class="space-y-1">
+          ${item("profile.html", "Thông tin cá nhân", "info")}
+          ${item("profile.html?tab=license", "GPLX & CCCD", "license")}
+          ${item("my-bookings.html", "Đơn thuê", "bookings")}
+          ${item("profile.html?tab=password", "Đổi mật khẩu", "password")}
+        </nav>
+        <div class="pt-3 mt-3 border-t border-neutral-100">
+          <button type="button" id="sidebar-logout-btn" class="w-full text-left px-3.5 py-2.5 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 transition-colors">Đăng xuất</button>
+        </div>
+      </aside>
+    `;
+  }
+
+  function statusMeta(status) {
+    switch (status) {
+      case "pending":
+        return {
+          label: "Chờ xác nhận",
+          cls: "bg-amber-50 text-amber-800 border-amber-200",
+        };
+      case "confirmed":
+        return {
+          label: "Đã xác nhận",
+          cls: "bg-emerald-50 text-[#0d8a44] border-emerald-200",
+        };
+      case "ongoing":
+        return {
+          label: "Đang thuê",
+          cls: "bg-sky-50 text-sky-800 border-sky-200",
+        };
+      case "completed":
+        return {
+          label: "Hoàn thành",
+          cls: "bg-neutral-100 text-neutral-700 border-neutral-200",
+        };
+      case "expired":
+        return {
+          label: "Hết hạn giữ chỗ",
+          cls: "bg-neutral-100 text-neutral-700 border-neutral-200",
+        };
+      case "cancelled":
+        return {
+          label: "Đã hủy",
+          cls: "bg-red-50 text-red-700 border-red-200",
+        };
+      default:
+        return {
+          label: status,
+          cls: "bg-neutral-100 text-neutral-700 border-neutral-200",
+        };
+    }
+  }
+
+  window.MiCarUI = {
+    ICONS,
+    renderHeader,
+    renderFooter,
+    renderCarCard,
+    renderAccountSidebar,
+    statusMeta,
+  };
+})();

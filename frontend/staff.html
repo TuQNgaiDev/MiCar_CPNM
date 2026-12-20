@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quản trị — MiCar</title><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/admin.css"></head>
+<body class="admin">
+<aside class="sidebar"><a class="logo" href="staff.html"><span class="micar-brand">Mi<span>Car</span></span><small>QUẢN TRỊ</small></a><nav id="navigation" aria-label="Quản trị"></nav><div class="sidebar-bottom" aria-label="Điều hướng tài khoản">
+  <a class="sidebar-shortcut" href="index.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+    <span>Trang người dùng</span>
+  </a>
+  <button id="logout" class="sidebar-shortcut sidebar-logout" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v16h5m5-12 4 4-4 4m-6-4h14"/></svg>
+    <span>Đăng xuất</span>
+  </button>
+</div></aside>
+<div class="workspace"><header class="topbar"><span>Không gian quản lý</span><div class="account"><i id="avatar">M</i><span id="staff-name">Nhân viên</span></div></header><main class="admin-main"><div class="page-heading"><div><div class="eyebrow">MICAR / QUẢN TRỊ</div><h1 id="title">Tổng quan</h1><p id="subtitle">Theo dõi hoạt động và xử lý công việc trong ngày.</p></div><button id="refresh" class="button">↻ Làm mới</button></div><p id="feedback" role="status" aria-live="polite"></p><div id="content"><div class="empty">Đang tải dữ liệu…</div></div></main><footer>MiCar · Hệ thống quản lý thuê xe</footer></div>
+<dialog id="detail"><div class="dialog-heading"><h2 id="dialog-title">Chi tiết</h2><button id="close-dialog" class="icon-button" aria-label="Đóng">✕</button></div><div id="dialog-content"></div></dialog>
+<script src="js/store.js"></script><script src="js/admin.js"></script></body></html>

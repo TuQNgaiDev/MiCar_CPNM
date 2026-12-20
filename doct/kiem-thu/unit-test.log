@@ -1,0 +1,53 @@
+PASS UT-PRICE-01 two calendar days
+PASS UT-PRICE-02 same day minimum one
+PASS UT-PRICE-03 reject equal times
+PASS UT-PRICE-04 reject reverse dates
+PASS UT-PRICE-05 subtotal
+PASS UT-PRICE-06 delivery insurance discount
+PASS UT-PRICE-07 deposit thirty percent
+PASS UT-PRICE-08 integer rounding
+PASS UT-PRICE-09 discount cannot exceed rental subtotal
+PASS UT-PRICE-10 reject negative fee
+PASS UT-PRICE-11 reject zero rental days
+PASS UT-PROMO-01 cap
+PASS UT-PROMO-02 zero means unlimited cap
+PASS UT-PROMO-03 fixed amount clamped to subtotal
+PASS UT-PROMO-04 minimum days boundary
+PASS UT-PROMO-05 final valid second
+PASS UT-PROMO-06 first expired second
+PASS UT-PROMO-07 disabled
+PASS UT-PROMO-08 conflicting types
+PASS UT-PROMO-09 invalid calendar date
+PASS UT-REFUND-604801
+PASS UT-REFUND-604800
+PASS UT-REFUND-604799
+PASS UT-REFUND-172801
+PASS UT-REFUND-172800
+PASS UT-REFUND-172799
+PASS UT-REFUND-0
+PASS UT-REFUND--1
+PASS UT-REFUND-full-paid-before-seven-days
+PASS UT-REFUND-full-paid-under-48h
+PASS UT-REFUND-retained-deposit
+PASS UT-REFUND-unpaid
+PASS UT-REFUND-invalid-negative
+PASS UT-QUOTE-01 same accepted quote
+PASS UT-QUOTE-02 changed amount requires consent
+PASS UT-QUOTE-03 missing consent
+PASS UT-QUOTE-04 wrong deposit
+PASS UT-QUOTE-05 decimal amount rejected
+PASS UT-STATE-01 normal completion
+PASS UT-STATE-02 missing receipt
+PASS UT-STATE-03 incomplete payment
+PASS UT-STATE-04 incomplete delivery
+PASS UT-STATE-05 handover before delivery
+PASS UT-STATE-06 pickup handover
+PASS UT-STATE-07 wrong source state
+PASS UT-STATE-08 unknown transition
+PASS UT-VERIFY-01 missing identity numbers
+PASS UT-VERIFY-02 missing photo
+PASS UT-VERIFY-03 complete manual review inputs
+PASS UT-HOLD-01 14m59s active
+PASS UT-HOLD-02 exactly fifteen minutes expired
+PASS UT-HOLD-03 15m01s expired
+RESULT passed=52 failed=0

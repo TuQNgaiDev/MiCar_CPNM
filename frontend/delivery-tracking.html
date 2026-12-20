@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Theo dõi giao xe — MiCar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="customer">
+  <div id="site-header"></div>
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-8">
+    <a href="my-bookings.html" class="text-sm text-neutral-500 hover:text-[#10a352]">← Chuyến của tôi</a>
+    <h1 class="text-2xl font-bold mt-4">Theo dõi giao xe</h1>
+    <p class="mt-2 text-sm text-neutral-500">Trạng thái và lịch sử được cập nhật từ đơn thuê của bạn.</p>
+    <p id="tracking-error" role="status" class="mt-4 text-sm text-red-700"></p>
+    <div id="tracking-content" class="mt-6"></div>
+  </main>
+  <div id="site-footer"></div>
+  <script src="js/store.js"></script><script src="js/components.js"></script>
+  <script>
+    (async () => {
+      await MiCar.initialize();
+      MiCarUI.renderHeader('bookings');MiCarUI.renderFooter();
+      const mount=document.getElementById('tracking-content');
+      const error=document.getElementById('tracking-error');
+      const esc=MiCar.escapeHTML;
+      const user=MiCar.getCurrentUser();
+      if(!user){mount.innerHTML='<a href="login.html?redirect='+encodeURIComponent('delivery-tracking.html'+location.search)+'" class="inline-block px-5 py-3 rounded-lg bg-[#10a352] text-white">Đăng nhập để xem đơn</a>';return;}
+      const id=new URLSearchParams(location.search).get('id');
+      if(!id){mount.innerHTML='<p class="text-neutral-600">Chọn một đơn trong Chuyến của tôi để xem giao xe.</p>';return;}
+      const actions={expired:'Đã hết thời gian giữ xe',created:'Đã tạo đơn thuê',accepted:'Nhân viên tiếp nhận đơn',assigned:'Đã phân công nhân viên',customer_received:'Khách xác nhận đã nhận xe',balance_received:'Đã ghi nhận khoản thanh toán còn lại',cancel_rejected:'Đã phản hồi yêu cầu hủy',confirm:'Đã xác nhận khoản giữ chỗ',start:'Nhân viên đã bàn giao xe',complete:'Đã hoàn tất chuyến',cancel:'Đã cập nhật yêu cầu hủy',refund:'Đã ghi nhận hoàn tiền',delivery:'Đã cập nhật giao xe'};
+      let loading=false;
+      async function refresh(){
+        if(loading||document.hidden)return;loading=true;
+        try{
+          const response=await MiCar.api('bookings');const booking=response.bookings.find(row=>row.id===id);
+          if(!booking){mount.innerHTML='<p class="text-neutral-600">Không tìm thấy đơn thuê.</p>';return;}
+          const history=await fetch('api/index.php?action=bookingEvents&id='+encodeURIComponent(id),{credentials:'same-origin'});
+          const events=await history.json();if(!history.ok)throw new Error(events.message);
+          const status=MiCarUI.statusMeta(booking.status).label;
+          const delivery={waiting:'Chờ giao xe',delivering:'Nhân viên đang giao xe',delivered:'Nhân viên đã giao xe'};
+          const title=['cancelled','expired','completed'].includes(booking.status)?status:booking.deliveryMode==='delivery'?(delivery[booking.deliveryStatus]||'Chờ giao xe'):'Nhận xe tại điểm hẹn';
+          mount.innerHTML='<section class="bg-white border border-neutral-200 rounded-xl p-5 sm:p-7"><p class="text-xs text-neutral-500">ĐƠN '+esc(booking.id)+'</p><h2 class="text-xl font-bold mt-3 text-[#0d8a44]">'+esc(title)+'</h2><div class="grid sm:grid-cols-2 gap-5 mt-6 text-sm"><div><p class="text-neutral-500">Trạng thái chuyến</p><p class="font-semibold mt-1">'+esc(status)+'</p></div><div><p class="text-neutral-500">Địa chỉ nhận xe</p><p class="font-semibold mt-1">'+esc(booking.deliveryAddress || 'Chưa cập nhật')+'</p></div><div><p class="text-neutral-500">Ngày nhận xe</p><p class="font-semibold mt-1">'+esc(booking.pickupDate+' '+booking.pickupTime)+'</p></div><div><p class="text-neutral-500">Xác nhận nhận xe</p><p class="font-semibold mt-1">'+(booking.receivedAt?'Bạn đã xác nhận nhận xe':'Chưa xác nhận')+'</p></div></div></section><section class="bg-white border border-neutral-200 rounded-xl p-5 sm:p-7 mt-6"><h2 class="text-lg font-bold">Lịch sử xử lý</h2><ol class="mt-4 divide-y divide-neutral-100">'+events.events.map(event=>{const details=typeof event.data==='string'?JSON.parse(event.data):(event.data||{});const parts=event.action.split(':');const action=parts[0]==='staffUpdate'?parts[1]:parts[0]==='cancelBooking'?'cancel':parts[0];return '<li class="py-4"><p class="text-sm font-medium">'+esc(actions[action]||'Đã cập nhật đơn thuê')+'</p>'+(details.reason?'<p class="text-sm text-neutral-600 mt-1">'+esc(details.reason)+'</p>':'')+'<p class="text-xs text-neutral-500 mt-1">'+esc(new Date(event.created_at).toLocaleString('vi-VN'))+(event.actor?' · '+esc(event.actor):'')+'</p></li>';}).join('')+'</ol></section>';
+          error.textContent='';
+        }catch(failure){error.textContent=failure.message;}finally{loading=false;}
+      }
+      await refresh();setInterval(refresh,20000);
+    })().catch(error=>document.getElementById('tracking-error').textContent=error.message);
+  </script>
+</body>
+</html>

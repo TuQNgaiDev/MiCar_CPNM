@@ -1,0 +1,12 @@
+.env
+backend/storage/
+*.log
+.DS_Store
+
+frontend/uploads/
+
+__pycache__/
+*.pyc
+# Bằng chứng kiểm thử đã kiểm tra, không chứa dữ liệu riêng
+!doct/kiem-thu/
+!doct/kiem-thu/*.log

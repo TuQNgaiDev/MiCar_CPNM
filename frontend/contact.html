@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Liên hệ & hỗ trợ — MiCar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="customer bg-[#f8f9fa] text-neutral-900">
+  <div id="site-header"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="mb-8">
+      <nav class="text-xs text-neutral-500 mb-3" aria-label="Breadcrumb">
+        <a href="index.html" class="hover:text-neutral-900">Trang chủ</a>
+        <span class="mx-1.5">/</span>
+        <span class="text-neutral-800 font-medium">Liên hệ</span>
+      </nav>
+      <h1 class="text-2xl sm:text-3xl font-bold text-neutral-900">Liên hệ & hỗ trợ khách hàng</h1>
+      <p class="text-sm sm:text-base text-neutral-600 mt-1.5">Cần tư vấn đặt xe, hỗ trợ sự cố hoặc đăng ký ký gửi xe? Gửi tin nhắn hoặc gọi trực tiếp tổng đài.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Contact Form -->
+      <section class="lg:col-span-7 bg-white border border-neutral-200 rounded-xl p-6">
+        <h2 class="text-lg font-bold text-neutral-900 mb-4">Gửi yêu cầu hỗ trợ</h2>
+
+        <div id="contact-success" class="hidden mb-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-[#0d8a44]"></div>
+
+        <form id="contact-form" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="ct-name" class="block text-xs font-semibold text-neutral-700 mb-1.5">Họ và tên <span class="text-red-500">*</span></label>
+              <input id="ct-name" type="text" required placeholder="Nguyễn Văn A" class="w-full h-10 px-3 rounded-lg border border-neutral-300 text-sm focus:border-[#10a352] outline-none" />
+            </div>
+            <div>
+              <label for="ct-phone" class="block text-xs font-semibold text-neutral-700 mb-1.5">Số điện thoại <span class="text-red-500">*</span></label>
+              <input id="ct-phone" type="tel" required placeholder="0909 123 456" class="w-full h-10 px-3 rounded-lg border border-neutral-300 text-sm focus:border-[#10a352] outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="ct-email" class="block text-xs font-semibold text-neutral-700 mb-1.5">Email <span class="text-red-500">*</span></label>
+              <input id="ct-email" type="email" required placeholder="email@example.com" class="w-full h-10 px-3 rounded-lg border border-neutral-300 text-sm focus:border-[#10a352] outline-none" />
+            </div>
+            <div>
+              <label for="ct-topic" class="block text-xs font-semibold text-neutral-700 mb-1.5">Chủ đề cần hỗ trợ</label>
+              <select id="ct-topic" class="w-full h-10 px-3 rounded-lg border border-neutral-300 bg-white text-sm">
+                <option value="booking">Hỗ trợ đặt thuê xe</option>
+                <option value="partner">Đăng ký hợp tác chủ xe</option>
+                <option value="complaint">Khiếu nại dịch vụ</option>
+                <option value="other">Câu hỏi khác</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="ct-message" class="block text-xs font-semibold text-neutral-700 mb-1.5">Nội dung <span class="text-red-500">*</span></label>
+            <textarea id="ct-message" rows="5" required placeholder="Mô tả chi tiết nhu cầu hoặc mã đơn thuê cần hỗ trợ..." class="w-full p-3 rounded-lg border border-neutral-300 text-sm resize-none focus:border-[#10a352] outline-none"></textarea>
+          </div>
+
+          <button type="submit" class="px-6 py-2.5 rounded-lg bg-[#10a352] hover:bg-[#0d8a44] text-white text-sm font-semibold transition-colors">
+            Gửi tin nhắn
+          </button>
+        </form>
+      </section>
+
+      <!-- Direct Contact Info -->
+      <aside class="lg:col-span-5 space-y-4">
+        <div class="bg-white border border-neutral-200 rounded-xl p-6 space-y-4">
+          <h2 class="text-lg font-bold text-neutral-900">Thông tin liên hệ trực tiếp</h2>
+          <div class="space-y-3 text-sm">
+            <div>
+              <p class="text-xs text-neutral-500">Tổng đài chăm sóc khách hàng</p>
+              <p class="text-lg font-bold text-[#10a352]" data-site="phone">Chưa cập nhật</p>
+            </div>
+            <div>
+              <p class="text-xs text-neutral-500">Email hỗ trợ</p>
+              <p class="font-semibold text-neutral-900" data-site="email">Chưa cập nhật</p>
+            </div>
+            <div>
+              <p class="text-xs text-neutral-500">Thời gian làm việc</p>
+              <p class="font-medium text-neutral-900" data-site="hours">Chưa cập nhật</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white border border-neutral-200 rounded-xl p-6 space-y-4">
+          <h2 class="text-base font-bold text-neutral-900">Văn phòng đại diện</h2>
+          <div class="space-y-3.5 text-sm divide-y divide-neutral-100">
+            <div><p class="font-semibold">Hà Nội</p><p data-site="officeHn" class="text-neutral-600">Chưa cập nhật</p></div>
+            <div class="pt-3"><p class="font-semibold">Đà Nẵng</p><p data-site="officeDn" class="text-neutral-600">Chưa cập nhật</p></div>
+            <div class="pt-3"><p class="font-semibold">TP. Hồ Chí Minh</p><p data-site="officeHcm" class="text-neutral-600">Chưa cập nhật</p></div>
+
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- FAQ Accordion -->
+    <section id="faq" class="mt-12 bg-white border border-neutral-200 rounded-xl p-6">
+      <h2 class="text-xl font-bold text-neutral-900 mb-1">Câu hỏi thường gặp</h2>
+      <p class="text-sm text-neutral-600 mb-5">Giải đáp nhanh về thủ tục thuê xe, đặt cọc và chính sách hủy chuyến.</p>
+      <div id="faq-list" class="divide-y divide-neutral-200"></div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/store.js"></script>
+  <script src="js/components.js"></script>
+  <script>
+    (async () => {
+    await MiCar.initialize();
+    window.addEventListener("unhandledrejection", event => { event.preventDefault(); MiCar.showToast(event.reason?.message || "Không thể xử lý yêu cầu.", "error"); });
+    MiCarUI.renderHeader('contact');
+    MiCarUI.renderFooter();
+
+    const esc = MiCar.escapeHTML;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('topic') === 'partner') {
+      document.getElementById('ct-topic').value = 'partner';
+    }
+
+    const user = MiCar.getCurrentUser();
+    async function renderTickets() {
+      if(!user)return;
+      let section=document.getElementById('my-support-tickets');
+      if(!section){section=document.createElement('section');section.id='my-support-tickets';section.className='mt-8 bg-white border border-neutral-200 rounded-xl p-6';document.querySelector('main').append(section);}
+      const result=await MiCar.api('contacts');
+      const status={new:'Đã tiếp nhận',processing:'Đang xử lý',done:'Đã xử lý'};
+      section.innerHTML='<h2 class="text-lg font-bold mb-4">Yêu cầu hỗ trợ của tôi</h2>'+(result.tickets.length?result.tickets.map(ticket=>'<article class="py-4 border-t border-neutral-100"><div class="flex justify-between gap-3"><strong class="text-sm text-[#0d8a44]">'+esc(ticket.id)+'</strong><span class="text-xs text-neutral-500">'+esc(status[ticket.status] || ticket.status)+'</span></div><p class="mt-2 text-sm whitespace-pre-wrap">'+esc(ticket.message)+'</p>'+(ticket.reply?'<p class="mt-3 text-sm bg-emerald-50 p-3 rounded-lg whitespace-pre-wrap"><strong>Phản hồi từ MiCar</strong><br>'+esc(ticket.reply)+'</p>':'')+'</article>').join(''):'<p class="text-sm text-neutral-500">Bạn chưa gửi yêu cầu hỗ trợ.</p>');
+    }
+    await renderTickets();
+
+    if (user) {
+      document.getElementById('ct-name').value = user.fullName || '';
+      document.getElementById('ct-phone').value = user.phone || '';
+      document.getElementById('ct-email').value = user.email || '';
+    }
+
+    document.getElementById('contact-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const entry = await MiCar.saveContactMessage({
+        name: document.getElementById('ct-name').value.trim(),
+        phone: document.getElementById('ct-phone').value.trim(),
+        email: document.getElementById('ct-email').value.trim(),
+        topic: document.getElementById('ct-topic').value,
+        message: document.getElementById('ct-message').value.trim(),
+      });
+      const box = document.getElementById('contact-success');
+      box.classList.remove('hidden');
+      box.innerHTML = `Đã ghi nhận yêu cầu hỗ trợ của bạn (mã phiếu: <strong>${esc(entry.ticketId)}</strong>). Bạn có thể dùng mã phiếu này để liên hệ tra cứu.`;
+      document.getElementById('ct-message').value = '';
+      MiCar.showToast(`Đã gửi tin nhắn (${entry.ticketId})`);
+      await renderTickets();
+    });
+
+    // Render native details accordion
+    const faqList = document.getElementById('faq-list');
+    faqList.innerHTML = MICAR_DATA.faqs
+      .map(
+        (item, idx) => `
+        <details class="faq-item py-4" ${idx === 0 ? 'open' : ''}>
+          <summary class="flex items-center justify-between gap-4 cursor-pointer text-sm sm:text-base font-semibold text-neutral-900">
+            <span>${esc(item.q)}</span>
+            <svg class="faq-chevron w-5 h-5 text-neutral-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <p class="mt-2.5 text-sm text-neutral-600 leading-relaxed max-w-3xl">${esc(item.a)}</p>
+        </details>
+      `
+      )
+      .join('');
+    if(!MICAR_DATA.faqs.length)faqList.innerHTML='<p class="text-sm text-neutral-500 py-4">Các câu hỏi thường gặp đang được cập nhật. Bạn có thể gửi yêu cầu qua form liên hệ.</p>';
+    })().catch(error => MiCar.showToast(error.message, "error"));
+  </script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+# Kiểm thử MiCar
+
+Ngày kiểm chứng: 20/12/2026. Các kết quả chỉ áp dụng cho mã nguồn và môi trường local tại thời điểm kiểm tra.
+
+## 1. Unit test thực sự
+
+Chạy từ thư mục gốc, chỉ cần PHP CLI:
+
+```sh
+php backend/tests/unit.php
+```
+
+Runner tự trả exit code khác 0 khi có lỗi. Tệp chỉ nạp `backend/app/rules.php`, không khởi động session, gọi HTTP hay kết nối PostgreSQL. Đầu vào thời gian được cố định để kết quả có thể lặp lại. So sánh giá trị thực tế với kỳ vọng và kiểm tra DomainException ở đầu vào không hợp lệ.
+
+| Nhóm test | Số ca | Nội dung |
+|---|---:|---|
+| UT-PRICE | 11 | Số ngày, thứ tự thời gian, phụ phí, số tiền, làm tròn giữ chỗ 30% |
+| UT-PROMO | 9 | Phần trăm/số tiền cố định, giới hạn giảm, hết hạn, số ngày tối thiểu |
+| UT-REFUND | 13 | Mốc 7 ngày/48 giờ, tiền giữ chỗ, hoàn phần còn lại đã thu |
+| UT-QUOTE | 5 | Báo giá khớp, thiếu trường, thay đổi tổng tiền/giữ chỗ |
+| UT-STATE | 8 | Trạng thái nguồn, giao xe, xác nhận nhận xe, thanh toán trước hoàn tất |
+| UT-VERIFY | 3 | Thiếu số giấy tờ, thiếu ảnh, hồ sơ đủ điều kiện |
+| UT-HOLD | 3 | Trước, đúng và sau thời điểm hết giữ chỗ |
+| **Tổng** | **52** | **52 đạt, 0 lỗi** |
+
+Tên và đầu vào từng ca nằm trực tiếp trong `backend/tests/unit.php`; kết quả chạy ở [unit-test.log](kiem-thu/unit-test.log). Các hàm được kiểm tra: rentalDays, rentalAmounts, promotionDiscount, refundBreakdown, quoteMatches, rentalTransitionError, verificationError, holdIsActive.
+
+## 2. Integration và kiểm tra lỗi tái diễn
+
+Các bài này gọi API thật và PostgreSQL nên được ghi nhận riêng, không tính vào 52 unit test.
+
+```sh
+python3 backend/tests/business_regressions.py
+python3 backend/tests/content_vehicle.py
+python3 backend/tests/concurrency.py
+```
+
+Chỉ chạy trên server kiểm thử mặc định `127.0.0.1:8098`, database riêng cổng `55439`. Các script có tạo dữ liệu thử. Xem cấu hình trong backend/README.md; không trỏ tới database đang sử dụng.
+
+| Mã | Kỳ vọng và kết quả đạt |
+|---|---|
+| REG-01 | Đã thu 1.360.000đ, hủy đủ điều kiện thì hoàn cả 408.000đ giữ chỗ và 952.000đ còn lại |
+| REG-02 | Giá thay đổi thì HTTP 409, không tạo đơn; chỉ tạo khi khách gửi lại báo giá mới |
+| REG-03 | Chặn giao nhận sai thứ tự; hoàn tất cần đã thu đủ, khách nhận xe và giao thành công nếu giao tận nơi |
+| REG-04 | Không xác minh hồ sơ trống; cần số CCCD/GPLX và cả hai ảnh |
+| REG-05 | Yêu cầu hủy mới không hiển thị phản hồi từ chối cũ |
+| REG-06 | Mức hoàn dựa trên lúc khách yêu cầu hủy; lịch sử giữ lý do xử lý |
+
+business_regressions.py chạy cả integration.py trước các REG. content_vehicle.py cũng chạy nền integration rồi kiểm tra CRUD xe/ảnh, nội dung, hỗ trợ và phân quyền. concurrency.py gửi 6 yêu cầu đặt cùng xe, cùng lịch và yêu cầu chỉ đúng 1 đơn được tạo.
+
+Bằng chứng: [business-regression.log](kiem-thu/business-regression.log), [integration.log](kiem-thu/integration.log), [concurrency.log](kiem-thu/concurrency.log), [php-syntax.log](kiem-thu/php-syntax.log).
+
+## 3. Kiểm tra trình duyệt
+
+`backend/tests/browser-flow.cjs` dùng Playwright và ba phiên độc lập: Admin, Nhân viên, Khách. Luồng gồm đăng ký, đặt xe, tiếp nhận, xác nhận giữ chỗ, bàn giao, khách xác nhận nhận xe, thu phần còn lại, hoàn tất. Thiết lập tài khoản bằng biến môi trường theo backend/README.md. Cần chạy integration trước để tạo xe fixture.
+
+`backend/tests/browser-price-consent.cjs` kiểm tra bổ sung việc đổi giá khi trang đặt xe đang mở: lần bấm đầu hiện giá mới và chưa tạo đơn; lần bấm thứ hai tạo đơn đúng số tiền mới. Bằng chứng trình duyệt lưu trong [browser.log](kiem-thu/browser.log).
+
+## 4. Giới hạn
+
+Đây là kiểm thử nghiệp vụ và một số luồng giao diện ở local, chưa phải đánh giá tải production hay kiểm toán bảo mật độc lập. Không có giao dịch tiền thật, GPS, email hay cổng thanh toán trong các ca kiểm tra. Log là bằng chứng của lần chạy, không thay thế việc chạy lại sau khi sửa mã.
