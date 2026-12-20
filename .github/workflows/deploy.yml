@@ -1,0 +1,32 @@
+name: Test and deploy MiCar
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: micar-deployment
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check PHP syntax and business rules
+        run: |
+          find backend frontend/api -name '*.php' -print0 | xargs -0 -n1 php -l
+          php backend/tests/unit.php
+      - name: Check JavaScript
+        run: |
+          for file in frontend/js/*.js backend/tests/*.cjs; do node --check "$file"; done
+      - name: Deploy isolated MiCar release
+        env:
+          DEPLOY_KEY: ${{ secrets.MICAR_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.MICAR_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/micar
+          chmod 600 ~/.ssh/micar
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          git archive --format=tar.gz HEAD | ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -i ~/.ssh/micar micar@103.161.172.218 "deploy $GITHUB_SHA"

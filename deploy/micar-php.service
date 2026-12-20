@@ -1,0 +1,14 @@
+[Unit]
+Description=MiCar isolated PHP-FPM
+After=network.target postgresql.service
+[Service]
+Type=simple
+RuntimeDirectory=micar
+ExecStart=/usr/sbin/php-fpm8.4 --nodaemonize --fpm-config /etc/micar/php-fpm.conf
+Restart=on-failure
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+NoNewPrivileges=true
+[Install]
+WantedBy=multi-user.target
