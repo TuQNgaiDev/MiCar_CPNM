@@ -62,4 +62,4 @@ Bằng chứng: [business-regression.log](kiem-thu/business-regression.log), [in
 
 ## Kiểm tra lỗi lưu giấy tờ 20/12/2026
 
-`backend/tests/browser-document-save.cjs` kiểm tra giao diện với API mô phỏng, chạy trên static server cổng 8099 (hoặc MICAR_TEST_URL). Ca này xác nhận ảnh PNG 27 MB được thu nhỏ dưới 5 MB trước upload, lưu hai ảnh, ngăn submit trùng, hiển thị ảnh đã lưu sau reload và báo lỗi định dạng không hợp lệ ngay trong form. Cần Playwright và tùy chọn MICAR_TEST_CHROME như các bài trình duyệt khác. Đây là kiểm tra giao diện, không tính vào 52 unit test.
+`backend/tests/browser-document-save.cjs` kiểm tra giao diện với API mô phỏng, chạy trên static server cổng 8099 (hoặc MICAR_TEST_URL). Ca này xác nhận ảnh PNG 27 MB bị từ chối tại trình duyệt trước upload, giới hạn JPG/PNG tối đa 5 MB mỗi ảnh được ghi rõ, lưu hai ảnh, ngăn submit trùng, hiển thị ảnh đã lưu sau reload và báo lỗi định dạng không hợp lệ ngay trong form. Cần Playwright và tùy chọn MICAR_TEST_CHROME như các bài trình duyệt khác. Đây là kiểm tra giao diện, không tính vào 52 unit test.

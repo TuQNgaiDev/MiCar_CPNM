@@ -1,1 +1,1 @@
-PASS 27MB image resized below 5MB, two documents saved, duplicate submit blocked, reload previews and invalid-format error.
+PASS 27MB image rejected before upload; explicit 5MB limit, two documents saved, duplicate submit blocked, reload previews and invalid-format error.
