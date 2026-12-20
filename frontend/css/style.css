@@ -359,3 +359,46 @@ details.faq-item[open] .faq-chevron {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Shared account actions in desktop and mobile headers. */
+.header-auth-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 104px;
+  min-height: 40px;
+  padding: 9px 18px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+.header-auth-register {
+  color: #166534;
+  background: #fff;
+  border-color: #d5e6dc;
+}
+.header-auth-register:hover {
+  background: #f0fdf4;
+  border-color: #92c9a8;
+}
+.header-auth-login {
+  color: #fff;
+  background: #10a352;
+  border-color: #10a352;
+  box-shadow: 0 2px 4px rgb(16 163 82 / 12%);
+}
+.header-auth-login:hover {
+  background: #0d8a44;
+  border-color: #0d8a44;
+}
+.header-auth-link:focus-visible {
+  outline: 3px solid #86d9ab;
+  outline-offset: 3px;
+}
+@media (max-width: 767px) {
+  .header-auth-link { min-height: 44px; width: 100%; }
+}

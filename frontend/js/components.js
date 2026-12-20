@@ -54,8 +54,8 @@
         </div>
       `
       : `
-        <a href="register.html" class="text-sm font-medium text-neutral-800 hover:text-neutral-950 px-3 py-2 rounded-lg transition-colors whitespace-nowrap">Đăng ký</a>
-        <a href="login.html" class="text-sm font-semibold text-neutral-900 border border-neutral-900 hover:bg-neutral-900 hover:text-white px-4 py-2 rounded-lg transition-colors whitespace-nowrap">Đăng nhập</a>
+        <a href="register.html" class="header-auth-link header-auth-register">Đăng ký</a>
+        <a href="login.html" class="header-auth-link header-auth-login">Đăng nhập</a>
       `;
 
     const authMobile = user
@@ -70,8 +70,8 @@
       `
       : `
         <div class="pt-3 mt-3 border-t border-neutral-100 grid grid-cols-2 gap-2 px-1">
-          <a href="register.html" class="text-center text-sm font-medium border border-neutral-300 text-neutral-800 py-2.5 rounded-lg">Đăng ký</a>
-          <a href="login.html" class="text-center text-sm font-semibold bg-[#10a352] text-white py-2.5 rounded-lg">Đăng nhập</a>
+          <a href="register.html" class="header-auth-link header-auth-register">Đăng ký</a>
+          <a href="login.html" class="header-auth-link header-auth-login">Đăng nhập</a>
         </div>
       `;
 
