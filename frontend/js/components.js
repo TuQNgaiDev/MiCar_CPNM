@@ -77,28 +77,28 @@
 
     mount.innerHTML = `
       <header class="sticky top-0 z-40 bg-white border-b border-neutral-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
-          <a href="index.html" class="flex items-center gap-2 shrink-0">
+        <div class="site-header-row max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
+          <a href="index.html" class="site-header-brand flex items-center gap-2 shrink-0">
             <span class="micar-brand">Mi<span>Car</span></span>
           </a>
 
-          <nav class="hidden md:flex items-center gap-7" aria-label="Điều hướng chính">
+          <nav class="site-header-nav hidden lg:flex items-center gap-7" aria-label="Điều hướng chính">
             ${navItem("index.html", "Trang chủ", "home")}
             ${navItem("vehicles.html", "Thuê xe", "vehicles")}
             ${navItem("my-bookings.html", "Đơn của tôi", "bookings")}
             ${navItem("contact.html", "Liên hệ", "contact")}
           </nav>
 
-          <div class="hidden md:flex items-center gap-2 shrink-0">
+          <div class="site-header-account hidden lg:flex items-center gap-2 shrink-0">
             ${authDesktop}
           </div>
 
-          <button id="mobile-menu-btn" type="button" class="md:hidden p-2 rounded-lg text-neutral-700 hover:bg-neutral-100" aria-label="Mở menu" aria-expanded="false">
+          <button id="mobile-menu-btn" type="button" class="lg:hidden p-2 rounded-lg text-neutral-700 hover:bg-neutral-100" aria-label="Mở menu" aria-expanded="false">
             ${ICONS.menu}
           </button>
         </div>
 
-        <div id="mobile-menu-panel" class="hidden md:hidden border-t border-neutral-200 bg-white px-4 py-3">
+        <div id="mobile-menu-panel" class="hidden lg:hidden border-t border-neutral-200 bg-white px-4 py-3">
           <nav class="flex flex-col gap-1">
             <a href="index.html" class="px-3 py-2.5 text-sm font-medium rounded-lg ${activePage === "home" ? "bg-emerald-50 text-[#10a352]" : "text-neutral-800 hover:bg-neutral-100"}">Trang chủ</a>
             <a href="vehicles.html" class="px-3 py-2.5 text-sm font-medium rounded-lg ${activePage === "vehicles" ? "bg-emerald-50 text-[#10a352]" : "text-neutral-800 hover:bg-neutral-100"}">Thuê xe</a>
