@@ -69,3 +69,7 @@ URL trang, tên action API và vị trí ảnh giấy tờ tiếp tục dùng đ
 - [Requirement & Design](doct/Requirement-Design.md): yêu cầu, use case, sơ đồ và liên kết yêu cầu với mã/test.
 - [Unit Test và bằng chứng kiểm thử](doct/Unit-Test.md). Chạy nhanh: `php backend/tests/unit.php` (không cần database).
 - [Release Notes và hướng dẫn chạy](doct/Release-Notes.md). Thông tin thành viên và tỷ lệ đóng góp để bổ sung sau theo yêu cầu.
+
+## Website kiểm thử và triển khai
+
+Website nhóm: https://micar.tuqngaidev.site . Merge/push vào main sẽ chạy kiểm thử rồi triển khai bằng GitHub Actions. Xem [quy trình nhóm, cấu hình tách riêng, rollback và cách gỡ](deploy/README.md). Dữ liệu trên VPS độc lập với local; cập nhật code không ghi đè database và ảnh.

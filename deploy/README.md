@@ -46,7 +46,11 @@ Sao lưu database, shared và ghi lại các tài nguyên trước khi xóa. T�
 1. Xóa riêng symlink /etc/nginx/sites-enabled/micar, kiểm tra nginx -t rồi reload Nginx.
 2. Dừng/disable micar-php.service, xóa unit này, /etc/micar và /usr/local/bin/micar-deploy; systemctl daemon-reload.
 3. Sau khi xác nhận bản sao lưu, xóa riêng database micar_test rồi role micar_test bằng tài khoản PostgreSQL quản trị.
-4. Xóa /var/www/MiCar_CNPM, /var/log/micar và log Nginx micar-*; xóa user micar sau khi tiến trình đã dừng.
+4. Xóa /var/www/MiCar_CNPM, /var/log/micar và log Nginx micar-*; xóa user micar sau khi tiến trình đã dừng. Xóa riêng /etc/ssh/sshd_config.d/90-micar.conf, kiểm tra sshd -t rồi reload SSH.
 5. Dùng certbot để xóa riêng chứng chỉ micar.tuqngaidev.site nếu không dùng nữa; xóa riêng bản ghi DNS micar.
 
 Không xóa database, user, code, chứng chỉ của SieuSubMxh; không uninstall Nginx/PHP/PostgreSQL.
+
+## Bằng chứng triển khai ban đầu — 20/12/2026
+
+GitHub Actions run 50646450326 thành công ở lần chạy 2. Lần đầu tài khoản SSH bị khóa và đã được sửa bằng cách chỉ cho micar xác thực khóa công khai. HTTPS được cấp bằng Certbot, có lịch gia hạn tự động. Đăng nhập Admin/Nhân viên trên website thật đạt; trang chủ không tràn ngang ở 390px và 1440px. API bootstrap trả ok; website tuqngaidev.site trả HTTP 200 và các dịch vụ SieuSubMxh vẫn active sau triển khai. Các kiểm tra này không thay thế kiểm thử hồi quy khi nhóm bổ sung tính năng.
