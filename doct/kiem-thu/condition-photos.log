@@ -1,0 +1,6 @@
+PASS registration, server pricing, conflict, ownership, cancellation, expiry, profile privilege protection, staff authorization, review eligibility, logout.
+PASS staff lifecycle, duplicate deposit protection, completed-trip review, duplicate review rejection, contact persistence.
+PASS confirmed cancellation request, manual refund, duplicate refund protection.
+PASS three roles, admin-only APIs, assignment ownership, duplicate acceptance, staff cancellation denial, customer receipt and last self-role protection.
+PASS admin assignment, reassignment and revoked worker access.
+PASS private evidence, owner read-only, assigned staff upload, stage guards, invalid image rejection, 10-photo cap, metadata persistence and append-only completed-trip evidence.

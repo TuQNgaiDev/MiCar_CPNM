@@ -422,3 +422,17 @@ details.faq-item[open] .faq-chevron {
   vertical-align: -4px;
   color: #10a352;
 }
+
+.condition-evidence { margin-top: 24px; padding-top: 20px; border-top: 1px solid #e2e9e5; text-align: left; }
+.condition-evidence h3, .condition-upload h3 { font-size: 16px; font-weight: 700; margin-bottom: 12px; }
+.condition-stages { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
+.condition-stages h4 { font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+.condition-gallery { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.condition-gallery figure { margin: 0; min-width: 0; }
+.condition-gallery img { width: 100%; height: 110px; object-fit: cover; border-radius: 8px; }
+.condition-gallery figcaption { font-size: 11px; color: #617068; line-height: 1.5; margin-top: 5px; overflow-wrap: anywhere; }
+.condition-empty { font-size: 13px; color: #718078; }
+.condition-upload { margin-top: 20px; padding-top: 20px; border-top: 1px solid #e2e9e5; display: grid; gap: 12px; }
+.condition-upload label { display: grid; gap: 6px; font-size: 13px; }
+.condition-upload input, .condition-upload select, .condition-upload textarea { max-width: 100%; }
+@media(max-width:639px) { .condition-stages { grid-template-columns: 1fr; } }

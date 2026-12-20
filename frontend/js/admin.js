@@ -845,6 +845,25 @@
         (actions || '<span class="muted">Đơn này đã kết thúc xử lý.</span>') +
         "</div>",
     );
+    dialogContent.insertAdjacentHTML('beforeend', MiCarUI.renderConditionPhotos(row));
+    if ((isAdmin || row.assignedTo === MiCar.getCurrentUser().id) && ['confirmed','ongoing'].includes(row.status)) {
+      dialogContent.insertAdjacentHTML('beforeend', `<form id="condition-upload" class="condition-upload"><h3>Thêm ảnh tình trạng xe</h3><label>Mốc đối chiếu<select name="stage"><option value="handover">Lúc giao xe</option>${row.status==='ongoing'?'<option value="return">Lúc nhận xe trả</option>':''}</select></label><label>Ảnh JPG/PNG/WebP, tối đa 5 MB mỗi ảnh · 10 ảnh mỗi mốc<input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple required></label><label>Ghi chú tình trạng<textarea name="note" maxlength="1000" placeholder="Ví dụ: vết xước cản trước, mức nhiên liệu…"></textarea></label><button type="submit" class="primary">Tải ảnh lên</button><p role="status" id="condition-feedback"></p></form>`);
+      const form=dialogContent.querySelector('#condition-upload');
+      form.addEventListener('submit',async event=>{
+        event.preventDefault();const button=form.querySelector('button');if(button.disabled)return;
+        const feedback=form.querySelector('#condition-feedback');const files=[...form.elements.photos.files];
+        const stage=form.elements.stage.value;let saved=0;button.disabled=true;feedback.textContent='Đang tải ảnh…';
+        try {
+          if(files.some(f=>!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>5*1024*1024))throw new Error('Mỗi ảnh phải là JPG/PNG/WebP tối đa 5 MB.');
+          const existing=(row.conditionPhotos||[]).filter(p=>p.stage===stage).length;
+          if(existing+files.length>10)throw new Error('Tối đa 10 ảnh mỗi mốc. Hiện có '+existing+' ảnh.');
+          for(const file of files){const result=await MiCar.uploadConditionPhoto(id,stage,file,form.elements.note.value);row.conditionPhotos=result.photos;saved++;}
+          dialogContent.querySelector('.condition-evidence').outerHTML=MiCarUI.renderConditionPhotos(row);
+          form.reset();feedback.textContent='Đã lưu '+saved+' ảnh.';
+        }catch(error){feedback.textContent=(saved?'Đã lưu '+saved+' ảnh. ':'')+error.message;dialogContent.querySelector('.condition-evidence').outerHTML=MiCarUI.renderConditionPhotos(row);}
+        finally{button.disabled=false;}
+      });
+    }
   }
   function detail(action, id) {
     if (action === "booking") {

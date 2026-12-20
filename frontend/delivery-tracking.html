@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Theo dõi giao xe — MiCar</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="css/style.css?v=d7918fe96149">
+  <link rel="stylesheet" href="css/style.css?v=3db409d3d502">
 </head>
 <body class="customer">
   <div id="site-header"></div>
@@ -16,7 +16,7 @@
     <div id="tracking-content" class="mt-6"></div>
   </main>
   <div id="site-footer"></div>
-  <script src="js/store.js?v=e360ed3bf647"></script><script src="js/components.js?v=df59f8e6df75"></script>
+  <script src="js/store.js?v=d914cea0e211"></script><script src="js/components.js?v=94f934e5ef36"></script>
   <script>
     (async () => {
       await MiCar.initialize();
@@ -28,7 +28,7 @@
       if(!user){mount.innerHTML='<a href="login.html?redirect='+encodeURIComponent('delivery-tracking.html'+location.search)+'" class="inline-block px-5 py-3 rounded-lg bg-[#10a352] text-white">Đăng nhập để xem đơn</a>';return;}
       const id=new URLSearchParams(location.search).get('id');
       if(!id){mount.innerHTML='<p class="text-neutral-600">Chọn một đơn trong Chuyến của tôi để xem giao xe.</p>';return;}
-      const actions={payment_reported:'Khách thông báo đã chuyển tiền — chờ đối soát',expired:'Đã hết thời gian giữ xe',created:'Đã tạo đơn thuê',accepted:'Nhân viên tiếp nhận đơn',assigned:'Đã phân công nhân viên',customer_received:'Khách xác nhận đã nhận xe',balance_received:'Đã ghi nhận khoản thanh toán còn lại',cancel_rejected:'Đã phản hồi yêu cầu hủy',confirm:'Đã xác nhận khoản giữ chỗ',start:'Nhân viên đã bàn giao xe',complete:'Đã hoàn tất chuyến',cancel:'Đã cập nhật yêu cầu hủy',refund:'Đã ghi nhận hoàn tiền',delivery:'Đã cập nhật giao xe'};
+      const actions={condition_photo:'Đã bổ sung ảnh đối chiếu tình trạng xe',payment_reported:'Khách thông báo đã chuyển tiền — chờ đối soát',expired:'Đã hết thời gian giữ xe',created:'Đã tạo đơn thuê',accepted:'Nhân viên tiếp nhận đơn',assigned:'Đã phân công nhân viên',customer_received:'Khách xác nhận đã nhận xe',balance_received:'Đã ghi nhận khoản thanh toán còn lại',cancel_rejected:'Đã phản hồi yêu cầu hủy',confirm:'Đã xác nhận khoản giữ chỗ',start:'Nhân viên đã bàn giao xe',complete:'Đã hoàn tất chuyến',cancel:'Đã cập nhật yêu cầu hủy',refund:'Đã ghi nhận hoàn tiền',delivery:'Đã cập nhật giao xe'};
       let loading=false;
       async function refresh(){
         if(loading||document.hidden)return;loading=true;

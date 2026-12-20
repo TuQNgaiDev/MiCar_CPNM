@@ -67,3 +67,7 @@ Bằng chứng: [business-regression.log](kiem-thu/business-regression.log), [in
 ## VietQR và thông báo đã chuyển tiền
 
 Chạy `python3 backend/tests/payment_report.py` trên database kiểm thử riêng: kiểm tra người nhận, nội dung, chủ sở hữu, gửi lặp, không ghi nhận tiền tự động/không gia hạn giữ xe, nhân viên xác nhận thủ công và từ chối báo ở đơn hết hạn. Kết quả tại kiem-thu/payment-report.log. `backend/tests/browser-payment.cjs` kiểm tra QR và số tiền, bấm thông báo, mở lại chi tiết và giao diện 390/1440px, dùng cấu hình Playwright như các bài trình duyệt khác. Chạy integration trước để có xe fixture, không chạy bài tạo đơn này trên database chính.
+
+## Ảnh đối chiếu giao/nhận xe
+
+`python3 backend/tests/condition_photos.py` chạy trên DB kiểm thử, kiểm tra quyền khách/nhân viên khác, trạng thái cho phép, định dạng ảnh, giới hạn 10 ảnh/mốc, metadata, xem ảnh sau hoàn tất và chặn bổ sung sau kết thúc. Log tại kiem-thu/condition-photos.log. Giới hạn dung lượng 5 MB được kiểm tra ở cả FE và BE.

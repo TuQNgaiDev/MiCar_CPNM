@@ -290,7 +290,17 @@
     if (!response.ok) throw new Error(result.message);
     return result.url;
   }
+  async function uploadConditionPhoto(bookingId, stage, file, note) {
+    if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) throw new Error('Chọn ảnh JPG/PNG/WebP tối đa 5 MB.');
+    const form = new FormData();
+    form.append('bookingId', bookingId); form.append('stage', stage); form.append('photo', file); form.append('note', note);
+    const response = await fetch('api/index.php?action=conditionPhotos', {method:'POST', headers:{'X-CSRF-Token':csrf},credentials:'same-origin',body:form});
+    const result = await response.json().catch(()=>({message:'Không tải được ảnh. Kiểm tra ảnh tối đa 5 MB rồi thử lại.'}));
+    if (!response.ok) throw new Error(result.message);
+    return result;
+  }
   window.MiCar = {
+    uploadConditionPhoto,
     uploadVehiclePhoto,
     uploadDocument,
     prepareDocumentFile,

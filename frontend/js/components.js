@@ -336,6 +336,14 @@
     }
   }
 
+  function renderConditionPhotos(booking) {
+    const photos = booking.conditionPhotos || [];
+    return `<section class="condition-evidence"><h3>Ảnh đối chiếu tình trạng xe</h3><div class="condition-stages">${[['handover','Lúc giao xe'],['return','Lúc nhận xe trả']].map(([stage,label])=>`<div><h4>${label}</h4><div class="condition-gallery">${photos.filter(p=>p.stage===stage).map(p=>{
+      const url='api/index.php?action=conditionPhotos&bookingId='+encodeURIComponent(booking.id)+'&photoId='+encodeURIComponent(p.id);
+      return `<figure><a href="${esc(url)}" target="_blank" rel="noopener"><img src="${esc(url)}" alt="${label}" loading="lazy" /></a><figcaption>${esc(p.actorName)} · ${esc(new Date(p.createdAt).toLocaleString('vi-VN'))}${p.note?`<br>${esc(p.note)}`:''}</figcaption></figure>`;
+    }).join('') || '<p class="condition-empty">Chưa có ảnh.</p>'}</div></div>`).join('')}</div></section>`;
+  }
+
   function renderPayment(booking) {
     if (booking.status !== 'pending') return '';
     const bank = booking.paymentInstructions;
@@ -377,6 +385,7 @@
   window.MiCarUI = {
     ICONS,
     renderPayment,
+    renderConditionPhotos,
     renderHeader,
     renderFooter,
     renderCarCard,

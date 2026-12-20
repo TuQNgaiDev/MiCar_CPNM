@@ -8,9 +8,11 @@ require __DIR__ . "/app/bookings.php";
 require __DIR__ . "/app/support.php";
 require __DIR__ . "/app/admin.php";
 require __DIR__ . "/app/documents.php";
+require __DIR__ . "/app/condition-photos.php";
 try {
     $_SESSION["csrf"] ??= bin2hex(random_bytes(24));
     $action = $_GET["action"] ?? "bootstrap";
+    if ($action === "conditionPhotos") conditionPhotosAction();
     if ($action === "vehiclePhoto") {
         uploadVehiclePhoto();
     }

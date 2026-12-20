@@ -50,3 +50,9 @@ Theo yêu cầu người dùng, **danh sách thành viên, phần việc và t�
 ## Cập nhật VietQR — 21/12/2026
 
 Hiển thị QR giữ chỗ 30% qua Quick Link VietQR tại trang đặt xe thành công và chi tiết đơn. Người nhận MB Bank 07999999991, TRAN VAN TU; nội dung theo mã đơn không dấu gạch. Khách bấm “Tôi đã thanh toán” để thông báo, không phải bằng chứng ngân hàng. Nhân viên/Admin kiểm tra rồi xác nhận tiền như trước. Thông báo không gia hạn giữ xe 15 phút; hết hạn thì liên hệ hỗ trợ nếu đã chuyển. Loại các lựa chọn MoMo/VNPAY/thẻ chưa tích hợp khỏi form đặt mới; đơn lịch sử giữ thông tin cũ. Ảnh QR cần truy cập img.vietqr.io; thông tin chuyển khoản được hiển thị dạng chữ khi ảnh không tải được.
+
+## Ảnh đối chiếu giao/nhận xe — 21/12/2026
+
+Admin và nhân viên đang phụ trách đơn được thêm ảnh ở chi tiết đơn: “Lúc giao xe” khi đã xác nhận/đang thuê; “Lúc nhận xe trả” khi đang thuê, trước hoàn tất. Mỗi mốc tối đa 10 ảnh JPG/PNG/WebP, tối đa 5 MB/ảnh. Mỗi ảnh ghi thời điểm upload, người upload và ghi chú; thời điểm upload không được coi là thời điểm chụp. Ảnh chỉ bổ sung, không sửa/xóa qua giao diện. Không bắt buộc ảnh để chuyển trạng thái trong bản này.
+
+Chủ đơn xem hai nhóm ảnh trong Đơn thuê → Chi tiết; Admin xem toàn bộ, nhân viên chỉ đơn đang phụ trách. Ảnh riêng ngoài web root tại backend/storage/condition-photos, metadata trong JSONB đơn và lịch sử sự kiện. Không đổi schema; deployment giữ ảnh trong shared/storage. Sao lưu thư mục storage cùng database.
