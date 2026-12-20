@@ -54,3 +54,5 @@ Không xóa database, user, code, chứng chỉ của SieuSubMxh; không uninsta
 ## Bằng chứng triển khai ban đầu — 20/12/2026
 
 GitHub Actions run 50646450326 thành công ở lần chạy 2. Lần đầu tài khoản SSH bị khóa và đã được sửa bằng cách chỉ cho micar xác thực khóa công khai. HTTPS được cấp bằng Certbot, có lịch gia hạn tự động. Đăng nhập Admin/Nhân viên trên website thật đạt; trang chủ không tràn ngang ở 390px và 1440px. API bootstrap trả ok; website tuqngaidev.site trả HTTP 200 và các dịch vụ SieuSubMxh vẫn active sau triển khai. Các kiểm tra này không thay thế kiểm thử hồi quy khi nhóm bổ sung tính năng.
+
+Frontend assets được thêm query phiên bản theo nội dung JS/CSS khi đóng gói. HTML được yêu cầu kiểm tra lại cache để các trang tải đúng phiên bản asset sau cập nhật.

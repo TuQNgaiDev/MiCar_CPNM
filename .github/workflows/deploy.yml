@@ -20,6 +20,8 @@ jobs:
       - name: Check JavaScript
         run: |
           for file in frontend/js/*.js backend/tests/*.cjs; do node --check "$file"; done
+      - name: Version local frontend assets
+        run: python3 deploy/version-assets.py
       - name: Deploy isolated MiCar release
         env:
           DEPLOY_KEY: ${{ secrets.MICAR_DEPLOY_KEY }}
@@ -29,4 +31,5 @@ jobs:
           printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/micar
           chmod 600 ~/.ssh/micar
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-          git archive --format=tar.gz HEAD | ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -i ~/.ssh/micar micar@103.161.172.218 "deploy $GITHUB_SHA"
+          git ls-files -z | tar --null -T - -czf "$RUNNER_TEMP/micar.tar.gz"
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -i ~/.ssh/micar micar@103.161.172.218 "deploy $GITHUB_SHA" < "$RUNNER_TEMP/micar.tar.gz"
