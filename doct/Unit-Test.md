@@ -59,3 +59,7 @@ Bằng chứng: [business-regression.log](kiem-thu/business-regression.log), [in
 ## 4. Giới hạn
 
 Đây là kiểm thử nghiệp vụ và một số luồng giao diện ở local, chưa phải đánh giá tải production hay kiểm toán bảo mật độc lập. Không có giao dịch tiền thật, GPS, email hay cổng thanh toán trong các ca kiểm tra. Log là bằng chứng của lần chạy, không thay thế việc chạy lại sau khi sửa mã.
+
+## Kiểm tra lỗi lưu giấy tờ 20/12/2026
+
+`backend/tests/browser-document-save.cjs` kiểm tra giao diện với API mô phỏng, chạy trên static server cổng 8099 (hoặc MICAR_TEST_URL). Ca này xác nhận ảnh PNG 27 MB được thu nhỏ dưới 5 MB trước upload, lưu hai ảnh, ngăn submit trùng, hiển thị ảnh đã lưu sau reload và báo lỗi định dạng không hợp lệ ngay trong form. Cần Playwright và tùy chọn MICAR_TEST_CHROME như các bài trình duyệt khác. Đây là kiểm tra giao diện, không tính vào 52 unit test.

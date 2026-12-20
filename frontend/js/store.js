@@ -257,17 +257,45 @@
     return (await api("contact", data)).entry;
   }
 
+  async function prepareDocumentFile(file) {
+    if (!['image/jpeg', 'image/png'].includes(file.type)) throw new Error('Chọn ảnh JPG hoặc PNG.');
+    const limit = 5 * 1024 * 1024;
+    if (file.size <= limit) return file;
+    if (file.size > 40 * 1024 * 1024) throw new Error('Ảnh quá lớn. Hãy chọn ảnh dưới 40 MB.');
+    const url = URL.createObjectURL(file);
+    try {
+      const image = new Image();
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = () => reject(new Error('Không đọc được ảnh. Hãy chọn ảnh JPG/PNG khác.'));
+        image.src = url;
+      });
+      const scale = Math.min(1, 2400 / Math.max(image.naturalWidth, image.naturalHeight));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('Trình duyệt không thể xử lý ảnh. Hãy chọn ảnh nhỏ hơn 5 MB.');
+      context.fillStyle = '#fff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.88));
+      if (!blob || blob.size > limit) throw new Error('Chưa thể thu nhỏ ảnh xuống 5 MB. Hãy chọn ảnh khác.');
+      return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', {type: 'image/jpeg'});
+    } finally { URL.revokeObjectURL(url); }
+  }
+
   async function uploadDocument(kind, file) {
     const form = new FormData();
     form.append("kind", kind);
-    form.append("document", file);
+    form.append("document", await prepareDocumentFile(file));
     const response = await fetch("api/index.php?action=documents", {
       method: "POST",
       headers: { "X-CSRF-Token": csrf },
       body: form,
       credentials: "same-origin",
     });
-    const result = await response.json();
+    const result = await response.json().catch(() => ({message: response.status === 413 ? "Ảnh quá lớn. Hãy chọn ảnh tối đa 5 MB." : "Không tải được ảnh. Hãy thử lại."}));
     if (!response.ok) throw new Error(result.message);
     return result;
   }
@@ -287,6 +315,7 @@
   window.MiCar = {
     uploadVehiclePhoto,
     uploadDocument,
+    prepareDocumentFile,
     initialize,
     api,
     escapeHTML,
