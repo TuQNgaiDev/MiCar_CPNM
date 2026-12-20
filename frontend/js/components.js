@@ -79,7 +79,7 @@
       <header class="sticky top-0 z-40 bg-white border-b border-neutral-200">
         <div class="site-header-row max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
           <a href="index.html" class="site-header-brand flex items-center gap-2 shrink-0">
-            <span class="micar-brand">Mi<span>Car</span><svg class="micar-brand-car" aria-hidden="true" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 2.4-5a2 2 0 0 1 1.8-1.1h9.6a2 2 0 0 1 1.8 1.1l2.4 5M5 10h22a2 2 0 0 1 2 2v6H3v-6a2 2 0 0 1 2-2Z"/><path d="M4 18v3h4v-3m16 0v3h4v-3M7 14h3m12 0h3M11 10h10"/></svg></span>
+            <span class="micar-brand">Mi<span>Car</span><svg class="micar-brand-car" aria-hidden="true" viewBox="0 0 32 24" fill="currentColor"><path d="M9.3 3.5A3.5 3.5 0 0 1 12.4 2h7.2a3.5 3.5 0 0 1 3.1 1.5l3.4 5.2A4 4 0 0 1 30 12.7V19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-1H7v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6.3a4 4 0 0 1 3.9-4l3.4-5.2ZM12.4 5a.5.5 0 0 0-.5.2L9.6 9h12.8l-2.3-3.8a.5.5 0 0 0-.5-.2h-7.2ZM8 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm16 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/></svg></span>
           </a>
 
           <nav class="site-header-nav hidden lg:flex items-center gap-7" aria-label="Điều hướng chính">
@@ -163,7 +163,7 @@
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             <div>
               <a href="index.html" class="flex items-center gap-2 mb-3">
-                <span class="micar-brand">Mi<span>Car</span><svg class="micar-brand-car" aria-hidden="true" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 2.4-5a2 2 0 0 1 1.8-1.1h9.6a2 2 0 0 1 1.8 1.1l2.4 5M5 10h22a2 2 0 0 1 2 2v6H3v-6a2 2 0 0 1 2-2Z"/><path d="M4 18v3h4v-3m16 0v3h4v-3M7 14h3m12 0h3M11 10h10"/></svg></span>
+                <span class="micar-brand">Mi<span>Car</span><svg class="micar-brand-car" aria-hidden="true" viewBox="0 0 32 24" fill="currentColor"><path d="M9.3 3.5A3.5 3.5 0 0 1 12.4 2h7.2a3.5 3.5 0 0 1 3.1 1.5l3.4 5.2A4 4 0 0 1 30 12.7V19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-1H7v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6.3a4 4 0 0 1 3.9-4l3.4-5.2ZM12.4 5a.5.5 0 0 0-.5.2L9.6 9h12.8l-2.3-3.8a.5.5 0 0 0-.5-.2h-7.2ZM8 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm16 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/></svg></span>
               </a>
               <p class="text-sm text-neutral-600 leading-relaxed mb-4">
                 Nền tảng thuê xe tự lái minh bạch, nhanh gọn tại Hà Nội, Đà Nẵng và TP.HCM.
