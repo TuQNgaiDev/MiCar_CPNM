@@ -120,13 +120,24 @@ function bookingsAction(string $action, array $data): void
     ])->fetch(PDO::FETCH_ASSOC);
     if (
         !$row ||
-        (in_array($action, ["cancelBooking", "receiveBooking"], true) &&
+        (in_array($action, ["cancelBooking", "receiveBooking", "reportPayment"], true) &&
             (string) $row["user_id"] !== $user["id"])
     ) {
         db()->rollBack();
         fail("Không tìm thấy đơn.", 404);
     }
     $status = $row["status"];
+    if ($action === "reportPayment") {
+        if ($status !== 'pending' || strtotime($row['expires_at']) <= time()) {
+            db()->rollBack(); fail('Đơn không còn thời gian giữ chỗ. Nếu đã chuyển tiền, hãy liên hệ hỗ trợ để đối soát.',409);
+        }
+        $booking=bookingView($row);
+        if (empty($booking['paymentReportedAt'])) {
+            query('UPDATE bookings SET data=data || ?::jsonb WHERE id=?',[json_encode(['paymentReportedAt'=>date(DATE_ATOM)]),$row['id']]);
+            query('INSERT INTO booking_events(booking_id,actor_id,action) VALUES(?,?,?)',[$row['id'],$user['id'],'payment_reported']);
+        }
+        db()->commit();respond(['ok'=>true,'message'=>'Đã thông báo. Chờ nhân viên kiểm tra tiền vào; lịch giữ xe vẫn hết hạn sau 15 phút.']);
+    }
     if ($action === "receiveBooking") {
         if ($status !== "ongoing") {
             db()->rollBack();

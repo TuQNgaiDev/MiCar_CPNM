@@ -336,8 +336,47 @@
     }
   }
 
+  function renderPayment(booking) {
+    if (booking.status !== 'pending') return '';
+    const bank = booking.paymentInstructions;
+    if (!bank) return '';
+    const expired = Date.parse(booking.expiresAt) <= Date.now();
+    const reported = Boolean(booking.paymentReportedAt);
+    const query = new URLSearchParams({amount: String(booking.depositAmount), addInfo: bank.content, accountName: bank.accountName});
+    const qr = 'https://img.vietqr.io/image/' + encodeURIComponent(bank.bankBin) + '-' + encodeURIComponent(bank.account) + '-compact2.png?' + query;
+    return `<section class="mt-5 p-4 rounded-xl border border-emerald-200 bg-emerald-50/40 text-left" data-payment-panel data-expires="${esc(booking.expiresAt)}">
+      <h3 class="font-semibold">Thanh toán giữ chỗ bằng VietQR</h3>
+      ${expired ? '' : `<img src="${esc(qr)}" alt="Mã VietQR chuyển khoản giữ chỗ" referrerpolicy="no-referrer" class="mx-auto my-3 w-60 max-w-full rounded-lg" />`}
+      <p class="text-sm mt-2">${esc(bank.bank)} · <strong>${esc(bank.account)}</strong><br>${esc(bank.accountName)}</p>
+      <p class="text-sm mt-2">Số tiền: <strong>${MiCar.formatVND(booking.depositAmount)}</strong><br>Nội dung: <strong>${esc(bank.content)}</strong></p>
+      <p class="text-xs text-neutral-600 mt-3">Chuyển đúng số tiền và nội dung. Nút bên dưới chỉ thông báo đã chuyển; nhân viên sẽ kiểm tra tiền vào. Thời hạn giữ xe vẫn là 15 phút. Nếu đã chuyển mà đơn hết hạn, liên hệ hỗ trợ để đối soát.</p>
+      <button type="button" data-report-payment="${esc(booking.id)}" ${expired || reported ? 'disabled' : ''} class="mt-3 px-4 py-2 rounded-lg bg-[#10a352] text-white text-sm font-semibold disabled:opacity-60">${expired ? 'Đã hết thời gian giữ chỗ' : reported ? 'Chờ xác nhận thanh toán' : 'Tôi đã thanh toán'}</button>
+      <p data-payment-message role="status" class="mt-2 text-sm"></p>
+    </section>`;
+  }
+  document.addEventListener('click', async event => {
+    const button = event.target.closest('[data-report-payment]');
+    if (!button || button.disabled) return;
+    const panel = button.closest('[data-payment-panel]');
+    const message = panel.querySelector('[data-payment-message]');
+    button.disabled = true;
+    try {
+      const result = await MiCar.api('reportPayment', {id: button.dataset.reportPayment});
+      button.textContent = 'Chờ xác nhận thanh toán'; message.textContent = result.message;
+    } catch (error) { message.textContent = error.message; button.disabled = false; }
+  });
+  setInterval(() => {
+    document.querySelectorAll('[data-payment-panel]').forEach(panel => {
+      if (Date.parse(panel.dataset.expires) > Date.now()) return;
+      const button = panel.querySelector('[data-report-payment]');
+      button.disabled = true; button.textContent = 'Đã hết thời gian giữ chỗ';
+      panel.querySelector('img')?.remove();
+    });
+  }, 1000);
+
   window.MiCarUI = {
     ICONS,
+    renderPayment,
     renderHeader,
     renderFooter,
     renderCarCard,

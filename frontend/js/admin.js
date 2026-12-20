@@ -816,7 +816,7 @@
             ? "Đã nhận tiền giữ chỗ"
             : row.paymentStatus === "refunded"
               ? "Đã ghi nhận hoàn theo chính sách"
-              : "Chưa xác nhận",
+              : row.paymentReportedAt ? "Khách báo đã chuyển — chờ đối soát" : "Chưa xác nhận",
         ) +
         field(
           "Khoản còn lại",

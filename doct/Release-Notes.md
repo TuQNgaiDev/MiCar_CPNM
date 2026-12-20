@@ -46,3 +46,7 @@ Khi nâng cấp bản đã có dữ liệu: sao lưu database và thư mục ả
 Chưa tích hợp cổng thanh toán, GPS hoặc email khôi phục mật khẩu. Chưa đo tải production. Xác minh giấy tờ do người quản trị xem và quyết định, không phải dịch vụ định danh tự động. Chi phí phát sinh sau chuyến chưa có quy trình tính tự động.
 
 Theo yêu cầu người dùng, **danh sách thành viên, phần việc và tỷ lệ đóng góp để bổ sung sau**. Không suy tỷ lệ từ số tính năng. Link GitHub, cập nhật form và nộp trước buổi báo cáo 24 giờ cũng để sau; chưa thực hiện các thao tác nộp bài.
+
+## Cập nhật VietQR — 21/12/2026
+
+Hiển thị QR giữ chỗ 30% qua Quick Link VietQR tại trang đặt xe thành công và chi tiết đơn. Người nhận MB Bank 07999999991, TRAN VAN TU; nội dung theo mã đơn không dấu gạch. Khách bấm “Tôi đã thanh toán” để thông báo, không phải bằng chứng ngân hàng. Nhân viên/Admin kiểm tra rồi xác nhận tiền như trước. Thông báo không gia hạn giữ xe 15 phút; hết hạn thì liên hệ hỗ trợ nếu đã chuyển. Loại các lựa chọn MoMo/VNPAY/thẻ chưa tích hợp khỏi form đặt mới; đơn lịch sử giữ thông tin cũ. Ảnh QR cần truy cập img.vietqr.io; thông tin chuyển khoản được hiển thị dạng chữ khi ảnh không tải được.

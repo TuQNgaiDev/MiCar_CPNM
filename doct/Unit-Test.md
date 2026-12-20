@@ -63,3 +63,7 @@ Bằng chứng: [business-regression.log](kiem-thu/business-regression.log), [in
 ## Kiểm tra lỗi lưu giấy tờ 20/12/2026
 
 `backend/tests/browser-document-save.cjs` kiểm tra giao diện với API mô phỏng, chạy trên static server cổng 8099 (hoặc MICAR_TEST_URL). Ca này xác nhận ảnh PNG 27 MB bị từ chối tại trình duyệt trước upload, giới hạn JPG/PNG tối đa 5 MB mỗi ảnh được ghi rõ, lưu hai ảnh, ngăn submit trùng, hiển thị ảnh đã lưu sau reload và báo lỗi định dạng không hợp lệ ngay trong form. Cần Playwright và tùy chọn MICAR_TEST_CHROME như các bài trình duyệt khác. Đây là kiểm tra giao diện, không tính vào 52 unit test.
+
+## VietQR và thông báo đã chuyển tiền
+
+Chạy `python3 backend/tests/payment_report.py` trên database kiểm thử riêng: kiểm tra người nhận, nội dung, chủ sở hữu, gửi lặp, không ghi nhận tiền tự động/không gia hạn giữ xe, nhân viên xác nhận thủ công và từ chối báo ở đơn hết hạn. Kết quả tại kiem-thu/payment-report.log. `backend/tests/browser-payment.cjs` kiểm tra QR và số tiền, bấm thông báo, mở lại chi tiết và giao diện 390/1440px, dùng cấu hình Playwright như các bài trình duyệt khác. Chạy integration trước để có xe fixture, không chạy bài tạo đơn này trên database chính.

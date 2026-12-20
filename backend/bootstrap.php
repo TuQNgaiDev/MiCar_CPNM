@@ -120,6 +120,7 @@ function bookingView(array $row): array
             ? json_decode($row["vehicle_data"], true)
             : null,
         "paymentStatus" => $row["payment_status"],
+        "paymentInstructions" => ["bank"=>"MB Bank","bankBin"=>"970422","account"=>"07999999991","accountName"=>"TRAN VAN TU","content"=>str_replace('-', '', $row['id'])],
         "deliveryStatus" => $row["delivery_status"],
         "cancelRequested" => (bool) $row["cancel_requested"],
         "assignedTo" => isset($row["assigned_to"])

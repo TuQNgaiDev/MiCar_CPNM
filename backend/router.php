@@ -129,7 +129,7 @@ try {
     if (
         in_array(
             $action,
-            ["createBooking", "cancelBooking", "receiveBooking", "staffUpdate"],
+            ["createBooking", "cancelBooking", "receiveBooking", "reportPayment", "staffUpdate"],
             true,
         )
     ) {

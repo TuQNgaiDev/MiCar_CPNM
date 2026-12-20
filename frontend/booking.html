@@ -139,24 +139,6 @@
                 <p class="text-sm font-semibold text-neutral-900">Chuyển khoản VietQR</p>
               </div>
             </label>
-            <label class="flex items-center gap-3 p-3.5 rounded-xl border border-neutral-200 cursor-pointer has-[:checked]:border-[#10a352] has-[:checked]:bg-emerald-50/40">
-              <input type="radio" name="paymentMethod" value="MoMo" class="accent-[#10a352]" />
-              <div>
-                <p class="text-sm font-semibold text-neutral-900">Ví MoMo</p>
-              </div>
-            </label>
-            <label class="flex items-center gap-3 p-3.5 rounded-xl border border-neutral-200 cursor-pointer has-[:checked]:border-[#10a352] has-[:checked]:bg-emerald-50/40">
-              <input type="radio" name="paymentMethod" value="VNPAY" class="accent-[#10a352]" />
-              <div>
-                <p class="text-sm font-semibold text-neutral-900">VNPAY-QR</p>
-              </div>
-            </label>
-            <label class="flex items-center gap-3 p-3.5 rounded-xl border border-neutral-200 cursor-pointer has-[:checked]:border-[#10a352] has-[:checked]:bg-emerald-50/40">
-              <input type="radio" name="paymentMethod" value="Thẻ ATM nội địa" class="accent-[#10a352]" />
-              <div>
-                <p class="text-sm font-semibold text-neutral-900">Thẻ ATM / Napas</p>
-              </div>
-            </label>
           </div>
 
           <label class="flex items-start gap-2.5 pt-3 text-sm text-neutral-700 cursor-pointer">
@@ -183,7 +165,7 @@
   <div id="site-footer"></div>
 
   <script src="js/store.js?v=e360ed3bf647"></script>
-  <script src="js/components.js?v=021c7ad9a9d0"></script>
+  <script src="js/components.js?v=df59f8e6df75"></script>
   <script>
     (async () => {
     await MiCar.initialize();
@@ -465,6 +447,7 @@
           <a href="index.html" class="px-5 py-2.5 rounded-lg border border-neutral-300 hover:border-neutral-400 text-neutral-800 text-sm font-semibold">Về trang chủ</a>
         </div>
       `;
+      success.insertAdjacentHTML('beforeend', MiCarUI.renderPayment(booking));
       window.scrollTo({ top: 0, behavior: 'smooth' });
       MiCar.showToast(`Đã tạo đơn thuê ${booking.id}`);
       }catch(error){
