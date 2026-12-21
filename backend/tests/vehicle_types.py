@@ -38,6 +38,6 @@ public.call('adminCreateVehicle',bike,403)
 request={'carId':bike['id'],'pickupDate':'2059-03-01','returnDate':'2059-03-03','pickupTime':'08:00','returnTime':'20:00','renterName':'Category test','renterPhone':'0900000000','renterEmail':'test@example.com','paymentMethod':'VietQR'}
 quote=public.call('quote',request)['quote'];assert quote['pricePerDay']==150000
 booking=public.call('createBooking',{**request,**quote},201)['booking'];assert next(b for b in public.call('bookings')['bookings'] if b['id']==booking['id'])['vehicle']['vehicleType']=='motorbike'
-public.call('cancelBooking',{'id':booking['id']})
+public.call('cancelBooking',{'id':booking['id'],'reason':'Vehicle category test cleanup'})
 Path('/tmp/micar-vehicle-types.json').write_text(json.dumps({'car':car['id'],'bike':bike['id']}))
 print('PASS car default, motorcycle create/edit/retain type, 3 bike styles, reject invalid type/seats/body/transmission, role protection, public catalog and motorcycle quote/booking.')
