@@ -45,6 +45,33 @@ function catalog(): array
     }
     return $catalog;
 }
+/** Physical return delays are independent of the original reservation interval. */
+function vehicleRecoveryWindows(?string $carId = null, ?string $exclude = null): array
+{
+    $rows = query("SELECT b.id,b.car_id,GREATEST((b.data->>'recoveryExpectedAt')::timestamptz,t.scheduled_end) AS scheduled_end FROM bookings b LEFT JOIN LATERAL (SELECT scheduled_end FROM logistics_tasks WHERE booking_id=b.id AND type='PICKUP' AND status IN ('PLANNED','ASSIGNED','IN_PROGRESS','RECEIVED') ORDER BY id DESC LIMIT 1) t ON true WHERE b.status='ongoing' AND b.return_at<clock_timestamp() AND COALESCE(b.data->>'returnedAt','')='' AND (?::text IS NULL OR b.car_id=?) AND (?::text IS NULL OR b.id<>?)", [$carId,$carId,$exclude,$exclude])->fetchAll(PDO::FETCH_ASSOC);
+    $windows = [];
+    foreach ($rows as $row) {
+        $end = $row['scheduled_end'];
+        $unknown = !$end || strtotime($end) <= time();
+        $previous = $windows[$row['car_id']] ?? ['unknown'=>false,'until'=>null];
+        $windows[$row['car_id']] = [
+            'unknown'=>$previous['unknown'] || $unknown,
+            'until'=>$end && (!$previous['until'] || strtotime($end)>strtotime($previous['until'])) ? $end : $previous['until'],
+        ];
+    }
+    return $windows;
+}
+function recoveryWarning(array $window): string
+{
+    return $window['unknown']
+        ? 'Xe đang trả trễ và chưa có lịch thu hồi dự kiến còn hiệu lực. Chờ admin sắp xếp thu hồi trước khi đặt tiếp.'
+        : 'Xe trước đang trả trễ. Chỉ nhận lịch sau khi dự kiến thu hồi xong: '.date('H:i d/m/Y',strtotime($window['until'])).'. Việc giao xe chỉ bắt đầu khi xe thực sự về cửa hàng.';
+}
+function assertVehicleRecovered(string $carId, string $exclude): void
+{
+    if (query("SELECT id FROM bookings WHERE car_id=? AND id<>? AND (status='ongoing' OR (status='confirmed' AND EXISTS(SELECT 1 FROM logistics_tasks t WHERE t.booking_id=bookings.id AND t.type='DELIVERY' AND t.status='IN_PROGRESS'))) AND COALESCE(data->>'returnedAt','')='' LIMIT 1",[$carId,$exclude])->fetchColumn()) fail('Xe chưa được thu hồi về cửa hàng từ đơn trước. Chưa thể bắt đầu giao xe.',409);
+    if (query("SELECT availability_state FROM vehicles WHERE id=?",[$carId])->fetchColumn() !== 'READY') fail('Xe cần kiểm tra/bảo dưỡng, chưa thể giao cho đơn tiếp theo.',409);
+}
 function quote(array $data): array
 {
     required($data, ["carId", "pickupDate", "returnDate"]);
@@ -82,6 +109,8 @@ function quote(array $data): array
     ) {
         fail("Ngày giờ thuê không hợp lệ.");
     }
+    $window = vehicleRecoveryWindows((string)$data['carId'])[$data['carId']] ?? null;
+    if ($window && ($window['unknown'] || $pickup->getTimestamp()<strtotime($window['until']))) fail(recoveryWarning($window),409);
     $days=rentalDays($pickup,$return);
     $delivery = $data["deliveryMode"] ?? "pickup";
     if (

@@ -48,6 +48,18 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated server only");
       await f.page().waitForFunction((e) => !e.isConnected, handle);
     };
     const click = async (p, op) => {
+      if (op === "start") {
+        const taskId = await p
+          .locator("[data-task]")
+          .last()
+          .getAttribute("data-task");
+        require("node:child_process").execFileSync("python3", [
+          "backend/tests/prepare_task_clock.py",
+          taskId,
+        ]);
+        await p.reload({ waitUntil: "domcontentloaded" });
+        await p.waitForSelector("[data-flow-op=start]");
+      }
       const button = p.locator('[data-flow-op="' + op + '"]').first();
       const h = await button.elementHandle();
       await button.click();
@@ -250,7 +262,9 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated server only");
     await worker.locator("[name=conditionNote]").fill("Thông tin đang nhập");
     releaseRefresh();
     await refreshResponse;
-    await worker.waitForFunction(() => !document.querySelector('[data-refresh]').disabled);
+    await worker.waitForFunction(
+      () => !document.querySelector("[data-refresh]").disabled,
+    );
     await worker.unroute("**/api/index.php?action=deliveryFlow");
     assert.equal(
       await worker.locator("[name=conditionNote]").inputValue(),
@@ -275,6 +289,8 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated server only");
 
     async function inspect(km) {
       const f = worker.locator("[data-report]");
+      if (await f.locator("[name=condition]").count())
+        await f.locator("[name=condition]").selectOption("READY");
       await f.locator("[name=odometerKm]").fill(String(km));
       await f.locator("[name=fuelPercent]").fill("80");
       await f.locator("[name=conditionNote]").fill("Xe bình thường");
@@ -371,6 +387,8 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated server only");
     await click(owner, "customerConfirm");
     await refresh(worker);
     f = form(worker, "depot");
+    assert.equal(await f.locator("[name=condition]").inputValue(), "");
+    await f.locator("[name=condition]").selectOption("READY");
     await submit(f);
     await refresh(admin);
     assert.equal(await admin.locator("[data-flow-op=balance]").count(), 1);

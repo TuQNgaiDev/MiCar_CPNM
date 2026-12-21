@@ -373,7 +373,7 @@
       <p class="text-sm mt-2">${esc(bank.bank)} · <strong>${esc(bank.account)}</strong><br>${esc(bank.accountName)}</p>
       <p class="text-sm mt-2">Số tiền: <strong>${MiCar.formatVND(booking.depositAmount)}</strong><br>Nội dung: <strong>${esc(bank.content)}</strong></p>
       <p class="text-xs text-neutral-600 mt-3">Chế độ DEMO: không cần chuyển tiền thật. Bấm xác nhận để mô phỏng khoản giữ chỗ 30% và xác nhận đơn ngay. Thời hạn 15 phút chỉ áp dụng trước khi xác nhận.</p>
-      <button type="button" data-report-payment="${esc(booking.id)}" ${expired || reported ? "disabled" : ""} class="mt-3 px-4 py-2 rounded-lg bg-[#10a352] text-white text-sm font-semibold disabled:opacity-60">${expired ? "Đã hết thời gian giữ chỗ" : reported ? "Đơn đã xác nhận" : "Xác nhận đã chuyển khoản (demo)"}</button>
+      <button type="button" data-report-payment="${esc(booking.id)}" ${expired || reported ? "disabled" : ""} class="mt-3 px-4 py-2 rounded-lg bg-[#10a352] text-white text-sm font-semibold disabled:opacity-60">${expired ? "Đã hết thời gian giữ chỗ" : reported ? "Đơn đã xác nhận" : "Xác nhận đã chuyển khoản"}</button>
       <p data-payment-message role="status" class="mt-2 text-sm"></p>
     </section>`;
   }
@@ -388,6 +388,15 @@
         id: button.dataset.reportPayment,
       });
       button.textContent = "Đơn đã xác nhận";
+      const complete = document.getElementById("step-3-ind");
+      if (complete) {
+        complete.className =
+          "flex items-center gap-2 text-[#10a352] font-semibold";
+        complete.querySelector("span").className =
+          "w-6 h-6 rounded-full bg-[#10a352] text-white text-xs flex items-center justify-center";
+        document.getElementById("step-2-ind")?.removeAttribute("aria-current");
+        complete.setAttribute("aria-current", "step");
+      }
       panel.removeAttribute("data-expires");
       message.textContent = result.message;
       setTimeout(

@@ -5,9 +5,12 @@ BASE=os.environ.get('MICAR_TEST_URL','http://127.0.0.1:8098')+'/api/index.php?ac
 HOST=os.environ.get('MICAR_TEST_PG_HOST','/tmp');PORT=os.environ.get('MICAR_TEST_PG_PORT','55439');DB=os.environ.get('MICAR_TEST_DATABASE','micar')
 assert BASE.startswith('http://127.0.0.1:8098/') and PORT!='5432'
 def sql(s):return subprocess.check_output(['psql','-w','-h',HOST,'-p',PORT,DB,'-At','-v','ON_ERROR_STOP=1','-c',s],text=True).strip()
+from prepare_task_clock import prepare_task
 class Client:
  def __init__(self):self.http=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()));self.csrf=self.call('bootstrap')['csrf']
  def call(self,action,data=None,status=200):
+  if action=='deliveryFlow' and data and data.get('operation')=='start' and status in (200,None):prepare_task(data['taskId'])
+  if action=='deliveryFlow' and data and data.get('operation')=='submit' and status==200 and 'condition' not in data:data={**data,'condition':'READY'}
   req=urllib.request.Request(BASE+action,data=None if data is None else json.dumps(data).encode(),headers={'Content-Type':'application/json','X-CSRF-Token':getattr(self,'csrf','')})
   try:r=self.http.open(req)
   except urllib.error.HTTPError as e:r=e

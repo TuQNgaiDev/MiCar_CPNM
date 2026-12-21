@@ -561,6 +561,8 @@ function logisticsAction(array $data = []): never
                     409,
                 );
             }
+            $returnAddress=$data['mode']==='AT_STORE' ? trim(json_decode($b['vehicle_data'],true)['address'] ?? '') : trim($data['address']);
+            if ($returnAddress==='') fail('Cần địa chỉ giao nhận hợp lệ.');
             query(
                 "INSERT INTO logistics_return_requests(booking_id,scheduled_start,scheduled_end,mode,address,note) VALUES(?,?,?,?,?,?)",
                 [
@@ -568,11 +570,11 @@ function logisticsAction(array $data = []): never
                     $start,
                     $end,
                     $data["mode"],
-                    trim($data["address"]),
+                    $returnAddress,
                     trim((string) ($data["note"] ?? "")),
                 ],
             );
-            flowEvent($b['id'],'return_requested',['scheduledStart'=>$start,'scheduledEnd'=>$end,'address'=>trim($data['address'])],$user['id']);
+            flowEvent($b['id'],'return_requested',['scheduledStart'=>$start,'scheduledEnd'=>$end,'address'=>$returnAddress],$user['id']);
         }
     } elseif ($op === "rejectReturn") {
         requireAdmin();

@@ -104,6 +104,8 @@
   }
   function label(b) {
     const p = phase(b);
+    if (p === 1 && current(b, "DELIVERY")?.employee_id && !b.cancelRequested)
+      return "Đã phân công";
     if (b.cancelRequested) return "Chờ xử lý hủy đơn";
     return p === -2
       ? b.status === "cancelled"
@@ -120,9 +122,18 @@
       (b.events || []).find((e) => actions.includes(e.action))?.created_at;
     const received = b.receivedAt || eventAt("customer_received");
     const finished = eventAt("staffUpdate:complete", "order_completed");
+    const assignedAt = [...(b.events || [])].reverse().find((event) => {
+      if (!["assigned_delivery", "auto_assigned"].includes(event.action))
+        return false;
+      const data =
+        typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+      return data?.type === "DELIVERY";
+    })?.created_at;
     const times = [
       b.confirmedAt || eventAt("demo_confirmed", "staffUpdate:confirm"),
-      b.confirmedAt || eventAt("demo_confirmed", "staffUpdate:confirm"),
+      d?.employee_id
+        ? assignedAt
+        : b.confirmedAt || eventAt("demo_confirmed", "staffUpdate:confirm"),
       d?.started_at ||
         b.deliveryStartedAt ||
         eventAt("delivery_started", "staffUpdate:start"),
@@ -131,7 +142,7 @@
       b.customerReturnedAt || b.returnedAt || eventAt("customer_returned"),
       b.settledAt || finished,
     ];
-    return `<ol class="flow-timeline" aria-label="Tiến độ đơn thuê">${stages.map((s, n) => `<li class="${p >= n ? "done" : ""} ${p === n ? "current" : ""}" ${p === n ? 'aria-current="step"' : ""}><b>${p >= n ? "✓" : n + 1}</b><div>${s}${times[n] ? "<small>" + dates(times[n]) + "</small>" : ""}</div></li>`).join("")}</ol>`;
+    return `<ol class="flow-timeline" aria-label="Tiến độ đơn thuê">${stages.map((s, n) => `<li class="${p >= n ? "done" : ""} ${p === n ? "current" : ""}" ${p === n ? 'aria-current="step"' : ""}><b>${p >= n ? "✓" : n + 1}</b><div>${n === 1 && d?.employee_id ? "Đã phân công" : s}${times[n] ? "<small>" + dates(times[n]) + "</small>" : ""}</div></li>`).join("")}</ol>`;
   }
   function report(t) {
     const i = t.inspection;
@@ -191,6 +202,13 @@
     const employee = String(t.employee_id) === user.id;
     const sent = t.confirmations.some((c) => c.role === "EMPLOYEE");
     let html = `<div class="flow-step" data-task="${t.id}"><h3>${types[t.type]} <span class="flow-pill">${statuses[t.status]}</span></h3><div class="flow-info">${field("Thời gian", dates(t.scheduled_start))}${field("Nhân viên", t.employee_name || "Đang chờ phân công")}${field("Địa điểm", t.address)}${field("Liên hệ", (b.renterName || "") + " · " + b.renterPhone)}</div>${assign(t, b)}`;
+    const startsAt = Math.max(
+      Date.parse(t.scheduled_start),
+      t.type === "DELIVERY" ? Date.parse(b.pickupDate + "T" + b.pickupTime) : 0,
+    );
+    const waiting =
+      startsAt > Date.now() ||
+      (t.type === "DELIVERY" && !!b.availabilityWarning);
     const paused =
       (t.type === "DELIVERY" && b.cancelRequested) ||
       (t.type === "PICKUP" &&
@@ -198,7 +216,9 @@
     if (paused && t.status === "ASSIGNED")
       html +=
         '<p class="flow-notice">Đang chờ điều phối xử lý yêu cầu của khách trước khi bắt đầu.</p>';
-    if (employee && t.status === "ASSIGNED" && !paused)
+    if (employee && t.status === "ASSIGNED" && waiting)
+      html += `<p class="flow-notice">${t.type === "DELIVERY" && b.availabilityWarning ? esc(b.availabilityWarning) : "Chưa đến lịch bắt đầu: " + dates(new Date(startsAt).toISOString()) + "."}</p>`;
+    if (employee && t.status === "ASSIGNED" && !paused && !waiting)
       html += btn(
         "start",
         t.type === "DELIVERY" ? "Bắt đầu giao xe" : "Bắt đầu nhận xe trả",
@@ -228,7 +248,7 @@
             '<p class="flow-muted full">Nếu tính phí thiệt hại: ghi rõ trong mục Hư hỏng / vết xước và chọn ảnh đối chiếu. Khách được kiểm tra và xác nhận.</p>'
           : ""
       }
-      <label class="full">Ảnh tình trạng · JPG/PNG/WebP, tối đa 5 MB/ảnh, 10 ảnh/biên bản<input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple ${t.photos.length ? "" : "required"}></label><div data-photo-preview class="flow-gallery full"></div><label class="full">Chú thích ảnh<input name="caption" maxlength="1000"></label>${t.type === "PICKUP" && t.mode === "AT_STORE" ? select("condition", "Tình trạng nhận tại cửa hàng", Object.entries(conditions), "READY") : ""}${t.photos.length ? `<p class="full flow-muted">Đã nhận ${t.photos.length} ảnh từ lần gửi trước; chỉ chọn thêm nếu cần.</p>` : ""}<p class="full flow-muted">Gửi biên bản đồng nghĩa bạn xác nhận thông tin. Hệ thống lưu thông tin và ảnh rồi gửi cho khách, không cần thao tác lưu riêng.</p>${endForm("Gửi biên bản cho khách xác nhận")}`;
+      <label class="full">Ảnh tình trạng · JPG/PNG/WebP, tối đa 5 MB/ảnh, 10 ảnh/biên bản<input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple ${t.photos.length ? "" : "required"}></label><div data-photo-preview class="flow-gallery full"></div><label class="full">Chú thích ảnh<input name="caption" maxlength="1000"></label>${t.type === "PICKUP" && t.mode === "AT_STORE" ? select("condition", "Tình trạng nhận tại cửa hàng", [["", "Chọn tình trạng xe"], ...Object.entries(conditions)], "") : ""}${t.photos.length ? `<p class="full flow-muted">Đã nhận ${t.photos.length} ảnh từ lần gửi trước; chỉ chọn thêm nếu cần.</p>` : ""}<p class="full flow-muted">Gửi biên bản đồng nghĩa bạn xác nhận thông tin. Hệ thống lưu thông tin và ảnh rồi gửi cho khách, không cần thao tác lưu riêng.</p>${endForm("Gửi biên bản cho khách xác nhận")}`;
       html += `<details><summary>Không thể thực hiện?</summary><form class="flow-form" data-flow-form>${hidden("operation", "failed")}${hidden("taskId", t.id)}${area("reason", "Lý do không thể thực hiện")}${endForm("Báo điều phối xử lý")}</details>`;
     } else {
       html += report(t);
@@ -237,7 +257,7 @@
           '<p class="flow-notice">Đã gửi biên bản. Chờ khách kiểm tra và xác nhận; không cần bấm hoàn tất giao riêng.</p>';
     }
     if (employee && t.status === "RECEIVED")
-      html += `<form class="flow-form" data-flow-form>${hidden("operation", "depot")}${hidden("taskId", t.id)}${select("condition", "Tình trạng xe khi về cửa hàng", Object.entries(conditions), "READY")}${endForm("Xác nhận xe đã về cửa hàng")}`;
+      html += `<form class="flow-form" data-flow-form>${hidden("operation", "depot")}${hidden("taskId", t.id)}${select("condition", "Tình trạng xe khi về cửa hàng", [["", "Chọn tình trạng xe"], ...Object.entries(conditions)], "")}${endForm("Xác nhận xe đã về cửa hàng")}`;
     return html + "</div>";
   }
   function customerTask(t, b) {
@@ -260,16 +280,17 @@
     if (!f) return "";
     return `<section class="flow-panel"><h2>Đối chiếu phụ phí trả xe</h2><p class="flow-muted">Mốc nhận trả: ${dates(f.receivedAt)}. ${b.customerReturnedAt ? "Khách đã xác nhận." : "Khách kiểm tra các khoản dưới đây trước khi xác nhận biên bản; nếu chưa đúng, yêu cầu kiểm tra lại."}</p><div class="flow-info">${field("Quãng đường / giới hạn", f.distanceKm + " / " + f.includedKm + " km")}${field("Vượt km tính phí", f.excessKm + " km · " + MiCar.formatVND(f.kmFee))}${field("Trễ lịch trả", f.lateMinutes + " phút · " + f.chargedHours + " giờ tính phí · " + MiCar.formatVND(f.timeFee))}${field("Vệ sinh xe", MiCar.formatVND(f.cleaningFee || 0))}${field("Thiệt hại", MiCar.formatVND(f.damageFee || 0))}${field("Nội dung thiệt hại", f.damageReason || "Không có")}${field("Tổng phụ phí", MiCar.formatVND(f.total))}${field("Tổng tiền sau đối chiếu", MiCar.formatVND(b.totalAmount + f.total))}</div><p class="flow-muted">${b.surchargePaid ? "Đã thu phụ phí." : f.total > 0 ? "Chưa thu phụ phí." : "Không phát sinh phụ phí."}</p></section>`;
   }
+  const local = (v) => {
+    const d = new Date(v);
+    return new Date(+d - d.getTimezoneOffset() * 60000)
+      .toISOString()
+      .slice(0, 16);
+  };
+
   function requestReturn(b) {
     const pending = b.returnRequests.find((r) => r.status === "PENDING");
     const pickup = current(b, "PICKUP");
     if (pickup && !["PLANNED", "ASSIGNED"].includes(pickup.status)) return "";
-    const local = (v) => {
-      const d = new Date(v);
-      return new Date(+d - d.getTimezoneOffset() * 60000)
-        .toISOString()
-        .slice(0, 16);
-    };
     const lastRequest = b.returnRequests[0];
     const saved = pending || pickup || lastRequest;
     const start = saved?.scheduled_start
@@ -286,7 +307,7 @@
     const scheduled = pickup
       ? `<p class="flow-muted">Lịch nhận xe trả hiện tại: ${dates(pickup.scheduled_start)} · ${esc(pickup.address)} · ${esc(pickup.employee_name || "Đang phân công nhân viên")}.</p>`
       : "";
-    const form = `<details><summary>${pending ? "Sửa đề nghị trả xe" : pickup ? "Đề nghị đổi lịch nhận xe trả" : "Đề nghị trả xe / trả sớm"}</summary><form class="flow-form" ${pending ? "data-flow-form" : "data-return"}>${hidden("operation", pending ? "editReturn" : "requestReturn")}${pending ? hidden("requestId", pending.id) + hidden("requestUpdatedAt", pending.updated_at) : hidden("bookingId", b.id)}${input("scheduledStart", "Thời gian trả", local(start), "datetime-local")}${input("scheduledEnd", "Dự kiến hoàn tất nhận xe", local(end), "datetime-local")}${select(
+    const form = `<details><summary>${pending ? "Sửa đề nghị trả xe" : pickup ? "Đề nghị đổi lịch nhận xe trả" : "Đề nghị trả xe / trả sớm"}</summary><form class="flow-form" data-return-address data-store-address="${esc(b.vehicle?.address || "")}" data-customer-address="${esc(saved?.mode === "AT_ADDRESS" ? saved.address : b.deliveryMode === "delivery" ? b.deliveryAddress || "" : user.address || "")}" ${pending ? "data-flow-form" : "data-return"}>${hidden("operation", pending ? "editReturn" : "requestReturn")}${pending ? hidden("requestId", pending.id) + hidden("requestUpdatedAt", pending.updated_at) : hidden("bookingId", b.id)}${input("scheduledStart", "Thời gian trả", local(start), "datetime-local")}${input("scheduledEnd", "Dự kiến hoàn tất nhận xe", local(end), "datetime-local")}${select(
       "mode",
       "Hình thức",
       [
@@ -294,7 +315,7 @@
         ["AT_ADDRESS", "Nhân viên đến nhận"],
       ],
       saved?.mode || "AT_STORE",
-    )}${input("address", "Địa chỉ nhận/trả xe", saved?.address || b.vehicle?.address || "")}<label class="full">Ghi chú<textarea name="note" maxlength="2000">${esc(pending?.note || "")}</textarea></label>${endForm(pending ? "Lưu thay đổi đề nghị" : "Gửi đề nghị trả xe")}</details>`;
+    )}${input("address", "Địa chỉ nhận/trả xe", saved?.address || b.vehicle?.address || "")}<p data-return-preview class="full flow-muted"></p><label class="full">Ghi chú<textarea name="note" maxlength="2000">${esc(pending?.note || "")}</textarea></label>${endForm(pending ? "Lưu thay đổi đề nghị" : "Gửi đề nghị trả xe")}</details>`;
     if (pending)
       return `<div class="flow-step">${scheduled}<p class="flow-notice">Đang chờ điều phối duyệt lịch trả: ${dates(pending.scheduled_start)} · ${esc(pending.address)}. ${pickup ? "Lịch hiện tại được giữ lại; tạm chờ xử lý đề nghị mới trước khi nhận xe." : ""}</p>${form}<div class="flow-actions">${btn("withdrawReturn", "Rút đề nghị trả xe", { requestId: pending.id, requestUpdatedAt: pending.updated_at }, "")}</div></div>`;
     return (
@@ -363,8 +384,9 @@
     pickup_started: "Nhân viên đến nhận xe trả",
     report_submitted: "Đã gửi biên bản cho khách",
     customer_received: "Khách đã nhận xe → đang thuê",
-    customer_returned: "Đã nhận xe trả từ khách",
+    customer_returned: "Khách xác nhận đã trả xe",
     return_planned: "Đã sắp xếp nhận xe trả",
+    recovery_eta_updated: "Admin cập nhật dự kiến thu hồi xe",
     report_review: "Khách yêu cầu kiểm tra lại",
     balance_received: "Đã thu khoản còn lại",
     depot_received: "Xe đã về cửa hàng",
@@ -375,7 +397,7 @@
     const owner = b.userId === user.id;
     const d = current(b, "DELIVERY"),
       r = current(b, "PICKUP");
-    let html = `<div class="flow-top"><div><p class="flow-eyebrow">${work ? "CÔNG VIỆC" : "ĐƠN CỦA TÔI"} / ${esc(b.id)}</p><h1>${esc(b.vehicle?.name || b.carId)}</h1><p class="flow-muted">${esc(b.renterName)} · ${esc(b.renterPhone)}</p></div><span class="flow-pill">${label(b)}</span></div><section class="flow-panel">${overdue(b) ? '<p class="flow-notice warn">' + overdue(b) + " · Cần liên hệ và xử lý lịch giao nhận.</p>" : ""}${timeline(b)}${b.historic ? '<p class="flow-muted">Đơn cũ: tiến độ dựa trên trạng thái và lịch sử đã lưu; mốc chưa có dữ liệu thời gian được để trống.</p>' : ""}<div class="flow-info">${field("Thời gian thuê", dates(b.pickupDate + "T" + b.pickupTime) + " → " + dates(b.returnDate + "T" + b.returnTime))}${field("Địa điểm giao", d?.address || b.deliveryAddress || b.vehicle?.address)}${field("Nhân viên giao", d?.employee_name || "Đang phân công")}${field("Tiền thuê đã chốt", MiCar.formatVND(b.totalAmount))}</div>${b.status === "confirmed" && !b.cancelRequested && !d?.employee_id ? '<p class="flow-notice">Đơn đã xác nhận, đang phân công nhân viên. Thời gian và địa điểm lấy đúng từ đơn của bạn.</p>' : ""}${d?.status === "ASSIGNED" && !b.cancelRequested ? '<p class="flow-notice">Đã có nhân viên phụ trách; nhân viên sẽ bắt đầu giao theo lịch trong đơn.</p>' : ""}${!b.historic ? '<p class="flow-muted">Đơn demo · khoản giữ chỗ được mô phỏng, không xác minh tiền vào ngân hàng.</p>' : ""}</section>`;
+    let html = `<div class="flow-top"><div><p class="flow-eyebrow">${work ? "CÔNG VIỆC" : "ĐƠN CỦA TÔI"} / ${esc(b.id)}</p><h1>${esc(b.vehicle?.name || b.carId)}</h1><p class="flow-muted">${esc(b.renterName)} · ${esc(b.renterPhone)}</p></div><span class="flow-pill">${label(b)}</span></div><section class="flow-panel">${overdue(b) ? '<p class="flow-notice warn">' + overdue(b) + " · Cần liên hệ và xử lý lịch giao nhận.</p>" : ""}${timeline(b)}${b.availabilityWarning ? '<p class="flow-notice warn">' + esc(b.availabilityWarning) + "</p>" : ""}${b.historic ? '<p class="flow-muted">Đơn cũ: tiến độ dựa trên trạng thái và lịch sử đã lưu; mốc chưa có dữ liệu thời gian được để trống.</p>' : ""}<div class="flow-info">${field("Thời gian thuê", dates(b.pickupDate + "T" + b.pickupTime) + " → " + dates(b.returnDate + "T" + b.returnTime))}${field("Địa điểm giao", d?.address || b.deliveryAddress || b.vehicle?.address)}${field("Nhân viên giao", d?.employee_name || "Đang phân công")}${field("Tiền thuê đã chốt", MiCar.formatVND(b.totalAmount))}</div>${b.status === "confirmed" && !b.cancelRequested && !d?.employee_id ? '<p class="flow-notice">Đơn đã xác nhận, đang phân công nhân viên. Thời gian và địa điểm lấy đúng từ đơn của bạn.</p>' : ""}${d?.status === "ASSIGNED" && !b.cancelRequested ? '<p class="flow-notice">Đã có nhân viên phụ trách; nhân viên sẽ bắt đầu giao theo lịch trong đơn.</p>' : ""}${!b.historic ? '<p class="flow-muted">Đơn demo · khoản giữ chỗ được mô phỏng, không xác minh tiền vào ngân hàng.</p>' : ""}</section>`;
     if (b.note)
       html += `<section class="flow-panel"><h2>Ghi chú của khách khi đặt xe</h2><p class="flow-muted">${esc(b.note)}</p></section>`;
     if (!b.historic && !b.feePolicy)
@@ -467,6 +489,8 @@
           '<div class="flow-notice">Xe đã về cửa hàng. Đơn hoàn thành khi khoản còn lại được ghi nhận đủ.</div>';
       html += "</section>" + comparison(b);
     }
+    if (admin && b.needsRecoveryPlan)
+      html += `<section class="flow-panel"><h2>Dự kiến thu hồi xe quá hạn</h2><p class="flow-muted">Chưa có mốc còn hiệu lực thì xe chưa nhận đặt tiếp. Đây là thời điểm dự kiến xe về cửa hàng, không phải xác nhận đã thu hồi; đơn sau chỉ được bắt đầu giao khi xe thực sự về.</p><form class="flow-form" data-flow-form>${hidden("operation", "recoveryEta")}${hidden("bookingId", b.id)}${hidden("expectedVersion", b.recoveryExpectedUpdatedAt || "none")}${input("recoveryExpectedAt", "Dự kiến xe về cửa hàng", b.recoveryExpectedAt ? local(new Date(b.recoveryExpectedAt)) : "", "datetime-local")}${endForm("Lưu dự kiến thu hồi")}</section>`;
     const rejected = b.tasks.filter((t) =>
       ["FAILED", "CANCELLED"].includes(t.status),
     );
@@ -475,7 +499,23 @@
     html += `<details class="flow-panel"><summary>Lịch sử cập nhật</summary><ol class="flow-history">${b.events
       .map((e) => {
         const info = typeof e.data === "string" ? JSON.parse(e.data) : e.data;
-        return `<li>${dates(e.created_at)} · ${esc(eventLabels[e.action] || e.action)}${e.actor ? " · " + esc(e.actor) : ""}${e.action === "return_fees_assessed" ? " · " + MiCar.formatVND(info?.total || 0) : ""}${info?.reason ? " · " + esc(info.reason) : ""}</li>`;
+        const legacyStore =
+          e.action === "depot_received" &&
+          info?.automatic === undefined &&
+          String(e.actor_id) === String(b.userId)
+            ? [...b.tasks]
+                .reverse()
+                .find(
+                  (t) =>
+                    t.type === "PICKUP" &&
+                    t.mode === "AT_STORE" &&
+                    t.status === "COMPLETED",
+                )
+            : null;
+        const legacyReceiver = legacyStore?.confirmations.find(
+          (c) => c.role === "EMPLOYEE",
+        )?.actor_name;
+        return `<li>${dates(e.created_at)} · ${esc(e.action === "report_submitted" && info?.type === "PICKUP" ? "Nhân viên gửi biên bản tiếp nhận xe trả" : eventLabels[e.action] || e.action)}${info?.automatic || legacyStore ? " · Hệ thống ghi nhận theo biên bản" : ""}${info?.receiverName || legacyReceiver ? " · Nhân viên tiếp nhận: " + esc(info?.receiverName || legacyReceiver) : ""}${e.actor ? (legacyStore ? " · Khách xác nhận: " : " · ") + esc(e.actor) : ""}${e.action === "return_fees_assessed" ? " · " + MiCar.formatVND(info?.total || 0) : ""}${info?.expectedAt ? " · " + dates(info.expectedAt) : ""}${info?.reason ? " · " + esc(info.reason) : ""}</li>`;
       })
       .join("")}</ol></details>`;
     return html;
@@ -490,7 +530,7 @@
         .toLowerCase()
         .includes(search);
     });
-    return `<div class="flow-top"><div><p class="flow-eyebrow">MICAR / ${admin ? "ĐIỀU PHỐI" : "VIỆC CỦA TÔI"}</p><h1>${admin ? "Sắp xếp và theo dõi đơn" : "Công việc được phân công"}</h1><p class="flow-muted">${admin ? "Chọn nhân viên trống; lịch và địa chỉ tự lấy từ đơn." : "Mở công việc và thực hiện bước tiếp theo."}</p></div><span class="flow-count">${all.filter((b) => !["completed", "expired", "cancelled"].includes(b.status)).length} đơn đang xử lý</span></div>${admin && bundle.depotVehicles?.length ? `<details class="flow-panel"><summary>Xe cần kiểm tra / bảo dưỡng (${bundle.depotVehicles.length})</summary><div class="flow-actions">${bundle.depotVehicles.map((v) => `<button data-maintain="${esc(v.id)}">${esc(v.name)} · Đã xử lý, cho nhận đơn</button>`).join("")}</div></details>` : ""}<div class="flow-tabs"><button data-tab="open" class="${tab === "open" ? "active" : ""}">Đang xử lý</button><button data-tab="done" class="${tab === "done" ? "active" : ""}">Đã kết thúc</button></div><input class="flow-search" id="work-search" aria-label="Tìm đơn" placeholder="Tìm mã đơn, khách hoặc xe…" value="${esc(search)}"><div class="flow-list">${filtered.map((b) => `<article class="flow-row"><div class="flow-order-summary">${MiCarUI.renderOrderImage(b.vehicle)}<div><h2>${esc(b.vehicle?.name || b.carId)}</h2><p class="flow-muted">${MiCar.vehicleTypeLabel(b.vehicle)} · ${esc(b.renterName)} · ${esc(b.id)}<br>${dates(b.pickupDate + "T" + b.pickupTime)} · ${esc(current(b, "DELIVERY")?.address || b.deliveryAddress || b.vehicle?.address)}</p><span class="flow-pill">${label(b)}</span>${overdue(b) ? '<span class="flow-pill overdue">' + overdue(b) + "</span>" : ""}${b.cancelRequested ? '<span class="flow-pill">Yêu cầu hủy</span>' : ""}${admin && b.status === "confirmed" && !current(b, "DELIVERY")?.employee_id && Date.now() - Date.parse(b.createdAt) > 3600000 ? '<p class="flow-muted">Đã quá 60 phút; chờ nhân viên phù hợp. Hệ thống tiếp tục thử mỗi phút.</p>' : ""}</div></div><button data-select="${esc(b.id)}">${admin ? "Xem và phân công" : "Mở công việc"}</button></article>`).join("") || '<p class="flow-empty">Chưa có đơn trong mục này.</p>'}</div>`;
+    return `<div class="flow-top"><div><p class="flow-eyebrow">MICAR / ${admin ? "ĐIỀU PHỐI" : "VIỆC CỦA TÔI"}</p><h1>${admin ? "Sắp xếp và theo dõi đơn" : "Công việc được phân công"}</h1><p class="flow-muted">${admin ? "Chọn nhân viên trống; lịch và địa chỉ tự lấy từ đơn." : "Mở công việc và thực hiện bước tiếp theo."}</p></div><span class="flow-count">${all.filter((b) => !["completed", "expired", "cancelled"].includes(b.status)).length} đơn đang xử lý</span></div>${admin && bundle.depotVehicles?.length ? `<details class="flow-panel"><summary>Xe cần kiểm tra / bảo dưỡng (${bundle.depotVehicles.length})</summary><div class="flow-actions">${bundle.depotVehicles.map((v) => `<button data-maintain="${esc(v.id)}">${esc(v.name)} · Đã xử lý, cho nhận đơn</button>`).join("")}</div></details>` : ""}<div class="flow-tabs"><button data-tab="open" class="${tab === "open" ? "active" : ""}">Đang xử lý</button><button data-tab="done" class="${tab === "done" ? "active" : ""}">Đã kết thúc</button></div><input class="flow-search" id="work-search" aria-label="Tìm đơn" placeholder="Tìm mã đơn, khách hoặc xe…" value="${esc(search)}"><div class="flow-list">${filtered.map((b) => `<article class="flow-row"><div class="flow-order-summary">${MiCarUI.renderOrderImage(b.vehicle)}<div><h2>${esc(b.vehicle?.name || b.carId)}</h2><p class="flow-muted">${MiCar.vehicleTypeLabel(b.vehicle)} · ${esc(b.renterName)} · ${esc(b.id)}<br>${dates(b.pickupDate + "T" + b.pickupTime)} · ${esc(current(b, "DELIVERY")?.address || b.deliveryAddress || b.vehicle?.address)}</p><span class="flow-pill">${label(b)}</span>${overdue(b) ? '<span class="flow-pill overdue">' + overdue(b) + "</span>" : ""}${b.availabilityWarning ? '<p class="flow-notice warn">' + esc(b.availabilityWarning) + "</p>" : ""}${b.cancelRequested ? '<span class="flow-pill">Yêu cầu hủy</span>' : ""}${admin && b.status === "confirmed" && !current(b, "DELIVERY")?.employee_id && Date.now() - Date.parse(b.createdAt) > 3600000 ? '<p class="flow-muted">Đã quá 60 phút; chờ nhân viên phù hợp. Hệ thống tiếp tục thử mỗi phút.</p>' : ""}</div></div><button data-select="${esc(b.id)}">${admin ? "Xem và phân công" : "Mở công việc"}</button></article>`).join("") || '<p class="flow-empty">Chưa có đơn trong mục này.</p>'}</div>`;
   }
   let refreshVersion = 0;
   let refreshing = false;
@@ -517,8 +557,49 @@
           ? list()
           : '<div class="flow-empty">Chọn Chi tiết trạng thái trong Đơn của tôi.</div>') +
       '<p class="flow-feedback" id="flow-error" role="status" aria-live="polite"></p>';
+    root
+      .querySelectorAll("[data-return-address]")
+      .forEach((form) => syncReturnAddress(form, true));
     dirty = false;
   }
+  function syncReturnAddress(form, initial = false) {
+    const mode = form.elements.mode.value;
+    const address = form.elements.address;
+    if (!initial && form.dataset.previousMode === "AT_ADDRESS")
+      form.dataset.customerAddress = address.value;
+    address.value =
+      mode === "AT_STORE"
+        ? form.dataset.storeAddress
+        : form.dataset.customerAddress || "";
+    address.readOnly = mode === "AT_STORE";
+    address.placeholder =
+      mode === "AT_STORE"
+        ? "Địa chỉ cửa hàng"
+        : "Nhập địa chỉ nhân viên đến nhận xe";
+    form.dataset.previousMode = mode;
+    updateReturnPreview(form);
+  }
+  function updateReturnPreview(form) {
+    form.querySelector("[data-return-preview]").textContent =
+      (form.elements.mode.value === "AT_STORE"
+        ? "Trả tại cửa hàng: "
+        : "Nhân viên đến nhận tại: ") +
+      (form.elements.address.value.trim() || "Chưa nhập địa chỉ đến nhận");
+  }
+  root.addEventListener("change", (event) => {
+    if (
+      event.target.name === "mode" &&
+      event.target.closest("[data-return-address]")
+    )
+      syncReturnAddress(event.target.form);
+  });
+  root.addEventListener("input", (event) => {
+    if (
+      event.target.name === "address" &&
+      event.target.closest("[data-return-address]")
+    )
+      updateReturnPreview(event.target.form);
+  });
   async function mutate(payload, form = null, api = "deliveryFlow") {
     if (busy) return;
     busy = true;

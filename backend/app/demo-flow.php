@@ -302,10 +302,19 @@ function flowAssessReturn(array $task, array $b, array $user, array $data): void
     ]);
     flowEvent($b["id"], "return_fees_assessed", $fees, $user["id"]);
 }
+function flowAssertTaskTime(array $task, array $b): void
+{
+    $scheduled=strtotime($task['scheduled_start']);
+    if ($task['type']==='DELIVERY') $scheduled=max($scheduled,strtotime($b['pickup_at']));
+    if ($scheduled>time()) fail('Chưa đến lịch '.($task['type']==='DELIVERY'?'giao xe':'nhận xe trả').': '.date('H:i d/m/Y',$scheduled).'.',409);
+}
 function flowComplete(array $task, array $b, array $user): void
 {
+    flowAssertTaskTime($task,$b);
     $now = query("SELECT clock_timestamp()")->fetchColumn();
     if ($task["type"] === "DELIVERY") {
+        if (strtotime($b['pickup_at'])>time()) fail('Chưa đến giờ bàn giao xe theo đơn thuê.',409);
+        assertVehicleRecovered($b['car_id'],$b['id']);
         query(
             "UPDATE logistics_tasks SET status='COMPLETED',handover_at=?,completed_at=? WHERE id=?",
             [$now, $now, $task["id"]],
@@ -341,6 +350,7 @@ function flowComplete(array $task, array $b, array $user): void
                 $b,
                 $task["receipt_condition"] ?? "NEEDS_INSPECTION",
                 $user,
+                true,
             );
         }
     }
@@ -374,7 +384,7 @@ function flowSettle(array $b, ?string $actor): void
         flowEvent($b["id"], "order_completed", [], $actor);
     }
 }
-function flowDepot(array $task, array $b, string $condition, array $user): void
+function flowDepot(array $task, array $b, string $condition, array $user, bool $automatic = false): void
 {
     if (
         !in_array(
@@ -404,13 +414,14 @@ function flowDepot(array $task, array $b, string $condition, array $user): void
         $condition,
         $b["car_id"],
     ]);
+    $receiver = $automatic ? query("SELECT user_id,actor_name,confirmed_at FROM logistics_confirmations WHERE task_id=? AND role='EMPLOYEE'",[$task['id']])->fetch(PDO::FETCH_ASSOC) : null;
     flowEvent(
         $b["id"],
         "depot_received",
-        ["condition" => $condition],
-        $user["id"],
+        ["condition" => $condition, 'automatic'=>$automatic, 'receivedBy'=>$receiver['user_id'] ?? $user['id'], 'receiverName'=>$receiver['actor_name'] ?? ($user['fullName'] ?? $user['email'] ?? ''), 'staffConfirmedAt'=>$receiver['confirmed_at'] ?? null, 'triggeredBy'=>$user['id']],
+        $automatic ? null : $user["id"],
     );
-    flowSettle($b, $user["id"]);
+    flowSettle($b, $automatic ? null : $user["id"]);
 }
 /** Cancellation stays available only before any delivery attempt starts. */
 function flowBeforeDelivery(array $b): void
@@ -604,7 +615,7 @@ function flowChangeReturn(array $user, array $data, bool $withdraw): void
         return;
     }
     [$start, $end] = logisticsSchedule($data);
-    $address = trim($data["address"] ?? "");
+    $address = ($data['mode'] ?? '')==='AT_STORE' ? trim(json_decode($b['vehicle_data'],true)['address'] ?? '') : trim($data["address"] ?? "");
     $note = trim($data["note"] ?? "");
     if (
         strtotime($start) < time() ||
@@ -660,7 +671,11 @@ function flowAction(array $data = []): never
             $bundle["items"][] = $item;
         }
 
+        $recoveryWindows = vehicleRecoveryWindows();
         foreach ($bundle["items"] as &$item) {
+            $window = $recoveryWindows[$item['carId']] ?? null;
+            $item['needsRecoveryPlan'] = $item['status']==='ongoing' && empty($item['returnedAt']) && isset($recoveryWindows[$item['carId']]);
+            $item['availabilityWarning'] = $item['status']==='confirmed' && $window ? recoveryWarning($window) : '';
             foreach ($item["tasks"] as &$t) {
                 $t["availableEmployees"] =
                     $user["role"] === "admin" &&
@@ -670,7 +685,7 @@ function flowAction(array $data = []): never
             }
             unset($t);
             $item["events"] = query(
-                "SELECT e.action,e.created_at,e.data,u.profile->>'fullName' AS actor FROM booking_events e LEFT JOIN users u ON u.id=e.actor_id WHERE e.booking_id=? ORDER BY e.id",
+                "SELECT e.actor_id,e.action,e.created_at,e.data,u.profile->>'fullName' AS actor FROM booking_events e LEFT JOIN users u ON u.id=e.actor_id WHERE e.booking_id=? ORDER BY e.id",
                 [$item["id"]],
             )->fetchAll(PDO::FETCH_ASSOC);
         }
@@ -690,6 +705,18 @@ function flowAction(array $data = []): never
         }
     } elseif (in_array($op, ["editReturn", "withdrawReturn"], true)) {
         flowChangeReturn($user, $data, $op === "withdrawReturn");
+    } elseif ($op === 'recoveryEta') {
+        requireAdmin();
+        $b=logisticsBooking((string)($data['bookingId'] ?? ''),$user,true);
+        $info=json_decode($b['data'],true);
+        if ($b['status']!=='ongoing' || !empty($info['returnedAt']) || strtotime($b['return_at'])>=time()) fail('Chỉ cập nhật dự kiến cho xe đang quá hạn chưa về cửa hàng.',409);
+        if (($data['expectedVersion'] ?? 'none')!==($info['recoveryExpectedUpdatedAt'] ?? 'none')) fail('Mốc thu hồi đã thay đổi. Tải lại trước khi cập nhật.',409);
+        $value=(string)($data['recoveryExpectedAt'] ?? '');
+        $at=DateTimeImmutable::createFromFormat('!Y-m-d\TH:i',$value);
+        if (!$at || $at->format('Y-m-d\TH:i')!==$value || $at->getTimestamp()<=time()) fail('Chọn mốc dự kiến xe về cửa hàng trong tương lai.');
+        $updated=query('SELECT clock_timestamp()')->fetchColumn();
+        query('UPDATE bookings SET data=data || ?::jsonb WHERE id=?',[json_encode(['recoveryExpectedAt'=>$at->format(DATE_ATOM),'recoveryExpectedUpdatedAt'=>$updated,'recoveryExpectedBy'=>$user['id']]),$b['id']]);
+        flowEvent($b['id'],'recovery_eta_updated',['previous'=>$info['recoveryExpectedAt'] ?? null,'expectedAt'=>$at->format(DATE_ATOM)],$user['id']);
     } elseif ($op === "balance") {
         $b = logisticsBooking((string) ($data["bookingId"] ?? ""), $user);
         if ($b["cancel_requested"]) {
@@ -873,6 +900,9 @@ function flowAction(array $data = []): never
             if (!$employee) {
                 fail("Chỉ nhân viên được phân công bắt đầu công việc.", 403);
             }
+            if ($task['status'] !== 'ASSIGNED') fail('Công việc chưa ở trạng thái có thể bắt đầu.',409);
+            flowAssertTaskTime($task,$b);
+            if ($task['type']==='DELIVERY') assertVehicleRecovered($b['car_id'],$b['id']);
             query(
                 "UPDATE logistics_tasks SET status='IN_PROGRESS',started_at=clock_timestamp() WHERE id=?",
                 [$task["id"]],
@@ -898,6 +928,7 @@ function flowAction(array $data = []): never
             if ($task["status"] !== "IN_PROGRESS") {
                 fail("Công việc chưa ở bước bàn giao.", 409);
             }
+            flowAssertTaskTime($task,$b);
             if (
                 query(
                     "SELECT task_id FROM logistics_confirmations WHERE task_id=? AND role='EMPLOYEE'",

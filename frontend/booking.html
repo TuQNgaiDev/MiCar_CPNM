@@ -341,7 +341,7 @@
     <div id="site-footer"></div>
 
     <script src="js/store.js?v=2ead656054f6"></script>
-    <script src="js/components.js?v=48df891a6cda"></script>
+    <script src="js/components.js?v=ec4f8f3989de"></script>
     <script>
       (async () => {
         await MiCar.initialize();
@@ -679,14 +679,15 @@
                     Math.floor(seconds / 60) +
                     ":" +
                     String(seconds % 60).padStart(2, "0") +
-                    ". Bấm xác nhận chuyển khoản demo để xác nhận đơn."
+                    ". Bấm xác nhận đã chuyển khoản để xác nhận đơn."
                   : "Đã hết thời gian giữ chỗ. Kiểm tra đơn trong Chuyến của tôi.";
               };
               updateCountdown();
               setInterval(updateCountdown, 1000);
 
+              document.getElementById('step-2-ind').setAttribute('aria-current','step');
               // Update stepper
-              ["step-2-ind", "step-3-ind"].forEach((id) => {
+              ["step-2-ind"].forEach((id) => {
                 const el = document.getElementById(id);
                 el.className =
                   "flex items-center gap-2 text-[#10a352] font-semibold";
@@ -701,9 +702,9 @@
         <div class="w-14 h-14 rounded-full bg-emerald-100 text-[#10a352] flex items-center justify-center mx-auto mb-4">
           <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7"/></svg>
         </div>
-        <h1 class="text-2xl font-bold text-neutral-900">Đặt xe thành công!</h1>
+        <h1 class="text-2xl font-bold text-neutral-900">Đã tạo đơn thuê</h1>
         <p class="text-sm text-neutral-600 mt-2">
-          Yêu cầu thuê xe đã được lưu vào hệ thống MiCar. Xác nhận chuyển khoản demo bên dưới để bắt đầu phân công giao xe.
+          Yêu cầu thuê xe đã được lưu vào hệ thống MiCar. Xác nhận đã chuyển khoản bên dưới để bắt đầu phân công giao xe.
         </p>
 
         <div class="mt-6 p-4 rounded-xl bg-neutral-50 border border-neutral-200 text-left text-sm space-y-2">

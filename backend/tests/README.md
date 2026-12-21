@@ -18,3 +18,9 @@ Playwright cần Node.js, gói `playwright`, trình duyệt đã cài; có thể
 ## Bài UI lịch sử
 
 `browser-flow.cjs`, `browser-vr6.cjs`, `browser-payment.cjs`, `browser-price-consent.cjs`, `browser-condition-photos.cjs`, `browser-document-save.cjs` mô tả giao diện trước khi tinh gọn. Các file được giữ để tra cứu và in **SKIP** khi gọi, không được tính là test đạt. Luồng giảm giá và xác nhận lại giá nay được kiểm tra trong browser-rental-polish; luồng ảnh/biên bản nằm trong browser-demo-flow và browser-flow-exceptions. Các kiểm thử API cũ cho dữ liệu tương thích vẫn giữ riêng.
+
+## Kiểm tra giờ giao nhận và xe trả trễ (22/12/2026)
+
+`handover_guards.py` kiểm tra chặn bắt đầu/gửi biên bản trước lịch, ngăn giao khi xe chưa thu hồi, chặn đặt khi quá hạn chưa có ETA, ETA do admin ghi nhận và chống ghi đè, lịch trả sớm, địa chỉ cửa hàng chuẩn, tình trạng xe bắt buộc và người tiếp nhận trong lịch sử. `browser-handover-guards.cjs` kiểm tra trực tiếp thanh đặt xe/QR, nhãn phân công, địa chỉ đổi theo hình thức, ETA và biên bản trả.
+
+Các test luồng cũ từng dùng ngày thuê rất xa trong tương lai. `prepare_task_clock.py <taskId>` đưa đúng fixture local về mốc bắt đầu trước khi thao tác; chỉ cho URL localhost:8098, PostgreSQL local cổng khác 5432, database micar. Không có cờ bỏ qua thời gian hay endpoint tua giờ trong ứng dụng/VPS. CI vẫn chạy kiểm tra thời gian thật qua handover_guards.py, không dùng helper cho các ca cần bị từ chối.
