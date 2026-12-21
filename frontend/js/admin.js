@@ -1036,10 +1036,20 @@
           formInput("address", "Địa chỉ nhận xe", "", "text", true) +
           formInput("pricePerDay", "Giá thuê / ngày (đ)", "", "number") +
           formInput("deliveryFee", "Phí giao xe (đ)", 0, "number") +
-          formInput("kmLimit", "Giới hạn km / ngày", "", "number") +
-          formInput("overKmFee", "Phí vượt km (đ/km)", "", "number") +
-          formInput("overTimeFee", "Phí quá giờ (đ/giờ)", "", "number") +
-          formInput("cleaningFee", "Phí vệ sinh (đ)", "", "number") +
+          formInput(
+            "kmLimit",
+            "Giới hạn km / ngày (theo quy định)",
+            500,
+            "number",
+          ) +
+          formInput("overKmFee", "Phí vượt km (đ/km)", 20000, "number") +
+          formInput("overTimeFee", "Phí quá giờ (đ/giờ)", 100000, "number") +
+          formInput(
+            "cleaningFee",
+            "Phí vệ sinh nếu bẩn (đ)",
+            200000,
+            "number",
+          ) +
           '<h3 class="wide form-section">Ảnh & giới thiệu</h3>' +
           '<label class="wide">Link ảnh xe, mỗi dòng một link (tối đa 10 ảnh)<textarea name="images" rows="3" placeholder="https://..." required></textarea></label>' +
           '<label class="wide">Tiện ích, ngăn cách bằng dấu phẩy<input name="features" placeholder="Bluetooth, Camera lùi, Túi khí"></label>' +
@@ -1049,6 +1059,15 @@
           '<button class="button primary" type="submit">Thêm xe cho thuê</button></form>',
       );
       const vehicleForm = dialogContent.querySelector("form");
+      for (const [key, value] of Object.entries({
+        kmLimit: 500,
+        overKmFee: 20000,
+        overTimeFee: 100000,
+        cleaningFee: 200000,
+      })) {
+        vehicleForm.elements[key].value = value;
+        vehicleForm.elements[key].readOnly = true;
+      }
       const photoField = document.createElement("label");
       photoField.className = "wide";
       photoField.innerHTML =
@@ -1128,6 +1147,13 @@
         vehicleForm.elements.seats.max = motor ? "2" : "50";
         if (!keep) vehicleForm.elements.seats.value = motor ? "2" : "5";
       };
+      for (const [key, value] of Object.entries({
+        kmLimit: 500,
+        overKmFee: 20000,
+        overTimeFee: 100000,
+        cleaningFee: 200000,
+      }))
+        vehicleForm.elements[key].value = value;
       // Populate valid options before restoring an existing motorcycle's values.
       if (existing) {
         vehicleForm.elements.vehicleType.value = existing.vehicleType || "car";
@@ -1482,7 +1508,8 @@
     }
     if (isAdmin) {
       for (const key of Object.keys(pages))
-        if (!["vehicles", "customers"].includes(key)) delete pages[key];
+        if (!["vehicles", "customers", "promotions"].includes(key))
+          delete pages[key];
       if (!pages[location.hash.slice(1)])
         history.replaceState(null, "", "#vehicles");
     }

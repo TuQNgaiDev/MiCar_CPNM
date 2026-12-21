@@ -2,6 +2,7 @@
 function catalog(): array
 {
     $catalog = siteContent();
+    $catalog["rentalPolicy"] = rentalFeePolicy();
     $catalog["vehicles"] = array_map(
         fn($row) => array_merge(["vehicleType"=>"car"],json_decode($row["data"], true),["availabilityState"=>$row["availability_state"]]),
         query(
@@ -131,6 +132,8 @@ function quote(array $data): array
 function createVehicle(array $data, bool $update = false): void
 {
     requireAdmin();
+    $policy=rentalFeePolicy();
+    $data=array_merge($data,['kmLimit'=>$policy['dailyKm'],'overKmFee'=>$policy['kmRate'],'overTimeFee'=>$policy['hourRate'],'cleaningFee'=>$policy['cleaningFee']]);
     $previousType = $update ? query("SELECT data->>'vehicleType' FROM vehicles WHERE id=?", [$data['id'] ?? ''])->fetchColumn() : null;
     $data['vehicleType'] = $data['vehicleType'] ?? ($previousType ?: 'car');
     if (!in_array($data['vehicleType'], ['car', 'motorbike'], true)) fail('Phân loại xe không hợp lệ.');

@@ -79,3 +79,15 @@ Xe có `vehicleType`: `car` (Ô tô) hoặc `motorbike` (Xe máy), lưu trong d�
 Kiểm thử bổ sung: `flow_exceptions.py` (9 nhóm API, có thao tác đồng thời hủy/bắt đầu và sửa/duyệt lịch trả), `browser-flow-exceptions.cjs` (3 phiên trình duyệt đi qua các nút/form thực tế ở 390/768/1440px). Chạy trên PostgreSQL riêng, không tạo dữ liệu kiểm thử trên VPS. CI chạy thêm flow_exceptions.py trước triển khai.
 
 Khi duyệt/từ chối lịch trả hoặc hủy đơn, giao diện gửi phiên bản yêu cầu đang hiển thị. Nếu khách đã sửa/rút yêu cầu hoặc một phiên khác đã xử lý, hệ thống từ chối thao tác cũ và yêu cầu tải lại, không tự tạo lịch từ dữ liệu mặc định.
+
+## Hoàn thiện giao diện, ưu đãi và phụ phí (21/12/2026)
+
+- Rời biên bản đang nhập (về danh sách, đổi mục, đăng xuất hoặc tải lại) phải xác nhận. Không thêm tự lưu nháp khi nhập; chỉ gửi khi nhân viên bấm gửi biên bản.
+- Bỏ GPLX khỏi form demo. Nội dung giấy tờ phù hợp loại Xe máy/Ô tô; xem `policies.html` trước khi đồng ý đặt xe. Trang chủ giữ bố cục, bỏ bảo hiểm mở rộng/đánh giá/ký gửi, ẩn ưu đãi khi trống, có anchor `#guide` đúng.
+- Admin có Quản lý ưu đãi (thêm/sửa/mô tả/tạm dừng); khách áp dụng hoặc bỏ mã trong form đặt. Server tính lại báo giá, nếu giá thay đổi cần khách xác nhận lại.
+- Đơn mới có snapshot `feePolicy` từ server: giới hạn 500 km × số ngày tính phí. Vượt dưới 10 km miễn, từ 10 km tính toàn bộ phần vượt × 20.000đ. Trễ không quá 120 phút miễn; vượt 120 phút tính 100.000đ × số giờ trễ tròn (bỏ phút lẻ). Ví dụ 512 km/1 ngày và trễ 3 giờ: 540.000đ; trễ 2 giờ 10 phút: 200.000đ tiền trễ.
+- Xe bẩn: 200.000đ vệ sinh. Nhân viên ghi chi phí thiệt hại và nội dung trong biên bản trả, có ảnh đối chiếu; khách được xem và yêu cầu kiểm tra lại. Không tính phí vệ sinh/thiệt hại ngầm.
+- Phụ phí tính ở lần gửi biên bản nhận trả đầu tiên; sửa biên bản giữ nguyên mốc nhận trả để không tính thêm thời gian chờ. Mỗi phiên bản có sự kiện đối chiếu phí. Chỉ thu phụ phí sau khách xác nhận biên bản trả, lưu riêng khoản `surcharge`; khoản thuê đã thu giữ nguyên. Đơn chỉ hoàn thành khi xe về cửa hàng, đã thu tiền thuê và phụ phí. Đơn cũ không có feePolicy giữ khoản đã thỏa thuận, không tính hồi tố.
+- Ghi chú đặt xe hiển thị cho nhân viên; cảnh báo giao/trả quá giờ. Poll tiến độ và cron cập nhật hết hạn giữ chỗ; khi mất mạng có thông báo/thử lại. Phân trang thu gọn và nút không co nhỏ trên điện thoại.
+
+Kiểm chứng mới: 87 unit test, `rental_polish.py` (mã giảm giá, hết hạn, đối chiếu/điều chỉnh/thu phụ phí, không hồi tố), `browser-rental-polish.cjs` và bộ browser-flow-exceptions mở rộng. Các test UI trước khi tinh gọn được đánh dấu SKIP lịch sử, xem backend/tests/README.md.

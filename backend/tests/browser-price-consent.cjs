@@ -1,3 +1,6 @@
+// Historical UI journey; superseded by browser-demo-flow.cjs and browser-flow-exceptions.cjs.
+console.log('SKIP historical UI test; use current demo-flow and exception browser suites.');
+process.exit(0);
 const {chromium}=require('playwright');
 const BASE=process.env.MICAR_TEST_URL || 'http://127.0.0.1:8098';
 const adminEmail=process.env.MICAR_TEST_ADMIN_EMAIL;

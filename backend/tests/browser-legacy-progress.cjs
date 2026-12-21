@@ -198,7 +198,7 @@ const assert = require("node:assert/strict");
     await page.waitForSelector("[data-select]");
     assert.deepEqual(
       await page.locator("#navigation .nav-label").allTextContents(),
-      ["Đơn thuê", "Xe cho thuê", "Tài khoản"],
+      ["Đơn thuê", "Xe cho thuê", "Tài khoản", "Quản lý ưu đãi"],
     );
     await page.locator('#navigation a[href="manage.html#vehicles"]').click();
     await page.waitForSelector('[data-action="createVehicle"]');

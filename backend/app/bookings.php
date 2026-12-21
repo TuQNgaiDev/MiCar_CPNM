@@ -131,6 +131,7 @@ function bookingsAction(string $action, array $data): void
             else flowCancelDecision($row,$user,['decision'=>$operation==='cancel'?'approve':'reject','reason'=>$data['reason'] ?? 'Admin duyệt yêu cầu hủy']);
             db()->commit(); respond(['ok'=>true]);
         }
+        if(simpleFlow($row)&&$operation==='balance'&&!empty(json_decode($row['data'],true)['feePolicy']))fail('Ghi nhận thanh toán tại Chi tiết trạng thái để đối chiếu phụ phí.',409);
         if(simpleFlow($row)&&in_array($operation,["accept","assign","confirm","start","delivery","complete"],true))fail("Đơn demo được cập nhật tự động theo bước xác nhận. Dùng Trang làm việc.",409);
         if($row['logistics_enabled'] && in_array($operation,['start','delivery'],true))fail('Thực hiện công việc và xác nhận biên bản trong Giao nhận xe.',409);
         if ($user["role"] === "staff") {

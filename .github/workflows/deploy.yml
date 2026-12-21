@@ -58,6 +58,7 @@ jobs:
           python3 backend/tests/demo_flow.py
           python3 backend/tests/vehicle_types.py
           python3 backend/tests/flow_exceptions.py
+          python3 backend/tests/rental_polish.py
       - name: Version local frontend assets
         run: python3 deploy/version-assets.py
       - name: Deploy isolated MiCar release

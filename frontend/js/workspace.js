@@ -12,7 +12,8 @@
   }
   const admin = user.role === "admin";
   const getView = () =>
-    admin && ["vehicles", "customers"].includes(location.hash.slice(1))
+    admin &&
+    ["vehicles", "customers", "promotions"].includes(location.hash.slice(1))
       ? location.hash.slice(1)
       : "bookings";
   const view = getView();
@@ -41,9 +42,15 @@
     customers:
       '<circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m2-16a3 3 0 0 1 0 6m1 4a5 5 0 0 1 3 4v2"/>',
   };
+  icons.promotions =
+    '<path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="7" cy="7" r="1"/>';
   const items = [["bookings", admin ? "Đơn thuê" : "Công việc"]];
   if (admin)
-    items.push(["vehicles", "Xe cho thuê"], ["customers", "Tài khoản"]);
+    items.push(
+      ["vehicles", "Xe cho thuê"],
+      ["customers", "Tài khoản"],
+      ["promotions", "Quản lý ưu đãi"],
+    );
   document.getElementById("navigation").innerHTML = items
     .map(
       ([key, label]) =>
@@ -51,6 +58,7 @@
     )
     .join("");
   document.getElementById("logout").onclick = async () => {
+    if (window.MICAR_CONFIRM_LEAVE && !window.MICAR_CONFIRM_LEAVE()) return;
     try {
       await MiCar.logout();
       location.href = "login.html?redirect=manage.html";

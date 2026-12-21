@@ -175,7 +175,7 @@
               <h3 class="text-sm font-semibold text-neutral-900 mb-3.5">Dịch vụ xe</h3>
               <ul class="space-y-2.5 text-sm text-neutral-600">
                 <li><a href="vehicles.html" class="hover:text-[#10a352] transition-colors">Thuê xe tự lái</a></li>
-                <li><a href="my-bookings.html" class="hover:text-[#10a352] transition-colors">Quản lý đơn thuê</a></li>
+                <li><a href="my-bookings.html" class="hover:text-[#10a352] transition-colors">Quản lý đơn thuê</a></li><li><a href="policies.html" class="hover:text-[#10a352] transition-colors">Quy định thuê xe</a></li>
               </ul>
             </div>
 
@@ -238,8 +238,7 @@
 
           <div class="mt-auto pt-2.5 border-t border-neutral-100 flex items-end justify-between gap-2">
             <div class="flex flex-wrap items-center gap-1 text-xs text-neutral-600">
-              ${car.rating > 0 ? ICONS.star + '<span class="font-semibold text-neutral-900">' + car.rating.toFixed(1) + "</span>" : "<span>Chưa có đánh giá</span>"}
-              ${car.trips > 0 ? '<span class="text-neutral-300">•</span><span>' + car.trips + " chuyến</span>" : ""}
+              ${car.trips > 0 ? "<span>" + car.trips + " chuyến</span>" : ""}
             </div>
             <div class="text-right leading-tight">
               ${car.originalPrice > car.pricePerDay ? `<span class="block text-[11px] text-neutral-400 line-through">${window.MiCar.formatShortPrice(car.originalPrice)}</span>` : ""}

@@ -73,4 +73,16 @@ PASS UT-VR6-20 partial delivery
 PASS UT-VR6-21 full delivery
 PASS UT-VR6-22 received not at depot
 PASS UT-VR6-23 all at depot
-RESULT passed=75 failed=0
+PASS UT-FEE-KM-500
+PASS UT-FEE-KM-509.9
+PASS UT-FEE-KM-510
+PASS UT-FEE-KM-512
+PASS UT-FEE-TIME-120
+PASS UT-FEE-TIME-121
+PASS UT-FEE-TIME-130
+PASS UT-FEE-TIME-179
+PASS UT-FEE-TIME-180
+PASS UT-FEE-total-512km-3h
+PASS UT-FEE-two-day-quota
+PASS UT-FEE-no-negative-distance
+RESULT passed=87 failed=0

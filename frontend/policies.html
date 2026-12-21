@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Quy định thuê xe — MiCar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/style.css?v=3db409d3d502" />
+  </head>
+  <body class="customer">
+    <div id="site-header"></div>
+    <main class="max-w-4xl mx-auto px-4 py-8 space-y-6">
+      <a href="vehicles.html" class="text-[#10a352]">← Danh sách xe</a>
+      <h1 class="text-2xl font-bold">Quy định thuê và giao nhận xe</h1>
+      <p>
+        Áp dụng cho luồng demo MiCar. QR và các khoản thu/hoàn được ghi nhận mô
+        phỏng; không cần chuyển tiền thật.
+      </p>
+      <section class="bg-white border rounded-xl p-5 space-y-2">
+        <h2 class="text-lg font-bold">Đặt và nhận xe</h2>
+        <p>
+          Giữ chỗ 15 phút. Xác nhận thanh toán demo ghi nhận 30% tiền thuê và
+          xác nhận đơn. Lịch, địa điểm giao lấy từ đơn; admin chỉ định nhân
+          viên, hệ thống thử tự phân công sau 60 phút nếu chưa có người phù hợp.
+        </p>
+        <p>
+          Không yêu cầu tải GPLX/CCCD trong demo. Khi giao nhận thực tế, đối
+          chiếu giấy tờ phù hợp với loại xe; nhân viên lập biên bản kèm ảnh để
+          khách kiểm tra và xác nhận.
+        </p>
+      </section>
+      <section class="bg-white border rounded-xl p-5 space-y-2">
+        <h2 class="text-lg font-bold">
+          Quãng đường, thời gian và tình trạng trả xe
+        </h2>
+        <p>
+          Giới hạn tổng chuyến bằng
+          <strong>500 km × số ngày tính phí trong đơn</strong>. Vượt dưới 10 km
+          chưa tính phí; vượt từ 10 km trở lên tính
+          <strong>toàn bộ số km vượt × 20.000đ/km</strong>.
+        </p>
+        <p>
+          Trễ không quá 2 giờ chưa tính phí. Quá 2 giờ tính
+          <strong>100.000đ × số giờ trễ tròn</strong>, bỏ phần phút lẻ. Ví dụ:
+          trễ 2 giờ 10 phút tính 200.000đ; trễ 3 giờ tính 300.000đ.
+        </p>
+        <p>
+          Xe bẩn cần vệ sinh: <strong>200.000đ</strong>. Thiệt hại như trầy xe
+          được nhân viên ghi rõ nội dung, số tiền và ảnh đối chiếu; khách kiểm
+          tra và xác nhận hoặc yêu cầu kiểm tra lại.
+        </p>
+        <p>
+          Số km dựa trên biên bản giao và trả. Mốc trả tính khi nhân viên gửi
+          biên bản nhận trả lần đầu; thời gian chờ khách kiểm tra hoặc đưa xe về
+          cửa hàng không cộng thêm phí. Các khoản được hiển thị riêng, không tự
+          thu qua ngân hàng.
+        </p>
+        <p>
+          Quy định được lưu theo từng đơn mới; đơn trước thời điểm áp dụng giữ
+          nguyên khoản đã chốt, không tự tính phí hồi tố.
+        </p>
+      </section>
+      <section class="bg-white border rounded-xl p-5 space-y-2">
+        <h2 class="text-lg font-bold">Hủy đơn và hoàn giữ chỗ</h2>
+        <p>
+          Chỉ hủy trước khi nhân viên bắt đầu giao xe. Đơn chưa xác nhận được
+          hủy ngay; đơn đã xác nhận cần admin duyệt kèm lý do. Trong lúc chờ xử
+          lý hủy, việc giao được tạm dừng.
+        </p>
+        <ul class="list-disc pl-5">
+          <li>
+            Gửi yêu cầu trước giờ nhận ít nhất 7 ngày: hoàn 100% khoản giữ chỗ.
+          </li>
+          <li>Từ 48 giờ đến dưới 7 ngày: hoàn 70% khoản giữ chỗ.</li>
+          <li>Dưới 48 giờ: không hoàn khoản giữ chỗ.</li>
+        </ul>
+        <p>
+          Khoản tiền thuê còn lại đã thu được hoàn đầy đủ nếu hủy hợp lệ. Mức
+          hoàn tính theo thời điểm khách gửi yêu cầu; admin ghi nhận hoàn trong
+          chế độ demo.
+        </p>
+      </section>
+      <section class="bg-white border rounded-xl p-5 space-y-2">
+        <h2 class="text-lg font-bold">Ưu đãi và hoàn thành đơn</h2>
+        <p>
+          Mã ưu đãi còn hiệu lực, đang bật và đáp ứng số ngày tối thiểu được áp
+          dụng vào tiền thuê khi đặt; không giảm các phụ phí trả xe. Giá hiển
+          thị để khách xác nhận trước khi tạo đơn.
+        </p>
+        <p>
+          Khách đề nghị trả hoặc đổi lịch trong Chi tiết trạng thái. Nhân viên
+          lập biên bản trả, khách xác nhận, xe về cửa hàng và thu đủ tiền
+          thuê/phụ phí thì đơn tự hoàn thành.
+        </p>
+      </section>
+    </main>
+    <div id="site-footer"></div>
+    <script src="js/store.js?v=2024dd9df47e"></script>
+    <script src="js/components.js?v=48df891a6cda"></script>
+    <script>
+      MiCar.initialize()
+        .then(() => {
+          MiCarUI.renderHeader("");
+          MiCarUI.renderFooter();
+        })
+        .catch((e) => MiCar.showToast(e.message, "error"));
+    </script>
+  </body>
+</html>

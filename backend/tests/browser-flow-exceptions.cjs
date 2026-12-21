@@ -139,6 +139,7 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated server only");
         pickupTime: "08:00",
         returnTime: "20:00",
         renterName: "UI exception owner",
+        note: "Gặp khách ở cổng B",
         renterPhone: "0900000000",
         renterEmail: "test@example.com",
         paymentMethod: "VietQR",
@@ -227,23 +228,51 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated server only");
     await submit(f);
     await bookPage(worker, bid, true);
     await click(worker, "start");
+    assert.ok(
+      (await worker.locator("#flow-root").innerText()).includes(
+        "Gặp khách ở cổng B",
+      ),
+    );
+    await worker.locator("[name=conditionNote]").fill("Thông tin đang nhập");
+    worker.removeAllListeners("dialog");
+    worker.once("dialog", (d) => d.dismiss());
+    await worker.locator("[data-back]").click();
+    assert.equal(
+      await worker.locator("[name=conditionNote]").inputValue(),
+      "Thông tin đang nhập",
+    );
+    worker.once("dialog", (d) => d.accept());
+    await worker.locator("[data-back]").click();
+    await worker.waitForSelector("[data-select]");
+    await bookPage(worker, bid, true);
+    assert.equal(await worker.locator("[name=conditionNote]").inputValue(), "");
+    worker.on("dialog", (d) => d.accept());
+    console.log(
+      "PASS UI warns before discarding report, cancel retains input, accept discards without autosave; booking note visible.",
+    );
+
     async function inspect(km) {
       const f = worker.locator("[data-report]");
       await f.locator("[name=odometerKm]").fill(String(km));
       await f.locator("[name=fuelPercent]").fill("80");
       await f.locator("[name=conditionNote]").fill("Xe bình thường");
       await f.locator("[name=accessoriesNote]").fill("Đủ phụ kiện");
-      await f.locator("[name=damageNote]").fill("Không có");
       await f
-        .locator("[name=photos]")
-        .setInputFiles({
-          name: "condition.png",
-          mimeType: "image/png",
-          buffer: Buffer.from(
-            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jN1sAAAAASUVORK5CYII=",
-            "base64",
-          ),
-        });
+        .locator("[name=damageNote]")
+        .fill(km > 100 ? "Trầy cửa trái cần xử lý" : "Không có");
+      if (await f.locator("[name=dirty]").count()) {
+        await f.locator("[name=dirty]").selectOption("1");
+        await f.locator("[name=damageFee]").fill("100000");
+      }
+
+      await f.locator("[name=photos]").setInputFiles({
+        name: "condition.png",
+        mimeType: "image/png",
+        buffer: Buffer.from(
+          "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jN1sAAAAASUVORK5CYII=",
+          "base64",
+        ),
+      });
       await submit(f);
     }
     await inspect(100);
@@ -315,7 +344,7 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated server only");
     await refresh(worker);
     await click(worker, "start");
     await checkSize(worker, "return-report");
-    await inspect(150);
+    await inspect(1650);
     await refresh(owner);
     await click(owner, "customerConfirm");
     await refresh(worker);
@@ -328,6 +357,24 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated server only");
       (await admin.locator(".flow-top .flow-pill").innerText()).includes(
         "Hoàn thành",
       ),
+    );
+    const settled = (await api(admin, "deliveryFlow")).items.find(
+      (b) => b.id === bid,
+    );
+    assert.equal(settled.feeAssessment.total, 1300000);
+    assert.ok(settled.surchargePaid);
+    await admin.route("**/api/index.php?action=deliveryFlow", (r) => r.abort());
+    await admin.locator("[data-refresh]").click();
+    await admin.waitForFunction(() =>
+      document
+        .getElementById("flow-error")
+        .textContent.includes("Kiểm tra kết nối"),
+    );
+    await admin.unroute("**/api/index.php?action=deliveryFlow");
+    await refresh(admin);
+    assert.equal(await admin.locator("#flow-error").innerText(), "");
+    console.log(
+      "PASS UI itemized cleaning/damage/km fees, customer confirmation and collection; connection failure has retry feedback.",
     );
     assert.deepEqual(errors, []);
     console.log(

@@ -1,3 +1,6 @@
+// Historical UI journey; current UI is covered by browser-demo-flow and browser-rental-polish.
+console.log('SKIP historical UI journey; see backend/tests/README.md.');
+process.exit(0);
 const {chromium}=require('playwright');
 (async()=>{const browser=await chromium.launch({...(process.env.MICAR_TEST_CHROME ? {executablePath:process.env.MICAR_TEST_CHROME} : {}),headless:true});const page=await browser.newPage();const user={id:'900001',email:'document-test@example.com',fullName:'Kiểm thử',role:'customer'};let saves=0,uploads=0;const stored={};const errors=[];page.on('pageerror',e=>errors.push(e.message));
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jN1sAAAAASUVORK5CYII=','base64');

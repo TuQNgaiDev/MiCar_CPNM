@@ -84,5 +84,11 @@ test('UT-VR6-20 partial delivery',fn()=>same(logisticsProgressLabel(array_merge(
 test('UT-VR6-21 full delivery',fn()=>same(logisticsProgressLabel(array_merge($progress,['delivered_vehicles'=>2])),'Đã giao đủ'));
 test('UT-VR6-22 received not at depot',fn()=>same(logisticsProgressLabel(array_merge($progress,['delivered_vehicles'=>2,'received_not_at_depot'=>1])),'Đang thu hồi từng phần'));
 test('UT-VR6-23 all at depot',fn()=>same(logisticsProgressLabel(array_merge($progress,['delivered_vehicles'=>2,'returned_vehicles'=>2])),'Đã thu hồi đủ'));
+$feePolicy=rentalFeePolicy();
+foreach([[500,0],[509.9,0],[510,200000],[512,240000]] as [$distance,$fee])test('UT-FEE-KM-'.$distance,fn()=>same(rentalSurcharges(1,100,100+$distance,0,0,$feePolicy)['kmFee'],$fee));
+foreach([[120,0],[121,200000],[130,200000],[179,200000],[180,300000]] as [$minutes,$fee])test('UT-FEE-TIME-'.$minutes,fn()=>same(rentalSurcharges(1,0,0,0,$minutes*60,$feePolicy)['timeFee'],$fee));
+test('UT-FEE-total-512km-3h',fn()=>same(rentalSurcharges(1,100,612,0,10800,$feePolicy)['total'],540000));
+test('UT-FEE-two-day-quota',fn()=>same(rentalSurcharges(2,100,1100,0,0,$feePolicy)['total'],0));
+test('UT-FEE-no-negative-distance',fn()=>rejects(fn()=>rentalSurcharges(1,100,99,0,0,$feePolicy)));
 echo "RESULT passed=$passed failed=$failed\n";
 exit($failed?1:0);

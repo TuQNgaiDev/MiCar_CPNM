@@ -42,7 +42,7 @@ ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check;
 ALTER TABLE users ADD CONSTRAINT users_role_check CHECK(role IN ('admin','staff','customer'));
 ALTER TABLE bookings ADD COLUMN IF NOT EXISTS assigned_to bigint REFERENCES users(id);
 ALTER TABLE payments DROP CONSTRAINT IF EXISTS payments_kind_check;
-ALTER TABLE payments ADD CONSTRAINT payments_kind_check CHECK(kind IN ('deposit','balance','refund'));
+ALTER TABLE payments ADD CONSTRAINT payments_kind_check CHECK(kind IN ('deposit','balance','refund','surcharge'));
 ALTER TABLE users ALTER COLUMN phone DROP NOT NULL;
 CREATE TABLE IF NOT EXISTS site_content(key text PRIMARY KEY, data jsonb NOT NULL);
 ALTER TABLE contact_messages ADD COLUMN IF NOT EXISTS user_id bigint REFERENCES users(id);
@@ -52,3 +52,7 @@ CREATE INDEX IF NOT EXISTS bookings_completed_car ON bookings(car_id) WHERE stat
 CREATE INDEX IF NOT EXISTS booking_events_history ON booking_events(booking_id,created_at,id);
 ALTER TABLE users ADD COLUMN IF NOT EXISTS auth_version integer NOT NULL DEFAULT 1;
 ALTER TABLE booking_events ADD COLUMN IF NOT EXISTS data jsonb NOT NULL DEFAULT '{}';
+
+CREATE UNIQUE INDEX IF NOT EXISTS payments_one_surcharge ON payments(booking_id) WHERE kind='surcharge';
+
+ALTER TABLE payments ALTER COLUMN amount TYPE bigint;

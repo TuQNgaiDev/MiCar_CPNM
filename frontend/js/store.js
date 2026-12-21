@@ -279,14 +279,12 @@
       body: form,
       credentials: "same-origin",
     });
-    const result = await response
-      .json()
-      .catch(() => ({
-        message:
-          response.status === 413
-            ? "Ảnh quá lớn. Hãy chọn ảnh tối đa 5 MB."
-            : "Không tải được ảnh. Hãy thử lại.",
-      }));
+    const result = await response.json().catch(() => ({
+      message:
+        response.status === 413
+          ? "Ảnh quá lớn. Hãy chọn ảnh tối đa 5 MB."
+          : "Không tải được ảnh. Hãy thử lại.",
+    }));
     if (!response.ok) throw new Error(result.message);
     return result;
   }
@@ -320,11 +318,9 @@
       credentials: "same-origin",
       body: form,
     });
-    const result = await response
-      .json()
-      .catch(() => ({
-        message: "Không tải được ảnh. Kiểm tra ảnh tối đa 5 MB rồi thử lại.",
-      }));
+    const result = await response.json().catch(() => ({
+      message: "Không tải được ảnh. Kiểm tra ảnh tối đa 5 MB rồi thử lại.",
+    }));
     if (!response.ok) throw new Error(result.message);
     return result;
   }
@@ -347,6 +343,14 @@
     uploadVehiclePhoto,
     uploadDocument,
     prepareDocumentFile,
+    getRentalPolicy: () =>
+      window.MICAR_DATA.rentalPolicy || {
+        dailyKm: 500,
+        kmThreshold: 10,
+        kmRate: 20000,
+        lateThresholdMinutes: 120,
+        hourRate: 100000,
+      },
     vehicleTypeLabel: (car) =>
       car?.vehicleType === "motorbike" ? "Xe máy" : "Ô tô",
     initialize,

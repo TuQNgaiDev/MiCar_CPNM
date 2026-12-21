@@ -226,6 +226,82 @@ function flowAutoAssign(): int
         throw $e;
     }
 }
+function flowAssessReturn(array $task, array $b, array $user, array $data): void
+{
+    $info = json_decode($b["data"], true);
+    if (empty($info["feePolicy"])) {
+        return;
+    }
+    $receipt =
+        $info["returnReceiptAt"] ??
+        query("SELECT clock_timestamp()")->fetchColumn();
+    $out = query(
+        "SELECT i.odometer_km FROM logistics_tasks t JOIN logistics_inspections i ON i.task_id=t.id WHERE t.booking_id=? AND t.type='DELIVERY' AND t.status='COMPLETED' ORDER BY t.id DESC LIMIT 1",
+        [$b["id"]],
+    )->fetchColumn();
+    $in = query(
+        "SELECT odometer_km FROM logistics_inspections WHERE task_id=?",
+        [$task["id"]],
+    )->fetchColumn();
+    if ($out === false || $in === false) {
+        fail("Thiếu biên bản số km giao/nhận để đối chiếu phụ phí.", 409);
+    }
+    $fees = rentalSurcharges(
+        (int) $info["days"],
+        (float) $out,
+        (float) $in,
+        strtotime($b["return_at"]),
+        strtotime($receipt),
+        $info["feePolicy"],
+    );
+    $dirty = filter_var(
+        $data["dirty"] ?? false,
+        FILTER_VALIDATE_BOOLEAN,
+        FILTER_NULL_ON_FAILURE,
+    );
+    $damage = filter_var($data["damageFee"] ?? 0, FILTER_VALIDATE_INT);
+    if (
+        $dirty === null ||
+        $damage === false ||
+        $damage < 0 ||
+        $damage > 100000000
+    ) {
+        fail("Kiểm tra phí vệ sinh và thiệt hại (từ 0 đến 100 triệu đồng).");
+    }
+    $reason = (string) query(
+        "SELECT damage_note FROM logistics_inspections WHERE task_id=?",
+        [$task["id"]],
+    )->fetchColumn();
+    if (
+        $damage > 0 &&
+        (mb_strlen(trim($reason)) < 5 ||
+            in_array(
+                mb_strtolower(trim($reason)),
+                ["không có", "none", "khong co"],
+                true,
+            ))
+    ) {
+        fail(
+            "Ghi rõ thiệt hại tính phí trong mục hư hỏng và đính kèm ảnh đối chiếu.",
+        );
+    }
+    $fees["cleaningFee"] = $dirty
+        ? (int) ($info["feePolicy"]["cleaningFee"] ?? 200000)
+        : 0;
+    $fees["damageFee"] = $damage;
+    $fees["damageReason"] = $damage > 0 ? $reason : "";
+    $fees["total"] += $fees["cleaningFee"] + $damage;
+    $fees += [
+        "taskId" => $task["id"],
+        "receivedAt" => $receipt,
+        "policy" => $info["feePolicy"],
+    ];
+    query("UPDATE bookings SET data=data || ?::jsonb WHERE id=?", [
+        json_encode(["returnReceiptAt" => $receipt, "feeAssessment" => $fees]),
+        $b["id"],
+    ]);
+    flowEvent($b["id"], "return_fees_assessed", $fees, $user["id"]);
+}
 function flowComplete(array $task, array $b, array $user): void
 {
     $now = query("SELECT clock_timestamp()")->fetchColumn();
@@ -278,6 +354,8 @@ function flowSettle(array $b, ?string $actor): void
     if (
         $current["status"] === "ongoing" &&
         !empty($info["balancePaid"]) &&
+        ((int) ($info["feeAssessment"]["total"] ?? 0) === 0 ||
+            !empty($info["surchargePaid"])) &&
         query(
             "SELECT id FROM logistics_tasks WHERE booking_id=? AND type='PICKUP' AND status='COMPLETED'",
             [$b["id"]],
@@ -564,6 +642,7 @@ function flowChangeReturn(array $user, array $data, bool $withdraw): void
 function flowAction(array $data = []): never
 {
     $user = requireUser();
+    expireBookings();
     if ($_SERVER["REQUEST_METHOD"] === "GET") {
         flowAutoAssign();
         $bundle = logisticsBundle($user);
@@ -636,6 +715,24 @@ function flowAction(array $data = []): never
         ) {
             fail("Đơn không thể thu khoản còn lại.", 409);
         }
+        $extraDue =
+            !empty($info["customerReturnedAt"]) && empty($info["surchargePaid"])
+                ? (int) ($info["feeAssessment"]["total"] ?? 0)
+                : 0;
+        $amountDue =
+            (empty($info["balancePaid"])
+                ? max(0, $info["totalAmount"] - $info["depositAmount"])
+                : 0) + $extraDue;
+        if (
+            $extraDue > 0 &&
+            filter_var($data["expectedAmount"] ?? null, FILTER_VALIDATE_INT) !==
+                $amountDue
+        ) {
+            fail(
+                "Số tiền cần thu đã thay đổi hoặc có phụ phí mới. Tải lại và đối chiếu trước khi ghi nhận.",
+                409,
+            );
+        }
         if (empty($info["balancePaid"])) {
             query(
                 "INSERT INTO payments(booking_id,kind,amount,actor_id) VALUES(?,'balance',?,?)",
@@ -654,6 +751,30 @@ function flowAction(array $data = []): never
                 $b["id"],
             ]);
             flowEvent($b["id"], "balance_received", [], $user["id"]);
+        }
+        if (
+            !empty($info["customerReturnedAt"]) &&
+            !empty($info["feeAssessment"]["total"]) &&
+            empty($info["surchargePaid"])
+        ) {
+            query(
+                "INSERT INTO payments(booking_id,kind,amount,actor_id) VALUES(?,'surcharge',?,?)",
+                [$b["id"], (int) $info["feeAssessment"]["total"], $user["id"]],
+            );
+            query("UPDATE bookings SET data=data || ?::jsonb WHERE id=?", [
+                json_encode([
+                    "surchargePaid" => true,
+                    "surchargePaidAt" => date(DATE_ATOM),
+                    "surchargePaidBy" => $user["id"],
+                ]),
+                $b["id"],
+            ]);
+            flowEvent(
+                $b["id"],
+                "surcharge_received",
+                ["amount" => (int) $info["feeAssessment"]["total"]],
+                $user["id"],
+            );
         }
         flowSettle($b, $user["id"]);
     } elseif ($op === "planReturn") {
@@ -817,6 +938,9 @@ function flowAction(array $data = []): never
                     ],
                 );
             }
+            if ($task["type"] === "PICKUP") {
+                flowAssessReturn($task, $b, $user, $data);
+            }
             flowEvent(
                 $b["id"],
                 "report_submitted",
@@ -838,6 +962,28 @@ function flowAction(array $data = []): never
                 )->fetchColumn()
             ) {
                 fail("Nhân viên chưa gửi biên bản.", 409);
+            }
+            $feeInfo = json_decode($b["data"], true);
+            if (
+                $task["type"] === "PICKUP" &&
+                !empty($feeInfo["feePolicy"]) &&
+                (string) ($feeInfo["feeAssessment"]["taskId"] ?? "") !==
+                    (string) $task["id"]
+            ) {
+                fail("Biên bản chưa có đối chiếu phụ phí hợp lệ.", 409);
+            }
+            if (
+                $task["type"] === "PICKUP" &&
+                (int) ($feeInfo["feeAssessment"]["total"] ?? 0) > 0 &&
+                filter_var(
+                    $data["expectedFeeTotal"] ?? null,
+                    FILTER_VALIDATE_INT,
+                ) !== (int) $feeInfo["feeAssessment"]["total"]
+            ) {
+                fail(
+                    "Biên bản có phụ phí. Vui lòng tải lại, xem và xác nhận đúng số tiền.",
+                    409,
+                );
             }
             query(
                 "INSERT INTO logistics_confirmations(task_id,role,user_id,actor_name) VALUES(?,'CUSTOMER',?,?)",

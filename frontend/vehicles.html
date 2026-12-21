@@ -1,528 +1,870 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Danh sách xe tự lái — MiCar</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="css/style.css?v=3db409d3d502" />
-</head>
-<body class="customer bg-[#f8f9fa] text-neutral-900">
-  <div id="site-header"></div>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Danh sách xe tự lái — MiCar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/style.css?v=3db409d3d502" />
+  </head>
+  <body class="customer bg-[#f8f9fa] text-neutral-900">
+    <div id="site-header"></div>
 
-  <!-- Compact search summary bar -->
-  <div class="bg-white border-b border-neutral-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-      <form id="top-search-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
-        <div class="lg:col-span-3">
-          <label for="top-city" class="block text-xs font-medium text-neutral-500 mb-1">Khu vực</label>
-          <select id="top-city" class="w-full h-10 px-3 rounded-lg border border-neutral-300 bg-white text-sm font-medium">
-            <option value="">Tất cả khu vực</option>
-            <option value="hn">Hà Nội</option>
-            <option value="dn">Đà Nẵng</option>
-            <option value="hcm">TP. Hồ Chí Minh</option>
-          </select>
-        </div>
-        <div class="lg:col-span-3">
-          <label for="top-pickup" class="block text-xs font-medium text-neutral-500 mb-1">Ngày nhận</label>
-          <input id="top-pickup" type="date" class="w-full h-10 px-3 rounded-lg border border-neutral-300 bg-white text-sm font-medium" />
-        </div>
-        <div class="lg:col-span-3">
-          <label for="top-return" class="block text-xs font-medium text-neutral-500 mb-1">Ngày trả</label>
-          <input id="top-return" type="date" class="w-full h-10 px-3 rounded-lg border border-neutral-300 bg-white text-sm font-medium" />
-        </div>
-        <div class="lg:col-span-3 flex gap-2">
-          <button type="submit" class="flex-1 h-10 px-4 rounded-lg bg-[#10a352] hover:bg-[#0d8a44] text-white text-sm font-semibold transition-colors">
-            Cập nhật lịch
-          </button>
-          <button id="toggle-filter-btn" type="button" class="lg:hidden h-10 px-3.5 rounded-lg border border-neutral-300 bg-white text-sm font-medium text-neutral-800">
-            Bộ lọc
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <nav class="text-xs text-neutral-500 mb-4" aria-label="Breadcrumb">
-      <a href="index.html" class="hover:text-neutral-900">Trang chủ</a>
-      <span class="mx-1.5">/</span>
-      <span class="text-neutral-800 font-medium">Danh sách xe</span>
-    </nav>
-
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <!-- Filter Sidebar -->
-      <aside id="filter-sidebar" class="hidden lg:block lg:col-span-3 bg-white border border-neutral-200 rounded-xl p-5 lg:sticky lg:top-20 space-y-5">
-        <div class="flex items-center justify-between border-b border-neutral-100 pb-3">
-          <h2 class="text-base font-bold text-neutral-900">Bộ lọc tìm kiếm</h2>
-          <button id="reset-filters-btn" type="button" class="text-xs font-semibold text-[#10a352] hover:underline">
-            Đặt lại
-          </button>
-        </div>
-
-        <div>
-          <label for="filter-keyword" class="block text-xs font-semibold text-neutral-700 mb-1.5">Tìm theo tên / hãng xe</label>
-          <input
-            id="filter-keyword"
-            type="search"
-            placeholder="VD: Vios, Mazda, VF 6..."
-            class="w-full h-9 px-3 rounded-lg border border-neutral-300 text-sm outline-none focus:border-[#10a352]"
-          />
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label for="filter-price" class="text-xs font-semibold text-neutral-700">Giá tối đa / ngày</label>
-            <span id="price-display" class="text-xs font-bold text-[#10a352]">Đang tải…</span>
-          </div>
-          <input id="filter-price" type="range" min="0" max="100000" step="10000" value="100000" class="w-full price-slider" />
-          <div class="flex justify-between text-[11px] text-neutral-400 mt-1">
-            <span>0đ</span>
-            <span id="price-range-max"></span>
-          </div>
-        </div>
-
-        <div>
-          <label for="filter-vehicle-type" class="block text-xs font-semibold text-neutral-700 mb-1.5">Phân loại xe</label>
-          <select id="filter-vehicle-type" class="w-full h-9 px-2.5 rounded-lg border border-neutral-300 bg-white text-sm"><option value="">Tất cả</option><option value="car">Ô tô</option><option value="motorbike">Xe máy</option></select>
-        </div>
-        <div>
-          <p class="text-xs font-semibold text-neutral-700 mb-2">Kiểu dáng xe</p>
-          <div class="flex flex-wrap gap-1.5" id="filter-body-chips">
-            <button type="button" data-body="Xe tay ga" class="chip-btn px-3 py-1.5 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700">Xe tay ga</button>
-            <button type="button" data-body="Xe số" class="chip-btn px-3 py-1.5 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700">Xe số</button>
-            <button type="button" data-body="Xe côn tay" class="chip-btn px-3 py-1.5 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700">Xe côn tay</button>
-            <button type="button" data-body="Sedan" class="chip-btn px-3 py-1.5 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700 hover:border-neutral-400">Sedan</button>
-            <button type="button" data-body="Hatchback" class="chip-btn px-3 py-1.5 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700 hover:border-neutral-400">Hatchback</button>
-            <button type="button" data-body="SUV/CUV" class="chip-btn px-3 py-1.5 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700 hover:border-neutral-400">SUV/CUV</button>
-            <button type="button" data-body="MPV" class="chip-btn px-3 py-1.5 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700 hover:border-neutral-400">MPV 7 chỗ</button>
-          </div>
-        </div>
-
-        <div>
-          <p class="text-xs font-semibold text-neutral-700 mb-2">Số chỗ ngồi</p>
-          <div class="grid grid-cols-3 gap-1.5" id="filter-seat-chips">
-            <button type="button" data-seat="2" class="chip-btn py-1.5 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700">2 chỗ</button>
-            <button type="button" data-seat="4" class="chip-btn py-1.5 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700 hover:border-neutral-400">4 chỗ</button>
-            <button type="button" data-seat="5" class="chip-btn py-1.5 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700 hover:border-neutral-400">5 chỗ</button>
-            <button type="button" data-seat="7" class="chip-btn py-1.5 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700 hover:border-neutral-400">7 chỗ</button>
-          </div>
-        </div>
-
-        <div>
-          <label for="filter-transmission" class="block text-xs font-semibold text-neutral-700 mb-1.5">Hộp số</label>
-          <select id="filter-transmission" class="w-full h-9 px-2.5 rounded-lg border border-neutral-300 bg-white text-sm">
-            <option value="">Tất cả</option>
-            <option value="Tự động">Số tự động</option>
-            <option value="Số sàn">Số sàn</option><option value="Tay ga">Tay ga</option><option value="Số">Số</option><option value="Côn tay">Côn tay</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="filter-fuel" class="block text-xs font-semibold text-neutral-700 mb-1.5">Nhiên liệu</label>
-          <select id="filter-fuel" class="w-full h-9 px-2.5 rounded-lg border border-neutral-300 bg-white text-sm">
-            <option value="">Tất cả</option>
-            <option value="Xăng">Xăng</option>
-            <option value="Dầu">Dầu</option>
-            <option value="Điện">Điện</option>
-          </select>
-        </div>
-
-        <div>
-          <p class="text-xs font-semibold text-neutral-700 mb-2">Hãng xe</p>
-          <div id="brand-checkboxes" class="grid grid-cols-2 gap-y-2 gap-x-2 text-sm text-neutral-700"></div>
-        </div>
-
-        <div class="pt-3 border-t border-neutral-100 space-y-2.5">
-          <p class="text-xs font-semibold text-neutral-700">Tiện ích nhanh</p>
-          <label class="flex items-center gap-2 text-sm text-neutral-700 cursor-pointer">
-            <input id="filter-nodeposit" type="checkbox" class="rounded border-neutral-300 accent-[#10a352] w-4 h-4" />
-            <span>Miễn thế chấp</span>
-          </label>
-          <label class="flex items-center gap-2 text-sm text-neutral-700 cursor-pointer">
-            <input id="filter-delivery" type="checkbox" class="rounded border-neutral-300 accent-[#10a352] w-4 h-4" />
-            <span>Giao xe tận nơi</span>
-          </label>
-          <label class="flex items-center gap-2 text-sm text-neutral-700 cursor-pointer">
-            <input id="filter-instant" type="checkbox" class="rounded border-neutral-300 accent-[#10a352] w-4 h-4" />
-            <span>Đặt xe nhanh</span>
-          </label>
-        </div>
-      </aside>
-
-      <!-- Results Area -->
-      <section class="lg:col-span-9">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <div>
-            <h1 class="text-xl font-bold text-neutral-900">Danh sách xe cho thuê</h1>
-            <p id="result-count" class="text-sm text-neutral-600 mt-0.5">Đang tải danh sách xe...</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <label for="sort-select" class="text-xs text-neutral-500 whitespace-nowrap">Sắp xếp:</label>
-            <select id="sort-select" class="h-9 px-3 rounded-lg border border-neutral-300 bg-white text-sm font-medium">
-              <option value="popular">Phổ biến nhất</option>
-              <option value="price-asc">Giá thấp đến cao</option>
-              <option value="price-desc">Giá cao đến thấp</option>
-              <option value="rating">Đánh giá cao nhất</option>
+    <!-- Compact search summary bar -->
+    <div class="bg-white border-b border-neutral-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <form
+          id="top-search-form"
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end"
+        >
+          <div class="lg:col-span-3">
+            <label
+              for="top-city"
+              class="block text-xs font-medium text-neutral-500 mb-1"
+              >Khu vực</label
+            >
+            <select
+              id="top-city"
+              class="w-full h-10 px-3 rounded-lg border border-neutral-300 bg-white text-sm font-medium"
+            >
+              <option value="">Tất cả khu vực</option>
+              <option value="hn">Hà Nội</option>
+              <option value="dn">Đà Nẵng</option>
+              <option value="hcm">TP. Hồ Chí Minh</option>
             </select>
           </div>
-        </div>
-
-
-        <div id="vehicles-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
-
-        <div id="empty-state" class="hidden bg-white border border-neutral-200 rounded-xl p-10 text-center">
-          <p class="text-base font-semibold text-neutral-900 mb-1">Không tìm thấy xe phù hợp với bộ lọc</p>
-          <p class="text-sm text-neutral-600 mb-4">Hãy thử mở rộng khoảng giá hoặc bỏ bớt một số điều kiện lọc.</p>
-          <button id="empty-reset-btn" type="button" class="px-4 py-2 rounded-lg bg-[#10a352] hover:bg-[#0d8a44] text-white text-sm font-semibold">
-            Xóa tất cả bộ lọc
-          </button>
-        </div>
-
-        <!-- Pagination -->
-        <div id="pagination" class="mt-8 flex items-center justify-center gap-1.5"></div>
-      </section>
+          <div class="lg:col-span-3">
+            <label
+              for="top-pickup"
+              class="block text-xs font-medium text-neutral-500 mb-1"
+              >Ngày nhận</label
+            >
+            <input
+              id="top-pickup"
+              type="date"
+              class="w-full h-10 px-3 rounded-lg border border-neutral-300 bg-white text-sm font-medium"
+            />
+          </div>
+          <div class="lg:col-span-3">
+            <label
+              for="top-return"
+              class="block text-xs font-medium text-neutral-500 mb-1"
+              >Ngày trả</label
+            >
+            <input
+              id="top-return"
+              type="date"
+              class="w-full h-10 px-3 rounded-lg border border-neutral-300 bg-white text-sm font-medium"
+            />
+          </div>
+          <div class="lg:col-span-3 flex gap-2">
+            <button
+              type="submit"
+              class="flex-1 h-10 px-4 rounded-lg bg-[#10a352] hover:bg-[#0d8a44] text-white text-sm font-semibold transition-colors"
+            >
+              Cập nhật lịch
+            </button>
+            <button
+              id="toggle-filter-btn"
+              type="button"
+              class="lg:hidden h-10 px-3.5 rounded-lg border border-neutral-300 bg-white text-sm font-medium text-neutral-800"
+            >
+              Bộ lọc
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
-  </main>
 
-  <div id="site-footer"></div>
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <nav class="text-xs text-neutral-500 mb-4" aria-label="Breadcrumb">
+        <a href="index.html" class="hover:text-neutral-900">Trang chủ</a>
+        <span class="mx-1.5">/</span>
+        <span class="text-neutral-800 font-medium">Danh sách xe</span>
+      </nav>
 
-  <script src="js/store.js?v=2e64e9d97602"></script>
-  <script src="js/components.js?v=edb00dd39882"></script>
-  <script>
-    (async () => {
-    await MiCar.initialize();
-    window.addEventListener("unhandledrejection", event => { event.preventDefault(); MiCar.showToast(event.reason?.message || "Không thể xử lý yêu cầu.", "error"); });
-    MiCarUI.renderHeader('vehicles');
-    MiCarUI.renderFooter();
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Filter Sidebar -->
+        <aside
+          id="filter-sidebar"
+          class="hidden lg:block lg:col-span-3 bg-white border border-neutral-200 rounded-xl p-5 lg:sticky lg:top-20 space-y-5"
+        >
+          <div
+            class="flex items-center justify-between border-b border-neutral-100 pb-3"
+          >
+            <h2 class="text-base font-bold text-neutral-900">
+              Bộ lọc tìm kiếm
+            </h2>
+            <button
+              id="reset-filters-btn"
+              type="button"
+              class="text-xs font-semibold text-[#10a352] hover:underline"
+            >
+              Đặt lại
+            </button>
+          </div>
 
-    const params = new URLSearchParams(window.location.search);
-    const defaults = MiCar.getDefaultDates();
+          <div>
+            <label
+              for="filter-keyword"
+              class="block text-xs font-semibold text-neutral-700 mb-1.5"
+              >Tìm theo tên / hãng xe</label
+            >
+            <input
+              id="filter-keyword"
+              type="search"
+              placeholder="VD: Vios, Mazda, VF 6..."
+              class="w-full h-9 px-3 rounded-lg border border-neutral-300 text-sm outline-none focus:border-[#10a352]"
+            />
+          </div>
 
-    const maximumPrice=Math.max(100000,...MICAR_DATA.vehicles.map(car=>Math.ceil(car.pricePerDay/10000)*10000));
-    const state = {
-      vehicleType: ["car","motorbike"].includes(params.get("vehicleType")) ? params.get("vehicleType") : "",
-      city: params.get('city') || '',
-      pickup: params.get('pickup') || defaults.pickupDate,
-      returnDate: params.get('return') || defaults.returnDate,
-      keyword: params.get('q') || '',
-      maxPrice: maximumPrice,
-      bodyTypes: new Set(),
-      seats: new Set(),
-      transmission: '',
-      fuel: params.get('fuel') || '',
-      brands: new Set(),
-      noDeposit: params.get('noDeposit') === '1',
-      delivery: false,
-      instantBook: false,
-      sort: 'popular',
-      page: 1,
-      perPage: 9,
-    };
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label
+                for="filter-price"
+                class="text-xs font-semibold text-neutral-700"
+                >Giá tối đa / ngày</label
+              >
+              <span id="price-display" class="text-xs font-bold text-[#10a352]"
+                >Đang tải…</span
+              >
+            </div>
+            <input
+              id="filter-price"
+              type="range"
+              min="0"
+              max="100000"
+              step="10000"
+              value="100000"
+              class="w-full price-slider"
+            />
+            <div class="flex justify-between text-[11px] text-neutral-400 mt-1">
+              <span>0đ</span>
+              <span id="price-range-max"></span>
+            </div>
+          </div>
 
-    // Init top bar inputs
-    const topCity = document.getElementById('top-city');
-    const topPickup = document.getElementById('top-pickup');
-    const topReturn = document.getElementById('top-return');
-    topCity.value = state.city;
-    topPickup.value = state.pickup;
-    topReturn.value = state.returnDate;
-    topPickup.min = MiCar.toISODate(new Date());
-    topReturn.min = state.pickup;
+          <div>
+            <label
+              for="filter-vehicle-type"
+              class="block text-xs font-semibold text-neutral-700 mb-1.5"
+              >Phân loại xe</label
+            >
+            <select
+              id="filter-vehicle-type"
+              class="w-full h-9 px-2.5 rounded-lg border border-neutral-300 bg-white text-sm"
+            >
+              <option value="">Tất cả</option>
+              <option value="car">Ô tô</option>
+              <option value="motorbike">Xe máy</option>
+            </select>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-neutral-700 mb-2">
+              Kiểu dáng xe
+            </p>
+            <div class="flex flex-wrap gap-1.5" id="filter-body-chips">
+              <button
+                type="button"
+                data-body="Xe tay ga"
+                class="chip-btn px-3 py-1.5 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700"
+              >
+                Xe tay ga
+              </button>
+              <button
+                type="button"
+                data-body="Xe số"
+                class="chip-btn px-3 py-1.5 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700"
+              >
+                Xe số
+              </button>
+              <button
+                type="button"
+                data-body="Xe côn tay"
+                class="chip-btn px-3 py-1.5 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700"
+              >
+                Xe côn tay
+              </button>
+              <button
+                type="button"
+                data-body="Sedan"
+                class="chip-btn px-3 py-1.5 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700 hover:border-neutral-400"
+              >
+                Sedan
+              </button>
+              <button
+                type="button"
+                data-body="Hatchback"
+                class="chip-btn px-3 py-1.5 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700 hover:border-neutral-400"
+              >
+                Hatchback
+              </button>
+              <button
+                type="button"
+                data-body="SUV/CUV"
+                class="chip-btn px-3 py-1.5 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700 hover:border-neutral-400"
+              >
+                SUV/CUV
+              </button>
+              <button
+                type="button"
+                data-body="MPV"
+                class="chip-btn px-3 py-1.5 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700 hover:border-neutral-400"
+              >
+                MPV 7 chỗ
+              </button>
+            </div>
+          </div>
 
-    // Build brand checkboxes
-    for (const [elementId, field, attribute] of [['filter-body-chips','bodyType','body'],['filter-seat-chips','seats','seat']]) {
-      const container=document.getElementById(elementId);
-      const buttonClass=container.querySelector('button').className;
-      const values=[...new Set(MICAR_DATA.vehicles.map(car=>car[field]))].sort((a,b)=>String(a).localeCompare(String(b),'vi',{numeric:true}));
-      container.innerHTML=values.map(value=>'<button type="button" data-'+attribute+'="'+MiCar.escapeHTML(value)+'" class="'+buttonClass+'">'+MiCar.escapeHTML(value)+(field==='seats'?' chỗ':'')+'</button>').join('');
-    }
-    const fuelSelect=document.getElementById('filter-fuel');
-    fuelSelect.innerHTML='<option value="">Tất cả</option>'+[...new Set(MICAR_DATA.vehicles.map(car=>car.fuel))].sort().map(value=>'<option value="'+MiCar.escapeHTML(value)+'">'+MiCar.escapeHTML(value)+'</option>').join('');
-    const allBrands = [...new Set(MICAR_DATA.vehicles.map((v) => v.brand))].sort();
-    const brandWrap = document.getElementById('brand-checkboxes');
-    brandWrap.innerHTML = allBrands
-      .map(
-        (b) => `
+          <div>
+            <p class="text-xs font-semibold text-neutral-700 mb-2">
+              Số chỗ ngồi
+            </p>
+            <div class="grid grid-cols-3 gap-1.5" id="filter-seat-chips">
+              <button
+                type="button"
+                data-seat="2"
+                class="chip-btn py-1.5 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700"
+              >
+                2 chỗ
+              </button>
+              <button
+                type="button"
+                data-seat="4"
+                class="chip-btn py-1.5 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700 hover:border-neutral-400"
+              >
+                4 chỗ
+              </button>
+              <button
+                type="button"
+                data-seat="5"
+                class="chip-btn py-1.5 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700 hover:border-neutral-400"
+              >
+                5 chỗ
+              </button>
+              <button
+                type="button"
+                data-seat="7"
+                class="chip-btn py-1.5 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700 hover:border-neutral-400"
+              >
+                7 chỗ
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label
+              for="filter-transmission"
+              class="block text-xs font-semibold text-neutral-700 mb-1.5"
+              >Hộp số</label
+            >
+            <select
+              id="filter-transmission"
+              class="w-full h-9 px-2.5 rounded-lg border border-neutral-300 bg-white text-sm"
+            >
+              <option value="">Tất cả</option>
+              <option value="Tự động">Số tự động</option>
+              <option value="Số sàn">Số sàn</option>
+              <option value="Tay ga">Tay ga</option>
+              <option value="Số">Số</option>
+              <option value="Côn tay">Côn tay</option>
+            </select>
+          </div>
+
+          <div>
+            <label
+              for="filter-fuel"
+              class="block text-xs font-semibold text-neutral-700 mb-1.5"
+              >Nhiên liệu</label
+            >
+            <select
+              id="filter-fuel"
+              class="w-full h-9 px-2.5 rounded-lg border border-neutral-300 bg-white text-sm"
+            >
+              <option value="">Tất cả</option>
+              <option value="Xăng">Xăng</option>
+              <option value="Dầu">Dầu</option>
+              <option value="Điện">Điện</option>
+            </select>
+          </div>
+
+          <div>
+            <p class="text-xs font-semibold text-neutral-700 mb-2">Hãng xe</p>
+            <div
+              id="brand-checkboxes"
+              class="grid grid-cols-2 gap-y-2 gap-x-2 text-sm text-neutral-700"
+            ></div>
+          </div>
+
+          <div class="pt-3 border-t border-neutral-100 space-y-2.5">
+            <p class="text-xs font-semibold text-neutral-700">Tiện ích nhanh</p>
+            <label
+              class="flex items-center gap-2 text-sm text-neutral-700 cursor-pointer"
+            >
+              <input
+                id="filter-nodeposit"
+                type="checkbox"
+                class="rounded border-neutral-300 accent-[#10a352] w-4 h-4"
+              />
+              <span>Miễn thế chấp</span>
+            </label>
+            <label
+              class="flex items-center gap-2 text-sm text-neutral-700 cursor-pointer"
+            >
+              <input
+                id="filter-delivery"
+                type="checkbox"
+                class="rounded border-neutral-300 accent-[#10a352] w-4 h-4"
+              />
+              <span>Giao xe tận nơi</span>
+            </label>
+            <label
+              class="flex items-center gap-2 text-sm text-neutral-700 cursor-pointer"
+            >
+              <input
+                id="filter-instant"
+                type="checkbox"
+                class="rounded border-neutral-300 accent-[#10a352] w-4 h-4"
+              />
+              <span>Đặt xe nhanh</span>
+            </label>
+          </div>
+        </aside>
+
+        <!-- Results Area -->
+        <section class="lg:col-span-9">
+          <div
+            class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4"
+          >
+            <div>
+              <h1 class="text-xl font-bold text-neutral-900">
+                Danh sách xe cho thuê
+              </h1>
+              <p id="result-count" class="text-sm text-neutral-600 mt-0.5">
+                Đang tải danh sách xe...
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label
+                for="sort-select"
+                class="text-xs text-neutral-500 whitespace-nowrap"
+                >Sắp xếp:</label
+              >
+              <select
+                id="sort-select"
+                class="h-9 px-3 rounded-lg border border-neutral-300 bg-white text-sm font-medium"
+              >
+                <option value="popular">Phổ biến nhất</option>
+                <option value="price-asc">Giá thấp đến cao</option>
+                <option value="price-desc">Giá cao đến thấp</option>
+              </select>
+            </div>
+          </div>
+
+          <div
+            id="vehicles-grid"
+            class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"
+          ></div>
+
+          <div
+            id="empty-state"
+            class="hidden bg-white border border-neutral-200 rounded-xl p-10 text-center"
+          >
+            <p class="text-base font-semibold text-neutral-900 mb-1">
+              Không tìm thấy xe phù hợp với bộ lọc
+            </p>
+            <p class="text-sm text-neutral-600 mb-4">
+              Hãy thử mở rộng khoảng giá hoặc bỏ bớt một số điều kiện lọc.
+            </p>
+            <button
+              id="empty-reset-btn"
+              type="button"
+              class="px-4 py-2 rounded-lg bg-[#10a352] hover:bg-[#0d8a44] text-white text-sm font-semibold"
+            >
+              Xóa tất cả bộ lọc
+            </button>
+          </div>
+
+          <!-- Pagination -->
+          <div
+            id="pagination"
+            aria-label="Phân trang xe"
+            class="mt-8 flex flex-wrap items-center justify-center gap-1.5"
+          ></div>
+        </section>
+      </div>
+    </main>
+
+    <div id="site-footer"></div>
+
+    <script src="js/store.js?v=2024dd9df47e"></script>
+    <script src="js/components.js?v=48df891a6cda"></script>
+    <script>
+      (async () => {
+        await MiCar.initialize();
+        window.addEventListener("unhandledrejection", (event) => {
+          event.preventDefault();
+          MiCar.showToast(
+            event.reason?.message || "Không thể xử lý yêu cầu.",
+            "error",
+          );
+        });
+        MiCarUI.renderHeader("vehicles");
+        MiCarUI.renderFooter();
+
+        const params = new URLSearchParams(window.location.search);
+        const defaults = MiCar.getDefaultDates();
+
+        const maximumPrice = Math.max(
+          100000,
+          ...MICAR_DATA.vehicles.map(
+            (car) => Math.ceil(car.pricePerDay / 10000) * 10000,
+          ),
+        );
+        const state = {
+          vehicleType: ["car", "motorbike"].includes(params.get("vehicleType"))
+            ? params.get("vehicleType")
+            : "",
+          city: params.get("city") || "",
+          pickup: params.get("pickup") || defaults.pickupDate,
+          returnDate: params.get("return") || defaults.returnDate,
+          keyword: params.get("q") || "",
+          maxPrice: maximumPrice,
+          bodyTypes: new Set(),
+          seats: new Set(),
+          transmission: "",
+          fuel: params.get("fuel") || "",
+          brands: new Set(),
+          noDeposit: params.get("noDeposit") === "1",
+          delivery: false,
+          instantBook: false,
+          sort: "popular",
+          page: 1,
+          perPage: 9,
+        };
+
+        // Init top bar inputs
+        const topCity = document.getElementById("top-city");
+        const topPickup = document.getElementById("top-pickup");
+        const topReturn = document.getElementById("top-return");
+        topCity.value = state.city;
+        topPickup.value = state.pickup;
+        topReturn.value = state.returnDate;
+        topPickup.min = MiCar.toISODate(new Date());
+        topReturn.min = state.pickup;
+
+        // Build brand checkboxes
+        for (const [elementId, field, attribute] of [
+          ["filter-body-chips", "bodyType", "body"],
+          ["filter-seat-chips", "seats", "seat"],
+        ]) {
+          const container = document.getElementById(elementId);
+          const buttonClass = container.querySelector("button").className;
+          const values = [
+            ...new Set(MICAR_DATA.vehicles.map((car) => car[field])),
+          ].sort((a, b) =>
+            String(a).localeCompare(String(b), "vi", { numeric: true }),
+          );
+          container.innerHTML = values
+            .map(
+              (value) =>
+                '<button type="button" data-' +
+                attribute +
+                '="' +
+                MiCar.escapeHTML(value) +
+                '" class="' +
+                buttonClass +
+                '">' +
+                MiCar.escapeHTML(value) +
+                (field === "seats" ? " chỗ" : "") +
+                "</button>",
+            )
+            .join("");
+        }
+        const fuelSelect = document.getElementById("filter-fuel");
+        fuelSelect.innerHTML =
+          '<option value="">Tất cả</option>' +
+          [...new Set(MICAR_DATA.vehicles.map((car) => car.fuel))]
+            .sort()
+            .map(
+              (value) =>
+                '<option value="' +
+                MiCar.escapeHTML(value) +
+                '">' +
+                MiCar.escapeHTML(value) +
+                "</option>",
+            )
+            .join("");
+        const allBrands = [
+          ...new Set(MICAR_DATA.vehicles.map((v) => v.brand)),
+        ].sort();
+        const brandWrap = document.getElementById("brand-checkboxes");
+        brandWrap.innerHTML = allBrands
+          .map(
+            (b) => `
         <label class="flex items-center gap-2 cursor-pointer">
           <input type="checkbox" value="${MiCar.escapeHTML(b)}" class="brand-cb rounded border-neutral-300 accent-[#10a352] w-4 h-4" />
           <span class="text-xs font-medium">${MiCar.escapeHTML(b)}</span>
         </label>
-      `
-      )
-      .join('');
+      `,
+          )
+          .join("");
 
-    // Sync initial sidebar values
-    const keywordEl = document.getElementById('filter-keyword');
-    const priceEl = document.getElementById('filter-price');
-    const priceDisplay = document.getElementById('price-display');
-    priceEl.max=String(maximumPrice);priceEl.value=String(maximumPrice);
-    priceDisplay.textContent=MiCar.formatVND(maximumPrice);
-    document.getElementById('price-range-max').textContent=MiCar.formatShortPrice(maximumPrice);
-    priceEl.disabled=!MICAR_DATA.vehicles.length;
-    const typeEl = document.getElementById('filter-vehicle-type');
-    typeEl.value = state.vehicleType;
-    typeEl.onchange = () => {
-      state.vehicleType = typeEl.value; state.page = 1;
-      state.bodyTypes.clear(); state.seats.clear(); state.transmission = '';
-      transEl.value = '';
-      document.querySelectorAll('#filter-body-chips .chip-btn,#filter-seat-chips .chip-btn').forEach(btn => toggleChipStyle(btn,false));
-      syncTypeOptions();
-      applyFilters();
-    };
-    const transEl = document.getElementById('filter-transmission');
-    const fuelEl = document.getElementById('filter-fuel');
-    const noDepositEl = document.getElementById('filter-nodeposit');
-    const deliveryEl = document.getElementById('filter-delivery');
-    const instantEl = document.getElementById('filter-instant');
-    const sortEl = document.getElementById('sort-select');
-    function syncTypeOptions() {
-      const matching = MICAR_DATA.vehicles.filter(car => !state.vehicleType || (car.vehicleType || 'car') === state.vehicleType);
-      for(const [attribute,field] of [['body','bodyType'],['seat','seats']]) {
-        const allowed = new Set(matching.map(car => String(car[field])));
-        document.querySelectorAll('[data-'+attribute+']').forEach(button => button.classList.toggle('hidden', !allowed.has(button.dataset[attribute])));
-      }
-      const allowed = new Set(matching.map(car => car.transmission));
-      [...transEl.options].forEach(option => option.hidden = !!option.value && !allowed.has(option.value));
-    }
-    syncTypeOptions();
-
-
-    keywordEl.value = state.keyword;
-    fuelEl.value = state.fuel;
-    noDepositEl.checked = state.noDeposit;
-
-    function toggleChipStyle(btn, active) {
-      btn.className = active
-        ? btn.className.replace(/border-neutral-200|text-neutral-700|bg-emerald-50|border-\[#10a352\]|text-\[#0d8a44\]/g, '').trim() +
-          ' bg-emerald-50 border-[#10a352] text-[#0d8a44]'
-        : btn.className.replace(/border-neutral-200|text-neutral-700|bg-emerald-50|border-\[#10a352\]|text-\[#0d8a44\]/g, '').trim() +
-          ' border-neutral-200 text-neutral-700';
-    }
-
-    let filterVersion = 0;
-    async function applyFilters() {
-      const version = ++filterVersion;
-      const availabilityResponse = await fetch('api/index.php?action=availability&pickup=' + encodeURIComponent(state.pickup) + '&return=' + encodeURIComponent(state.returnDate));
-      const availability = await availabilityResponse.json();
-      if (!availabilityResponse.ok) throw new Error(availability.message);
-      if (version !== filterVersion) return;
-      let list = MICAR_DATA.vehicles.filter(car => !availability.unavailable.includes(car.id));
-
-      if (state.city) list = list.filter((c) => c.cityId === state.city);
-      if (state.keyword.trim()) {
-        const kw = state.keyword.trim().toLowerCase();
-        list = list.filter(
-          (c) =>
-            c.name.toLowerCase().includes(kw) ||
-            c.brand.toLowerCase().includes(kw) ||
-            c.district.toLowerCase().includes(kw) ||
-            c.city.toLowerCase().includes(kw)
-        );
-      }
-      if(state.vehicleType)list = list.filter(c => (c.vehicleType || "car") === state.vehicleType);
-      list = list.filter((c) => c.pricePerDay <= state.maxPrice);
-      if (state.bodyTypes.size) list = list.filter((c) => state.bodyTypes.has(c.bodyType));
-      if (state.seats.size) list = list.filter((c) => state.seats.has(String(c.seats)));
-      if (state.transmission) list = list.filter((c) => c.transmission === state.transmission);
-      if (state.fuel) list = list.filter((c) => c.fuel === state.fuel);
-      if (state.brands.size) list = list.filter((c) => state.brands.has(c.brand));
-      if (state.noDeposit) list = list.filter((c) => c.noDeposit);
-      if (state.delivery) list = list.filter((c) => c.delivery);
-      if (state.instantBook) list = list.filter((c) => c.instantBook);
-
-      if (state.sort === 'price-asc') list.sort((a, b) => a.pricePerDay - b.pricePerDay);
-      else if (state.sort === 'price-desc') list.sort((a, b) => b.pricePerDay - a.pricePerDay);
-      else if (state.sort === 'rating') list.sort((a, b) => b.rating - a.rating || b.trips - a.trips);
-      else list.sort((a, b) => b.trips - a.trips);
-
-      const total = list.length;
-      const totalPages = Math.max(1, Math.ceil(total / state.perPage));
-      if (state.page > totalPages) state.page = 1;
-      const startIdx = (state.page - 1) * state.perPage;
-      const pageItems = list.slice(startIdx, startIdx + state.perPage);
-
-      const days = MiCar.calcRentalDays(state.pickup, state.returnDate);
-      document.getElementById('result-count').textContent =
-        total > 0
-          ? `Tìm thấy ${total} xe phù hợp (${MiCar.formatDateVN(state.pickup)} – ${MiCar.formatDateVN(state.returnDate)}, ${days} ngày)`
-          : 'Không có xe phù hợp';
-
-      const grid = document.getElementById('vehicles-grid');
-      const empty = document.getElementById('empty-state');
-      const dateQuery = `pickup=${encodeURIComponent(state.pickup)}&return=${encodeURIComponent(state.returnDate)}`;
-
-      if (pageItems.length === 0) {
-        grid.innerHTML = '';
-        empty.classList.remove('hidden');
-      } else {
-        empty.classList.add('hidden');
-        grid.innerHTML = pageItems.map((c) => MiCarUI.renderCarCard(c, dateQuery)).join('');
-      }
-
-      // Render pagination
-      const pag = document.getElementById('pagination');
-      if (totalPages <= 1) {
-        pag.innerHTML = '';
-      } else {
-        let html = '';
-        for (let i = 1; i <= totalPages; i++) {
-          const active = i === state.page;
-          html += `<button type="button" data-page="${i}" class="w-9 h-9 rounded-lg text-sm font-semibold border transition-colors ${
-            active
-              ? 'bg-[#10a352] text-white border-[#10a352]'
-              : 'bg-white text-neutral-700 border-neutral-300 hover:border-neutral-400'
-          }">${i}</button>`;
+        // Sync initial sidebar values
+        const keywordEl = document.getElementById("filter-keyword");
+        const priceEl = document.getElementById("filter-price");
+        const priceDisplay = document.getElementById("price-display");
+        priceEl.max = String(maximumPrice);
+        priceEl.value = String(maximumPrice);
+        priceDisplay.textContent = MiCar.formatVND(maximumPrice);
+        document.getElementById("price-range-max").textContent =
+          MiCar.formatShortPrice(maximumPrice);
+        priceEl.disabled = !MICAR_DATA.vehicles.length;
+        const typeEl = document.getElementById("filter-vehicle-type");
+        typeEl.value = state.vehicleType;
+        typeEl.onchange = () => {
+          state.vehicleType = typeEl.value;
+          state.page = 1;
+          state.bodyTypes.clear();
+          state.seats.clear();
+          state.transmission = "";
+          transEl.value = "";
+          document
+            .querySelectorAll(
+              "#filter-body-chips .chip-btn,#filter-seat-chips .chip-btn",
+            )
+            .forEach((btn) => toggleChipStyle(btn, false));
+          syncTypeOptions();
+          applyFilters();
+        };
+        const transEl = document.getElementById("filter-transmission");
+        const fuelEl = document.getElementById("filter-fuel");
+        const noDepositEl = document.getElementById("filter-nodeposit");
+        const deliveryEl = document.getElementById("filter-delivery");
+        const instantEl = document.getElementById("filter-instant");
+        const sortEl = document.getElementById("sort-select");
+        function syncTypeOptions() {
+          const matching = MICAR_DATA.vehicles.filter(
+            (car) =>
+              !state.vehicleType ||
+              (car.vehicleType || "car") === state.vehicleType,
+          );
+          for (const [attribute, field] of [
+            ["body", "bodyType"],
+            ["seat", "seats"],
+          ]) {
+            const allowed = new Set(matching.map((car) => String(car[field])));
+            document
+              .querySelectorAll("[data-" + attribute + "]")
+              .forEach((button) =>
+                button.classList.toggle(
+                  "hidden",
+                  !allowed.has(button.dataset[attribute]),
+                ),
+              );
+          }
+          const allowed = new Set(matching.map((car) => car.transmission));
+          [...transEl.options].forEach(
+            (option) =>
+              (option.hidden = !!option.value && !allowed.has(option.value)),
+          );
         }
-        pag.innerHTML = html;
-        pag.querySelectorAll('[data-page]').forEach((btn) => {
-          btn.addEventListener('click', async () => {
-            state.page = Number(btn.dataset.page);
+        syncTypeOptions();
+
+        keywordEl.value = state.keyword;
+        fuelEl.value = state.fuel;
+        noDepositEl.checked = state.noDeposit;
+
+        function toggleChipStyle(btn, active) {
+          btn.className = active
+            ? btn.className
+                .replace(
+                  /border-neutral-200|text-neutral-700|bg-emerald-50|border-\[#10a352\]|text-\[#0d8a44\]/g,
+                  "",
+                )
+                .trim() + " bg-emerald-50 border-[#10a352] text-[#0d8a44]"
+            : btn.className
+                .replace(
+                  /border-neutral-200|text-neutral-700|bg-emerald-50|border-\[#10a352\]|text-\[#0d8a44\]/g,
+                  "",
+                )
+                .trim() + " border-neutral-200 text-neutral-700";
+        }
+
+        let filterVersion = 0;
+        async function applyFilters() {
+          const version = ++filterVersion;
+          const availabilityResponse = await fetch(
+            "api/index.php?action=availability&pickup=" +
+              encodeURIComponent(state.pickup) +
+              "&return=" +
+              encodeURIComponent(state.returnDate),
+          );
+          const availability = await availabilityResponse.json();
+          if (!availabilityResponse.ok) throw new Error(availability.message);
+          if (version !== filterVersion) return;
+          let list = MICAR_DATA.vehicles.filter(
+            (car) => !availability.unavailable.includes(car.id),
+          );
+
+          if (state.city) list = list.filter((c) => c.cityId === state.city);
+          if (state.keyword.trim()) {
+            const kw = state.keyword.trim().toLowerCase();
+            list = list.filter(
+              (c) =>
+                c.name.toLowerCase().includes(kw) ||
+                c.brand.toLowerCase().includes(kw) ||
+                c.district.toLowerCase().includes(kw) ||
+                c.city.toLowerCase().includes(kw),
+            );
+          }
+          if (state.vehicleType)
+            list = list.filter(
+              (c) => (c.vehicleType || "car") === state.vehicleType,
+            );
+          list = list.filter((c) => c.pricePerDay <= state.maxPrice);
+          if (state.bodyTypes.size)
+            list = list.filter((c) => state.bodyTypes.has(c.bodyType));
+          if (state.seats.size)
+            list = list.filter((c) => state.seats.has(String(c.seats)));
+          if (state.transmission)
+            list = list.filter((c) => c.transmission === state.transmission);
+          if (state.fuel) list = list.filter((c) => c.fuel === state.fuel);
+          if (state.brands.size)
+            list = list.filter((c) => state.brands.has(c.brand));
+          if (state.noDeposit) list = list.filter((c) => c.noDeposit);
+          if (state.delivery) list = list.filter((c) => c.delivery);
+          if (state.instantBook) list = list.filter((c) => c.instantBook);
+
+          if (state.sort === "price-asc")
+            list.sort((a, b) => a.pricePerDay - b.pricePerDay);
+          else if (state.sort === "price-desc")
+            list.sort((a, b) => b.pricePerDay - a.pricePerDay);
+          else if (state.sort === "rating")
+            list.sort((a, b) => b.rating - a.rating || b.trips - a.trips);
+          else list.sort((a, b) => b.trips - a.trips);
+
+          const total = list.length;
+          const totalPages = Math.max(1, Math.ceil(total / state.perPage));
+          if (state.page > totalPages) state.page = 1;
+          const startIdx = (state.page - 1) * state.perPage;
+          const pageItems = list.slice(startIdx, startIdx + state.perPage);
+
+          const days = MiCar.calcRentalDays(state.pickup, state.returnDate);
+          document.getElementById("result-count").textContent =
+            total > 0
+              ? `Tìm thấy ${total} xe phù hợp (${MiCar.formatDateVN(state.pickup)} – ${MiCar.formatDateVN(state.returnDate)}, ${days} ngày)`
+              : "Không có xe phù hợp";
+
+          const grid = document.getElementById("vehicles-grid");
+          const empty = document.getElementById("empty-state");
+          const dateQuery = `pickup=${encodeURIComponent(state.pickup)}&return=${encodeURIComponent(state.returnDate)}`;
+
+          if (pageItems.length === 0) {
+            grid.innerHTML = "";
+            empty.classList.remove("hidden");
+          } else {
+            empty.classList.add("hidden");
+            grid.innerHTML = pageItems
+              .map((c) => MiCarUI.renderCarCard(c, dateQuery))
+              .join("");
+          }
+
+          // Render pagination
+          const pag = document.getElementById("pagination");
+          if (totalPages <= 1) {
+            pag.innerHTML = "";
+          } else {
+            const pages = [
+              ...new Set([
+                1,
+                state.page - 1,
+                state.page,
+                state.page + 1,
+                totalPages,
+              ]),
+            ]
+              .filter((n) => n >= 1 && n <= totalPages)
+              .sort((a, b) => a - b);
+            const pageButton = (n, text) =>
+              `<button type="button" data-page="${n}" aria-label="${text || "Trang " + n}" ${n === state.page ? 'aria-current="page"' : ""} class="shrink-0 min-w-[36px] h-10 px-2 rounded-lg text-sm border ${n === state.page ? "bg-[#10a352] text-white" : "bg-white text-neutral-700"}">${text || n}</button>`;
+            let html = state.page > 1 ? pageButton(state.page - 1, "‹") : "";
+            pages.forEach((n, i) => {
+              if (i && n - pages[i - 1] > 1)
+                html += '<span aria-hidden="true">…</span>';
+              html += pageButton(n);
+            });
+            if (state.page < totalPages)
+              html += pageButton(state.page + 1, "›");
+            pag.innerHTML = html;
+            pag.querySelectorAll("[data-page]").forEach((btn) => {
+              btn.addEventListener("click", async () => {
+                state.page = Number(btn.dataset.page);
+                applyFilters();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              });
+            });
+          }
+        }
+
+        function resetAll() {
+          state.vehicleType = "";
+          typeEl.value = "";
+          state.city = "";
+          state.keyword = "";
+          state.maxPrice = maximumPrice;
+          state.bodyTypes.clear();
+          state.seats.clear();
+          state.transmission = "";
+          state.fuel = "";
+          state.brands.clear();
+          state.noDeposit = false;
+          state.delivery = false;
+          state.instantBook = false;
+          state.sort = "popular";
+          state.page = 1;
+
+          topCity.value = "";
+          keywordEl.value = "";
+          priceEl.value = String(maximumPrice);
+          priceDisplay.textContent = MiCar.formatVND(maximumPrice);
+          transEl.value = "";
+          fuelEl.value = "";
+          noDepositEl.checked = false;
+          deliveryEl.checked = false;
+          instantEl.checked = false;
+          sortEl.value = "popular";
+          document
+            .querySelectorAll(".brand-cb")
+            .forEach((cb) => (cb.checked = false));
+          document
+            .querySelectorAll(".chip-btn")
+            .forEach((btn) => toggleChipStyle(btn, false));
+          syncTypeOptions();
+          applyFilters();
+        }
+
+        // Event bindings
+        document
+          .getElementById("top-search-form")
+          .addEventListener("submit", async (e) => {
+            e.preventDefault();
+            state.city = topCity.value;
+            state.pickup = topPickup.value || defaults.pickupDate;
+            state.returnDate = topReturn.value || state.pickup;
+            if (state.returnDate < state.pickup)
+              state.returnDate = state.pickup;
+            topReturn.value = state.returnDate;
+            state.page = 1;
             applyFilters();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+
+        topPickup.addEventListener("change", async () => {
+          if (topReturn.value < topPickup.value)
+            topReturn.value = topPickup.value;
+          topReturn.min = topPickup.value;
+        });
+
+        document
+          .getElementById("toggle-filter-btn")
+          .addEventListener("click", async () => {
+            document
+              .getElementById("filter-sidebar")
+              .classList.toggle("hidden");
+          });
+
+        keywordEl.addEventListener("input", async () => {
+          state.keyword = keywordEl.value;
+          state.page = 1;
+          applyFilters();
+        });
+
+        priceEl.addEventListener("input", async () => {
+          state.maxPrice = Number(priceEl.value);
+          priceDisplay.textContent = MiCar.formatVND(state.maxPrice);
+          state.page = 1;
+          applyFilters();
+        });
+
+        document
+          .querySelectorAll("#filter-body-chips .chip-btn")
+          .forEach((btn) => {
+            btn.addEventListener("click", async () => {
+              const val = btn.dataset.body;
+              if (state.bodyTypes.has(val)) state.bodyTypes.delete(val);
+              else state.bodyTypes.add(val);
+              toggleChipStyle(btn, state.bodyTypes.has(val));
+              state.page = 1;
+              applyFilters();
+            });
+          });
+
+        document
+          .querySelectorAll("#filter-seat-chips .chip-btn")
+          .forEach((btn) => {
+            btn.addEventListener("click", async () => {
+              const val = btn.dataset.seat;
+              if (state.seats.has(val)) state.seats.delete(val);
+              else state.seats.add(val);
+              toggleChipStyle(btn, state.seats.has(val));
+              state.page = 1;
+              applyFilters();
+            });
+          });
+
+        transEl.addEventListener("change", async () => {
+          state.transmission = transEl.value;
+          state.page = 1;
+          applyFilters();
+        });
+
+        fuelEl.addEventListener("change", async () => {
+          state.fuel = fuelEl.value;
+          state.page = 1;
+          applyFilters();
+        });
+
+        document.querySelectorAll(".brand-cb").forEach((cb) => {
+          cb.addEventListener("change", async () => {
+            if (cb.checked) state.brands.add(cb.value);
+            else state.brands.delete(cb.value);
+            state.page = 1;
+            applyFilters();
           });
         });
-      }
-    }
 
-    function resetAll() {
-      state.vehicleType = "";
-      typeEl.value = "";
-      state.city = '';
-      state.keyword = '';
-      state.maxPrice = maximumPrice;
-      state.bodyTypes.clear();
-      state.seats.clear();
-      state.transmission = '';
-      state.fuel = '';
-      state.brands.clear();
-      state.noDeposit = false;
-      state.delivery = false;
-      state.instantBook = false;
-      state.sort = 'popular';
-      state.page = 1;
+        noDepositEl.addEventListener("change", async () => {
+          state.noDeposit = noDepositEl.checked;
+          state.page = 1;
+          applyFilters();
+        });
 
-      topCity.value = '';
-      keywordEl.value = '';
-      priceEl.value = String(maximumPrice);
-      priceDisplay.textContent = MiCar.formatVND(maximumPrice);
-      transEl.value = '';
-      fuelEl.value = '';
-      noDepositEl.checked = false;
-      deliveryEl.checked = false;
-      instantEl.checked = false;
-      sortEl.value = 'popular';
-      document.querySelectorAll('.brand-cb').forEach((cb) => (cb.checked = false));
-      document.querySelectorAll('.chip-btn').forEach((btn) => toggleChipStyle(btn, false));
-      syncTypeOptions();
-      applyFilters();
-    }
+        deliveryEl.addEventListener("change", async () => {
+          state.delivery = deliveryEl.checked;
+          state.page = 1;
+          applyFilters();
+        });
 
-    // Event bindings
-    document.getElementById('top-search-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      state.city = topCity.value;
-      state.pickup = topPickup.value || defaults.pickupDate;
-      state.returnDate = topReturn.value || state.pickup;
-      if (state.returnDate < state.pickup) state.returnDate = state.pickup;
-      topReturn.value = state.returnDate;
-      state.page = 1;
-      applyFilters();
-    });
+        instantEl.addEventListener("change", async () => {
+          state.instantBook = instantEl.checked;
+          state.page = 1;
+          applyFilters();
+        });
 
-    topPickup.addEventListener('change', async () => {
-      if (topReturn.value < topPickup.value) topReturn.value = topPickup.value;
-      topReturn.min = topPickup.value;
-    });
+        sortEl.addEventListener("change", async () => {
+          state.sort = sortEl.value;
+          applyFilters();
+        });
 
-    document.getElementById('toggle-filter-btn').addEventListener('click', async () => {
-      document.getElementById('filter-sidebar').classList.toggle('hidden');
-    });
+        document
+          .getElementById("reset-filters-btn")
+          .addEventListener("click", resetAll);
+        document
+          .getElementById("empty-reset-btn")
+          .addEventListener("click", resetAll);
 
-    keywordEl.addEventListener('input', async () => {
-      state.keyword = keywordEl.value;
-      state.page = 1;
-      applyFilters();
-    });
-
-    priceEl.addEventListener('input', async () => {
-      state.maxPrice = Number(priceEl.value);
-      priceDisplay.textContent = MiCar.formatVND(state.maxPrice);
-      state.page = 1;
-      applyFilters();
-    });
-
-    document.querySelectorAll('#filter-body-chips .chip-btn').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const val = btn.dataset.body;
-        if (state.bodyTypes.has(val)) state.bodyTypes.delete(val);
-        else state.bodyTypes.add(val);
-        toggleChipStyle(btn, state.bodyTypes.has(val));
-        state.page = 1;
         applyFilters();
-      });
-    });
-
-    document.querySelectorAll('#filter-seat-chips .chip-btn').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const val = btn.dataset.seat;
-        if (state.seats.has(val)) state.seats.delete(val);
-        else state.seats.add(val);
-        toggleChipStyle(btn, state.seats.has(val));
-        state.page = 1;
-        applyFilters();
-      });
-    });
-
-    transEl.addEventListener('change', async () => {
-      state.transmission = transEl.value;
-      state.page = 1;
-      applyFilters();
-    });
-
-    fuelEl.addEventListener('change', async () => {
-      state.fuel = fuelEl.value;
-      state.page = 1;
-      applyFilters();
-    });
-
-    document.querySelectorAll('.brand-cb').forEach((cb) => {
-      cb.addEventListener('change', async () => {
-        if (cb.checked) state.brands.add(cb.value);
-        else state.brands.delete(cb.value);
-        state.page = 1;
-        applyFilters();
-      });
-    });
-
-    noDepositEl.addEventListener('change', async () => {
-      state.noDeposit = noDepositEl.checked;
-      state.page = 1;
-      applyFilters();
-    });
-
-    deliveryEl.addEventListener('change', async () => {
-      state.delivery = deliveryEl.checked;
-      state.page = 1;
-      applyFilters();
-    });
-
-    instantEl.addEventListener('change', async () => {
-      state.instantBook = instantEl.checked;
-      state.page = 1;
-      applyFilters();
-    });
-
-    sortEl.addEventListener('change', async () => {
-      state.sort = sortEl.value;
-      applyFilters();
-    });
-
-    document.getElementById('reset-filters-btn').addEventListener('click', resetAll);
-    document.getElementById('empty-reset-btn').addEventListener('click', resetAll);
-
-    applyFilters();
-    })().catch(error => MiCar.showToast(error.message, "error"));
-  </script>
-</body>
+      })().catch((error) => MiCar.showToast(error.message, "error"));
+    </script>
+  </body>
 </html>

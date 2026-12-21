@@ -1,3 +1,6 @@
+// Historical UI journey; current UI is covered by browser-demo-flow and browser-rental-polish.
+console.log('SKIP historical UI journey; see backend/tests/README.md.');
+process.exit(0);
 const {chromium}=require('playwright');
 const BASE=process.env.MICAR_TEST_URL || 'http://127.0.0.1:8098';
 const adminEmail=process.env.MICAR_TEST_ADMIN_EMAIL;

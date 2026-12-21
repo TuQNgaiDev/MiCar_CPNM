@@ -1,60 +1,103 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chi tiết xe — MiCar</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="css/style.css?v=3db409d3d502" />
-</head>
-<body class="customer bg-white text-neutral-900">
-  <div id="site-header"></div>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chi tiết xe — MiCar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/style.css?v=3db409d3d502" />
+  </head>
+  <body class="customer bg-white text-neutral-900">
+    <div id="site-header"></div>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <nav id="breadcrumb" class="text-xs text-neutral-500 mb-4" aria-label="Breadcrumb"></nav>
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <nav
+        id="breadcrumb"
+        class="text-xs text-neutral-500 mb-4"
+        aria-label="Breadcrumb"
+      ></nav>
 
-    <div id="detail-root"></div>
-  </main>
+      <div id="detail-root"></div>
+    </main>
 
-  <!-- Image Lightbox Dialog -->
-  <dialog id="lightbox-dialog" class="max-w-4xl bg-neutral-950 border-neutral-800 text-white">
-    <div class="relative p-3 sm:p-4">
-      <div class="flex items-center justify-between mb-3">
-        <span id="lightbox-counter" class="text-xs text-neutral-300">1 / 4</span>
-        <button id="lightbox-close" type="button" class="px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-xs font-medium">Đóng</button>
+    <!-- Image Lightbox Dialog -->
+    <dialog
+      id="lightbox-dialog"
+      class="max-w-4xl bg-neutral-950 border-neutral-800 text-white"
+    >
+      <div class="relative p-3 sm:p-4">
+        <div class="flex items-center justify-between mb-3">
+          <span id="lightbox-counter" class="text-xs text-neutral-300"
+            >1 / 4</span
+          >
+          <button
+            id="lightbox-close"
+            type="button"
+            class="px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-xs font-medium"
+          >
+            Đóng
+          </button>
+        </div>
+        <div
+          class="relative aspect-[16/10] bg-black rounded-lg overflow-hidden flex items-center justify-center"
+        >
+          <img
+            id="lightbox-img"
+            src=""
+            alt=""
+            class="w-full h-full object-contain"
+          />
+          <button
+            id="lightbox-prev"
+            type="button"
+            aria-label="Ảnh trước"
+            class="absolute left-3 w-10 h-10 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center text-lg"
+          >
+            ‹
+          </button>
+          <button
+            id="lightbox-next"
+            type="button"
+            aria-label="Ảnh tiếp theo"
+            class="absolute right-3 w-10 h-10 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center text-lg"
+          >
+            ›
+          </button>
+        </div>
       </div>
-      <div class="relative aspect-[16/10] bg-black rounded-lg overflow-hidden flex items-center justify-center">
-        <img id="lightbox-img" src="" alt="" class="w-full h-full object-contain" />
-        <button id="lightbox-prev" type="button" aria-label="Ảnh trước" class="absolute left-3 w-10 h-10 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center text-lg">‹</button>
-        <button id="lightbox-next" type="button" aria-label="Ảnh tiếp theo" class="absolute right-3 w-10 h-10 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center text-lg">›</button>
-      </div>
-    </div>
-  </dialog>
+    </dialog>
 
-  <div id="site-footer"></div>
+    <div id="site-footer"></div>
 
-  <script src="js/store.js?v=2e64e9d97602"></script>
-  <script src="js/components.js?v=edb00dd39882"></script>
-  <script>
-    (async () => {
-    await MiCar.initialize();
-    window.addEventListener("unhandledrejection", event => { event.preventDefault(); MiCar.showToast(event.reason?.message || "Không thể xử lý yêu cầu.", "error"); });
-    MiCarUI.renderHeader('vehicles');
-    MiCarUI.renderFooter();
+    <script src="js/store.js?v=2024dd9df47e"></script>
+    <script src="js/components.js?v=48df891a6cda"></script>
+    <script>
+      (async () => {
+        await MiCar.initialize();
+        window.addEventListener("unhandledrejection", (event) => {
+          event.preventDefault();
+          MiCar.showToast(
+            event.reason?.message || "Không thể xử lý yêu cầu.",
+            "error",
+          );
+        });
+        MiCarUI.renderHeader("vehicles");
+        MiCarUI.renderFooter();
 
-    const params = new URLSearchParams(window.location.search);
-    const carId = params.get('id') || '';
-    const car = MICAR_DATA.vehicles.find(vehicle => vehicle.id === carId);
-    if (!car) {
-      document.querySelector('main').innerHTML = '<div class="max-w-7xl mx-auto px-6 py-16"><h1 class="text-xl font-bold">Xe không còn nhận đơn hoặc không tồn tại</h1><a href="vehicles.html" class="text-[#10a352] inline-block mt-4">Xem các xe đang cho thuê</a></div>';
-      return;
-    }
-    const defaults = MiCar.getDefaultDates();
-    const esc = MiCar.escapeHTML;
+        const params = new URLSearchParams(window.location.search);
+        const carId = params.get("id") || "";
+        const car = MICAR_DATA.vehicles.find((vehicle) => vehicle.id === carId);
+        if (!car) {
+          document.querySelector("main").innerHTML =
+            '<div class="max-w-7xl mx-auto px-6 py-16"><h1 class="text-xl font-bold">Xe không còn nhận đơn hoặc không tồn tại</h1><a href="vehicles.html" class="text-[#10a352] inline-block mt-4">Xem các xe đang cho thuê</a></div>';
+          return;
+        }
+        const defaults = MiCar.getDefaultDates();
+        const esc = MiCar.escapeHTML;
 
-    document.title = `${car.name} — MiCar`;
+        document.title = `${car.name} — MiCar`;
 
-    document.getElementById('breadcrumb').innerHTML = `
+        document.getElementById("breadcrumb").innerHTML = `
       <a href="index.html" class="hover:text-neutral-900">Trang chủ</a>
       <span class="mx-1.5">/</span>
       <a href="vehicles.html?city=${encodeURIComponent(car.cityId)}" class="hover:text-neutral-900">${esc(car.city)}</a>
@@ -62,23 +105,23 @@
       <span class="text-neutral-900 font-medium">${esc(car.name)}</span>
     `;
 
-    let galleryIdx = 0;
-    const images = car.images && car.images.length ? car.images : [''];
+        let galleryIdx = 0;
+        const images = car.images && car.images.length ? car.images : [""];
 
-    const bookingState = {
-      pickupDate: params.get('pickup') || defaults.pickupDate,
-      pickupTime: '08:00',
-      returnDate: params.get('return') || defaults.returnDate,
-      returnTime: '20:00',
-      deliveryMode: 'pickup',
-      promoCode: '',
-      promoDiscount: 0,
-      promoMessage: '',
-      promoValid: false,
-    };
+        const bookingState = {
+          pickupDate: params.get("pickup") || defaults.pickupDate,
+          pickupTime: "08:00",
+          returnDate: params.get("return") || defaults.returnDate,
+          returnTime: "20:00",
+          deliveryMode: "pickup",
+          promoCode: "",
+          promoDiscount: 0,
+          promoMessage: "",
+          promoValid: false,
+        };
 
-    const root = document.getElementById('detail-root');
-    root.innerHTML = `
+        const root = document.getElementById("detail-root");
+        root.innerHTML = `
       <!-- Photo Gallery -->
       <section class="grid grid-cols-1 md:grid-cols-12 gap-2.5 mb-7">
         <div class="md:col-span-8 aspect-[16/10] bg-neutral-100 rounded-xl overflow-hidden cursor-pointer relative group" data-open-lightbox="0">
@@ -93,9 +136,9 @@
               <div class="aspect-[16/10] md:aspect-auto bg-neutral-100 rounded-xl overflow-hidden cursor-pointer relative group" data-open-lightbox="${i + 1}">
                 <img src="${esc(src)}" alt="${esc(car.name)} góc ${i + 2}" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300" />
               </div>
-            `
+            `,
             )
-            .join('')}
+            .join("")}
         </div>
       </section>
 
@@ -108,14 +151,13 @@
             <div class="flex items-start justify-between gap-4">
               <div>
                 <div class="flex flex-wrap items-center gap-2 mb-2">
-                  ${car.noDeposit ? `<span class="px-2.5 py-0.5 rounded-md bg-emerald-50 text-[#0d8a44] text-xs font-semibold">Miễn thế chấp</span>` : ''}
-                  ${car.instantBook ? `<span class="px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-800 text-xs font-semibold inline-flex items-center gap-1">${MiCarUI.ICONS.bolt} Đặt xe nhanh</span>` : ''}
-                  ${car.delivery ? `<span class="px-2.5 py-0.5 rounded-md bg-sky-50 text-sky-700 text-xs font-semibold">Giao xe tận nơi</span>` : ''}
+                  ${car.noDeposit ? `<span class="px-2.5 py-0.5 rounded-md bg-emerald-50 text-[#0d8a44] text-xs font-semibold">Miễn thế chấp</span>` : ""}
+                  ${car.instantBook ? `<span class="px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-800 text-xs font-semibold inline-flex items-center gap-1">${MiCarUI.ICONS.bolt} Đặt xe nhanh</span>` : ""}
+                  ${car.delivery ? `<span class="px-2.5 py-0.5 rounded-md bg-sky-50 text-sky-700 text-xs font-semibold">Giao xe tận nơi</span>` : ""}
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-bold text-neutral-900 tracking-tight">${esc(car.name)}</h1>
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-2.5 text-sm text-neutral-600">
                   <span class="inline-flex items-center gap-1 font-medium text-neutral-900">
-                    ${MiCarUI.ICONS.star} ${car.rating > 0 ? car.rating.toFixed(1) : 'Chưa có đánh giá'}
                     <span class="text-neutral-500 font-normal">(${car.trips} chuyến)</span>
                   </span>
                   <span class="inline-flex items-center gap-1">
@@ -143,7 +185,7 @@
                 <p class="text-sm font-semibold text-neutral-900 mt-1">${esc(car.fuel)}</p>
               </div>
               <div class="p-3.5 rounded-xl bg-neutral-50 border border-neutral-100">
-                <p class="text-xs text-neutral-500">${car.fuel === 'Điện' ? 'Quãng đường' : 'Tiêu hao'}</p>
+                <p class="text-xs text-neutral-500">${car.fuel === "Điện" ? "Quãng đường" : "Tiêu hao"}</p>
                 <p class="text-sm font-semibold text-neutral-900 mt-1">${esc(car.consumption)}</p>
               </div>
             </div>
@@ -166,21 +208,21 @@
                     ${MiCarUI.ICONS.check}
                     <span>${esc(f)}</span>
                   </div>
-                `
+                `,
                 )
-                .join('')}
+                .join("")}
             </div>
           </section>
 
           <!-- Giấy tờ & Thế chấp -->
           <section class="pb-6 border-b border-neutral-200 space-y-4">
-            <h2 class="text-lg font-bold text-neutral-900">Giấy tờ thuê xe & tài sản thế chấp</h2>
+            <h2 class="text-lg font-bold text-neutral-900">Hướng dẫn nhận xe</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200/70">
                 <h3 class="text-sm font-bold text-neutral-900 mb-1.5">Giấy tờ cần đối chiếu</h3>
                 <ul class="text-sm text-neutral-700 space-y-1">
                   <li>• CCCD gắn chip (hoặc Hộ chiếu còn hạn)</li>
-                  <li>• Giấy phép lái xe B1/B2 hợp lệ</li>
+                  <li>• Giấy phép lái xe phù hợp với ${MiCar.vehicleTypeLabel(car).toLowerCase()}</li>
                 </ul>
               </div>
               <div class="p-4 rounded-xl bg-neutral-50 border border-neutral-200">
@@ -188,8 +230,8 @@
                 <p class="text-sm text-neutral-700">
                   ${
                     car.noDeposit
-                      ? 'Miễn thế chấp tiền mặt và xe máy khi hoàn tất xác thực giấy tờ.'
-                      : 'Liên hệ nhân viên để đối chiếu yêu cầu thế chấp của xe.'
+                      ? "Demo không yêu cầu tải giấy tờ hay thế chấp trên website."
+                      : "Nhân viên đối chiếu thông tin và tình trạng xe khi giao nhận."
                   }
                 </p>
               </div>
@@ -204,23 +246,23 @@
                 <tbody class="divide-y divide-neutral-200">
                   <tr>
                     <th class="px-4 py-3 font-medium text-neutral-600 bg-neutral-50 w-1/3">Giới hạn quãng đường</th>
-                    <td class="px-4 py-3 font-medium text-neutral-900">${car.kmLimit} km / ngày</td>
+                    <td class="px-4 py-3 font-medium text-neutral-900">500 km / ngày thuê</td>
                   </tr>
                   <tr>
                     <th class="px-4 py-3 font-medium text-neutral-600 bg-neutral-50">Phí vượt giới hạn</th>
-                    <td class="px-4 py-3 font-medium text-neutral-900">${MiCar.formatVND(car.overKmFee)} / km</td>
+                    <td class="px-4 py-3 font-medium text-neutral-900">20.000đ / km; từ 10 km vượt trở lên tính toàn bộ phần vượt</td>
                   </tr>
                   <tr>
                     <th class="px-4 py-3 font-medium text-neutral-600 bg-neutral-50">Phí trả xe quá giờ</th>
-                    <td class="px-4 py-3 font-medium text-neutral-900">${MiCar.formatVND(car.overTimeFee)} / giờ</td>
+                    <td class="px-4 py-3 font-medium text-neutral-900">Quá 2 giờ: 100.000đ / giờ trễ tròn, bỏ phút lẻ</td>
                   </tr>
                   <tr>
                     <th class="px-4 py-3 font-medium text-neutral-600 bg-neutral-50">Phí vệ sinh / khử mùi</th>
-                    <td class="px-4 py-3 font-medium text-neutral-900">${MiCar.formatVND(car.cleaningFee)} (nếu xe quá bẩn hoặc có mùi thuốc lá)</td>
+                    <td class="px-4 py-3 font-medium text-neutral-900">200.000đ nếu xe bẩn; thiệt hại được ghi riêng theo biên bản và khách xác nhận</td>
                   </tr>
                   <tr>
                     <th class="px-4 py-3 font-medium text-neutral-600 bg-neutral-50">Chính sách hủy chuyến</th>
-                    <td class="px-4 py-3 text-neutral-700">Hoàn 100% nếu hủy trước 7 ngày; hoàn 70% trong vòng 2–7 ngày.</td>
+                    <td class="px-4 py-3 text-neutral-700">Hủy trước 7 ngày: hoàn 100% giữ chỗ; từ 48 giờ đến dưới 7 ngày: hoàn 70%; dưới 48 giờ không hoàn giữ chỗ. <a href="policies.html" target="_blank" rel="noopener" class="text-[#10a352] underline">Xem quy định đầy đủ</a></td>
                   </tr>
                 </tbody>
               </table>
@@ -238,8 +280,8 @@
               ${
                 car.originalPrice > car.pricePerDay
                   ? `<span class="text-sm text-neutral-400 line-through ml-1">${MiCar.formatShortPrice(car.originalPrice)}</span>
-                     <span class="ml-auto px-2 py-0.5 rounded bg-orange-50 text-orange-600 text-xs font-semibold">Giảm ${esc(car.discountTag.replace('-', ''))}</span>`
-                  : ''
+                     <span class="ml-auto px-2 py-0.5 rounded bg-orange-50 text-orange-600 text-xs font-semibold">Giảm ${esc(car.discountTag.replace("-", ""))}</span>`
+                  : ""
               }
             </div>
 
@@ -323,115 +365,146 @@
       </div>
     `;
 
-
-    // Date & price calculation
-    const pickupDateEl = document.getElementById('bk-pickup-date');
-    const returnDateEl = document.getElementById('bk-return-date');
-    const pickupTimeEl = document.getElementById('bk-pickup-time');
-    const returnTimeEl = document.getElementById('bk-return-time');
-    pickupDateEl.value = bookingState.pickupDate;
-    pickupDateEl.min = MiCar.toISODate(new Date());
-    returnDateEl.value = bookingState.returnDate;
-    returnDateEl.min = bookingState.pickupDate;
-
-    function recalc() {
-      bookingState.pickupDate = pickupDateEl.value || defaults.pickupDate;
-      bookingState.returnDate = returnDateEl.value || bookingState.pickupDate;
-      if (bookingState.returnDate < bookingState.pickupDate) {
-        bookingState.returnDate = bookingState.pickupDate;
+        // Date & price calculation
+        const pickupDateEl = document.getElementById("bk-pickup-date");
+        const returnDateEl = document.getElementById("bk-return-date");
+        const pickupTimeEl = document.getElementById("bk-pickup-time");
+        const returnTimeEl = document.getElementById("bk-return-time");
+        pickupDateEl.value = bookingState.pickupDate;
+        pickupDateEl.min = MiCar.toISODate(new Date());
         returnDateEl.value = bookingState.returnDate;
-      }
-      returnDateEl.min = bookingState.pickupDate;
-      bookingState.pickupTime = pickupTimeEl.value;
-      bookingState.returnTime = returnTimeEl.value;
+        returnDateEl.min = bookingState.pickupDate;
 
-      const days = MiCar.calcRentalDays(bookingState.pickupDate, bookingState.returnDate);
-      const subtotal = car.pricePerDay * days;
-      const deliveryFee = bookingState.deliveryMode === 'delivery' && car.delivery ? car.deliveryFee : 0;
+        function recalc() {
+          bookingState.pickupDate = pickupDateEl.value || defaults.pickupDate;
+          bookingState.returnDate =
+            returnDateEl.value || bookingState.pickupDate;
+          if (bookingState.returnDate < bookingState.pickupDate) {
+            bookingState.returnDate = bookingState.pickupDate;
+            returnDateEl.value = bookingState.returnDate;
+          }
+          returnDateEl.min = bookingState.pickupDate;
+          bookingState.pickupTime = pickupTimeEl.value;
+          bookingState.returnTime = returnTimeEl.value;
 
-      if (bookingState.promoCode) {
-        const check = MiCar.validatePromo(bookingState.promoCode, subtotal, days);
-        bookingState.promoValid = check.valid;
-        bookingState.promoDiscount = check.discount;
-        bookingState.promoMessage = check.message;
-      }
+          const days = MiCar.calcRentalDays(
+            bookingState.pickupDate,
+            bookingState.returnDate,
+          );
+          const subtotal = car.pricePerDay * days;
+          const deliveryFee =
+            bookingState.deliveryMode === "delivery" && car.delivery
+              ? car.deliveryFee
+              : 0;
 
-      const total = Math.max(0, subtotal + deliveryFee - bookingState.promoDiscount);
-      const deposit = Math.round(total * 0.3);
+          if (bookingState.promoCode) {
+            const check = MiCar.validatePromo(
+              bookingState.promoCode,
+              subtotal,
+              days,
+            );
+            bookingState.promoValid = check.valid;
+            bookingState.promoDiscount = check.discount;
+            bookingState.promoMessage = check.message;
+          }
 
-      document.getElementById('calc-days-label').textContent = `Đơn giá thuê × ${days} ngày`;
-      document.getElementById('calc-subtotal').textContent = MiCar.formatVND(subtotal);
-      document.getElementById('calc-delivery').textContent = MiCar.formatVND(deliveryFee);
+          const total = Math.max(
+            0,
+            subtotal + deliveryFee - bookingState.promoDiscount,
+          );
+          const deposit = Math.round(total * 0.3);
 
-      const discRow = document.getElementById('calc-discount-row');
-      if (bookingState.promoDiscount > 0) {
-        discRow.classList.remove('hidden');
-        document.getElementById('calc-discount').textContent = '-' + MiCar.formatVND(bookingState.promoDiscount);
-      } else {
-        discRow.classList.add('hidden');
-      }
+          document.getElementById("calc-days-label").textContent =
+            `Đơn giá thuê × ${days} ngày`;
+          document.getElementById("calc-subtotal").textContent =
+            MiCar.formatVND(subtotal);
+          document.getElementById("calc-delivery").textContent =
+            MiCar.formatVND(deliveryFee);
 
-      document.getElementById('calc-total').textContent = MiCar.formatVND(total);
-      document.getElementById('calc-deposit').textContent = MiCar.formatVND(deposit);
-    }
+          const discRow = document.getElementById("calc-discount-row");
+          if (bookingState.promoDiscount > 0) {
+            discRow.classList.remove("hidden");
+            document.getElementById("calc-discount").textContent =
+              "-" + MiCar.formatVND(bookingState.promoDiscount);
+          } else {
+            discRow.classList.add("hidden");
+          }
 
-    pickupDateEl.addEventListener('change', recalc);
-    returnDateEl.addEventListener('change', recalc);
-    pickupTimeEl.addEventListener('change', recalc);
-    returnTimeEl.addEventListener('change', recalc);
-    document.querySelectorAll('input[name="deliveryMode"]').forEach((r) => {
-      r.addEventListener('change', async () => {
-        bookingState.deliveryMode = r.value;
+          document.getElementById("calc-total").textContent =
+            MiCar.formatVND(total);
+          document.getElementById("calc-deposit").textContent =
+            MiCar.formatVND(deposit);
+        }
+
+        pickupDateEl.addEventListener("change", recalc);
+        returnDateEl.addEventListener("change", recalc);
+        pickupTimeEl.addEventListener("change", recalc);
+        returnTimeEl.addEventListener("change", recalc);
+        document.querySelectorAll('input[name="deliveryMode"]').forEach((r) => {
+          r.addEventListener("change", async () => {
+            bookingState.deliveryMode = r.value;
+            recalc();
+          });
+        });
+
+        document
+          .getElementById("proceed-booking-btn")
+          .addEventListener("click", async () => {
+            const qs = new URLSearchParams({
+              id: car.id,
+              pickup: bookingState.pickupDate,
+              pickupTime: bookingState.pickupTime,
+              return: bookingState.returnDate,
+              returnTime: bookingState.returnTime,
+              delivery: bookingState.deliveryMode,
+            });
+            if (bookingState.promoCode) qs.set("code", bookingState.promoCode);
+            window.location.href = "booking.html?" + qs.toString();
+          });
+
+        // Lightbox dialog
+        const lightbox = document.getElementById("lightbox-dialog");
+        const lbImg = document.getElementById("lightbox-img");
+        const lbCount = document.getElementById("lightbox-counter");
+
+        function updateLightbox(idx) {
+          galleryIdx = (idx + images.length) % images.length;
+          lbImg.src = images[galleryIdx];
+          lbImg.alt = `${car.name} ảnh ${galleryIdx + 1}`;
+          lbCount.textContent = `${galleryIdx + 1} / ${images.length}`;
+        }
+
+        root.querySelectorAll("[data-open-lightbox]").forEach((el) => {
+          el.addEventListener("click", async () => {
+            updateLightbox(Number(el.dataset.openLightbox));
+            lightbox.showModal();
+          });
+        });
+
+        document
+          .getElementById("lightbox-close")
+          .addEventListener("click", async () => lightbox.close());
+        document
+          .getElementById("lightbox-prev")
+          .addEventListener("click", async () =>
+            updateLightbox(galleryIdx - 1),
+          );
+        document
+          .getElementById("lightbox-next")
+          .addEventListener("click", async () =>
+            updateLightbox(galleryIdx + 1),
+          );
+        lightbox.addEventListener("click", async (e) => {
+          if (e.target === lightbox) lightbox.close();
+        });
+        document.addEventListener("keydown", async (e) => {
+          if (!lightbox.open) return;
+          if (e.key === "ArrowLeft") updateLightbox(galleryIdx - 1);
+          else if (e.key === "ArrowRight") updateLightbox(galleryIdx + 1);
+        });
+
         recalc();
-      });
-    });
-
-    document.getElementById('proceed-booking-btn').addEventListener('click', async () => {
-      const qs = new URLSearchParams({
-        id: car.id,
-        pickup: bookingState.pickupDate,
-        pickupTime: bookingState.pickupTime,
-        return: bookingState.returnDate,
-        returnTime: bookingState.returnTime,
-        delivery: bookingState.deliveryMode,
-      });
-      if (bookingState.promoCode) qs.set('code', bookingState.promoCode);
-      window.location.href = 'booking.html?' + qs.toString();
-    });
-
-    // Lightbox dialog
-    const lightbox = document.getElementById('lightbox-dialog');
-    const lbImg = document.getElementById('lightbox-img');
-    const lbCount = document.getElementById('lightbox-counter');
-
-    function updateLightbox(idx) {
-      galleryIdx = (idx + images.length) % images.length;
-      lbImg.src = images[galleryIdx];
-      lbImg.alt = `${car.name} ảnh ${galleryIdx + 1}`;
-      lbCount.textContent = `${galleryIdx + 1} / ${images.length}`;
-    }
-
-    root.querySelectorAll('[data-open-lightbox]').forEach((el) => {
-      el.addEventListener('click', async () => {
-        updateLightbox(Number(el.dataset.openLightbox));
-        lightbox.showModal();
-      });
-    });
-
-    document.getElementById('lightbox-close').addEventListener('click', async () => lightbox.close());
-    document.getElementById('lightbox-prev').addEventListener('click', async () => updateLightbox(galleryIdx - 1));
-    document.getElementById('lightbox-next').addEventListener('click', async () => updateLightbox(galleryIdx + 1));
-    lightbox.addEventListener('click', async (e) => {
-      if (e.target === lightbox) lightbox.close();
-    });
-    document.addEventListener('keydown', async (e) => {
-      if (!lightbox.open) return;
-      if (e.key === 'ArrowLeft') updateLightbox(galleryIdx - 1);
-      else if (e.key === 'ArrowRight') updateLightbox(galleryIdx + 1);
-    });
-
-    recalc();
-    })().catch(error => MiCar.showToast(error.message, "error"));
-  </script>
-</body>
+      })().catch((error) => MiCar.showToast(error.message, "error"));
+    </script>
+  </body>
 </html>

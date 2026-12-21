@@ -1,5 +1,7 @@
 # Kiểm thử MiCar
 
+**Bản hiện hành 21/12/2026:** `php backend/tests/unit.php` đạt 87 test. API hiện hành: vr6.py, demo_flow.py, flow_exceptions.py, vehicle_types.py, rental_polish.py. UI hiện hành và các bài lịch sử được liệt kê trong [backend/tests/README.md](../backend/tests/README.md). Các kết quả ngày 20/12 bên dưới được giữ làm lịch sử, không dùng để khẳng định giao diện hiện tại.
+
 Ngày kiểm chứng: 20/12/2026. Các kết quả chỉ áp dụng cho mã nguồn và môi trường local tại thời điểm kiểm tra.
 
 ## 1. Unit test thực sự

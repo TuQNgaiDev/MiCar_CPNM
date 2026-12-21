@@ -191,7 +191,7 @@ SELECT o.id AS order_id,o.user_id,count(b.id)::integer AS total_vehicles,
  count(b.id) FILTER(WHERE EXISTS(SELECT 1 FROM logistics_tasks t WHERE t.booking_id=b.id AND t.type='DELIVERY' AND t.status='COMPLETED'))::integer AS delivered_vehicles,
  count(b.id) FILTER(WHERE EXISTS(SELECT 1 FROM logistics_tasks t WHERE t.booking_id=b.id AND t.type='PICKUP' AND t.status='RECEIVED'))::integer AS received_not_at_depot,
  count(b.id) FILTER(WHERE EXISTS(SELECT 1 FROM logistics_tasks t WHERE t.booking_id=b.id AND t.type='PICKUP' AND t.status='COMPLETED'))::integer AS returned_vehicles,
- count(b.id) FILTER(WHERE b.return_at<now() AND EXISTS(SELECT 1 FROM logistics_tasks t WHERE t.booking_id=b.id AND t.type='DELIVERY' AND t.status='COMPLETED') AND NOT EXISTS(SELECT 1 FROM logistics_tasks t WHERE t.booking_id=b.id AND t.type='PICKUP' AND t.status IN ('RECEIVED','COMPLETED')))::integer AS overdue_vehicles
+ count(b.id) FILTER(WHERE b.return_at<now() AND b.data->>'returnReceiptAt' IS NULL AND EXISTS(SELECT 1 FROM logistics_tasks t WHERE t.booking_id=b.id AND t.type='DELIVERY' AND t.status='COMPLETED') AND NOT EXISTS(SELECT 1 FROM logistics_tasks t WHERE t.booking_id=b.id AND t.type='PICKUP' AND t.status IN ('RECEIVED','COMPLETED')))::integer AS overdue_vehicles
 FROM rental_orders o JOIN bookings b ON b.rental_order_id=o.id GROUP BY o.id;
 ALTER TABLE rental_orders ADD COLUMN IF NOT EXISTS request_hash text;
 CREATE OR REPLACE FUNCTION vr6_guard_contract() RETURNS trigger LANGUAGE plpgsql AS $$

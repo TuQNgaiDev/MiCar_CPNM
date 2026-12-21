@@ -1,0 +1,19 @@
+# Bộ kiểm thử MiCar hiện hành
+
+Các bài tích hợp tạo dữ liệu kiểm thử: dùng PHP tại `127.0.0.1:8098`, PostgreSQL riêng cổng `55439` theo backend/README.md. Không chạy vào database vận hành. Unit test không cần database.
+
+| Loại | Bài hiện hành | Phạm vi |
+|---|---|---|
+| Unit | `php backend/tests/unit.php` | 87 quy tắc giá, trạng thái, chứng cứ và ngưỡng phụ phí |
+| API | `vr6.py` | Tính toàn vẹn nền VR6 và chứng cứ lịch sử |
+| API | `demo_flow.py`, `flow_exceptions.py` | Giao/nhận, hủy, đổi lịch, phân công, thao tác đồng thời |
+| API | `vehicle_types.py`, `rental_polish.py` | Xe máy/ô tô, ưu đãi, hết hạn, các khoản phụ phí và thu tiền |
+| Playwright | `browser-demo-flow.cjs`, `browser-flow-exceptions.cjs` | Ba vai trò, biên bản/ảnh, cảnh báo mất nội dung, đối chiếu và thanh toán |
+| Playwright | `browser-rental-polish.cjs` | Dashboard ưu đãi, đặt xe giảm giá, xác nhận lại giá, chính sách, trang chủ và phân trang di động |
+| Playwright | `browser-legacy-progress.cjs`, `browser-demo-legacy.cjs`, `browser-vehicle-types.cjs` | Tương thích đơn cũ, phân loại xe và dashboard |
+
+Playwright cần Node.js, gói `playwright`, trình duyệt đã cài; có thể đặt `MICAR_TEST_CHROME` và tài khoản admin local bằng `MICAR_TEST_ADMIN_EMAIL/PASSWORD`. Chạy `vehicle_types.py` trước browser-vehicle-types để tạo fixture. `MICAR_TEST_TAILWIND` tùy chọn chỉ tới bản JS Tailwind đã tải để kiểm tra không phụ thuộc kết nối CDN trong lúc chạy.
+
+## Bài UI lịch sử
+
+`browser-flow.cjs`, `browser-vr6.cjs`, `browser-payment.cjs`, `browser-price-consent.cjs`, `browser-condition-photos.cjs`, `browser-document-save.cjs` mô tả giao diện trước khi tinh gọn. Các file được giữ để tra cứu và in **SKIP** khi gọi, không được tính là test đạt. Luồng giảm giá và xác nhận lại giá nay được kiểm tra trong browser-rental-polish; luồng ảnh/biên bản nằm trong browser-demo-flow và browser-flow-exceptions. Các kiểm thử API cũ cho dữ liệu tương thích vẫn giữ riêng.

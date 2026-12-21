@@ -271,7 +271,7 @@ function createRentalOrder(array $data, array $user, bool $multiple): never
                 $price["carId"],
                 $start,
                 $end,
-                json_encode(array_merge($safe, $price,["flowVersion"=>2])),
+                json_encode(array_merge($safe, $price,["flowVersion"=>2,"feePolicy"=>rentalFeePolicy()])),
                 $orderId,
             ],
         )->fetch(PDO::FETCH_ASSOC);
