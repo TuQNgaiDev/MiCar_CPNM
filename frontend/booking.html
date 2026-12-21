@@ -340,8 +340,8 @@
 
     <div id="site-footer"></div>
 
-    <script src="js/store.js?v=2ead656054f6"></script>
-    <script src="js/components.js?v=ec4f8f3989de"></script>
+    <script src="js/store.js?v=2a25e1cd1118"></script>
+    <script src="js/components.js?v=4926ac25a572"></script>
     <script>
       (async () => {
         await MiCar.initialize();
@@ -632,12 +632,11 @@
               const paymentMethod = document.querySelector(
                 'input[name="paymentMethod"]:checked',
               ).value;
+              const contact=MiCar.validateAccount({renterName:document.getElementById('renter-name').value,renterPhone:document.getElementById('renter-phone').value});
               const booking = await MiCar.createBooking({
                 carId: car.id,
-                renterName: document.getElementById("renter-name").value.trim(),
-                renterPhone: document
-                  .getElementById("renter-phone")
-                  .value.trim(),
+                renterName: contact.renterName,
+                renterPhone: contact.renterPhone,
                 renterEmail: document
                   .getElementById("renter-email")
                   .value.trim(),
@@ -738,6 +737,7 @@
                 car.deliveryFee = error.data.quote.deliveryFee;
                 renderSummary();
               }
+              MiCar.showFieldErrors(e.target,error.errors || error.data?.errors,{renterName:'renter-name',renterPhone:'renter-phone',renterEmail:'renter-email',deliveryAddress:'delivery-address',pickupDate:'bk-pickup',returnDate:'bk-return'});
               MiCar.showToast(error.message, "error");
             } finally {
               submit.disabled = false;

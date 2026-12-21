@@ -90,5 +90,25 @@ foreach([[120,0],[121,200000],[130,200000],[179,200000],[180,300000]] as [$minut
 test('UT-FEE-total-512km-3h',fn()=>same(rentalSurcharges(1,100,612,0,10800,$feePolicy)['total'],540000));
 test('UT-FEE-two-day-quota',fn()=>same(rentalSurcharges(2,100,1100,0,0,$feePolicy)['total'],0));
 test('UT-FEE-no-negative-distance',fn()=>rejects(fn()=>rentalSurcharges(1,100,99,0,0,$feePolicy)));
+
+test('UT-ACCOUNT-name-spaces',fn()=>same(accountName("  Nguyễn   Văn Tú  "),'Nguyễn Văn Tú'));
+test('UT-ACCOUNT-name-blank',fn()=>rejects(fn()=>accountName('   ')));
+test('UT-ACCOUNT-name-unicode-blank',fn()=>rejects(fn()=>accountName("\u{00A0}")));
+foreach(['0909 123 456','+84 909 123 456','84909123456','0909123456'] as $phone)test('UT-ACCOUNT-phone-'.$phone,fn()=>same(accountPhone($phone),'0909123456'));
+foreach(['0006938755','1234567890','090123','09091234567890','abc0909123456'] as $phone)test('UT-ACCOUNT-invalid-phone-'.$phone,fn()=>rejects(fn()=>accountPhone($phone)));
+test('UT-ACCOUNT-date-optional',fn()=>same(accountDob('','2026-12-22'),''));
+test('UT-ACCOUNT-date-today',fn()=>same(accountDob('2026-12-22','2026-12-22'),'2026-12-22'));
+test('UT-ACCOUNT-date-future',fn()=>rejects(fn()=>accountDob('2030-01-01','2026-12-22')));
+test('UT-ACCOUNT-date-invalid',fn()=>rejects(fn()=>accountDob('2025-02-29','2026-12-22')));
+test('UT-ACCOUNT-date-leap',fn()=>same(accountDob('2024-02-29','2026-12-22'),'2024-02-29'));
+$summaryBooking=['status'=>'ongoing','totalAmount'=>1000000,'depositAmount'=>300000,'feeAssessment'=>['total'=>200000]];
+test('UT-SUMMARY-pending-extra',fn()=>same(bookingFinancialSummary($summaryBooking,['deposit'=>300000])['remaining'],700000));
+test('UT-SUMMARY-pending-not-double-counted',fn()=>same(bookingFinancialSummary($summaryBooking,['deposit'=>300000])['pendingSurcharge'],200000));
+$approved=$summaryBooking+['customerReturnedAt'=>'2026-12-22'];
+test('UT-SUMMARY-approved-extra',fn()=>same(bookingFinancialSummary($approved,['deposit'=>300000,'balance'=>700000])['remaining'],200000));
+test('UT-SUMMARY-settled',fn()=>same(bookingFinancialSummary($approved,['deposit'=>300000,'balance'=>700000,'surcharge'=>200000])['remaining'],0));
+test('UT-SUMMARY-cancelled-no-collect',fn()=>same(bookingFinancialSummary(array_merge($approved,['status'=>'cancelled','refundAmount'=>300000]),['deposit'=>300000,'refund'=>100000])['remaining'],0));
+test('UT-SUMMARY-refund-due',fn()=>same(bookingFinancialSummary(array_merge($approved,['status'=>'cancelled','refundAmount'=>300000]),['deposit'=>300000,'refund'=>100000])['refundRemaining'],200000));
+test('UT-SUMMARY-expired-no-collect',fn()=>same(bookingFinancialSummary(array_merge($approved,['status'=>'expired']),[])['remaining'],0));
 echo "RESULT passed=$passed failed=$failed\n";
 exit($failed?1:0);

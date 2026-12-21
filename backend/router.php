@@ -52,11 +52,7 @@ try {
             ) {
                 fail("Ngày giờ không hợp lệ.");
             }
-            $ids = query(
-                "SELECT DISTINCT car_id FROM bookings WHERE (status IN ('confirmed','ongoing') OR (status='pending' AND expires_at>now())) AND pickup_at<? AND return_at>?",
-                [$end, $start],
-            )->fetchAll(PDO::FETCH_COLUMN);
-            respond(["ok" => true, "unavailable" => $ids]);
+            respond(availabilityFor($start,$end));
         }
         if ($action === "bootstrap") {
             expireBookings();

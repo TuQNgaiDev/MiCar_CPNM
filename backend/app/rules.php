@@ -242,3 +242,48 @@ function rentalSurcharges(
         "total" => $kmFee + $timeFee,
     ];
 }
+
+function accountName(mixed $value): string
+{
+    if (!is_string($value)) throw new DomainException('Họ tên không hợp lệ.');
+    $value=trim(preg_replace('/\s+/u',' ',$value));
+    if ($value==='' || mb_strlen($value)>100) throw new DomainException('Họ tên cần từ 1 đến 100 ký tự, không chỉ gồm khoảng trắng.');
+    return $value;
+}
+function accountPhone(mixed $value): string
+{
+    if (!is_string($value)) throw new DomainException('Số điện thoại không hợp lệ.');
+    $value=preg_replace('/[\s().-]+/u','',$value);
+    if (preg_match('/^(?:\+84|84)([35789][0-9]{8})$/',$value,$m)) $value='0'.$m[1];
+    if (!preg_match('/^0[35789][0-9]{8}$/',$value)) throw new DomainException('Số điện thoại di động Việt Nam cần 10 chữ số, bắt đầu bằng 03, 05, 07, 08 hoặc 09; có thể dùng +84.');
+    return $value;
+}
+function accountDob(mixed $value, ?string $today=null): string
+{
+    if (!is_string($value)) throw new DomainException('Ngày sinh không hợp lệ.');
+    if ($value==='') return '';
+    $date=DateTimeImmutable::createFromFormat('!Y-m-d',$value);
+    if (!$date || $date->format('Y-m-d')!==$value || $value>($today ?? date('Y-m-d'))) throw new DomainException('Ngày sinh phải là ngày hợp lệ và không được ở tương lai.');
+    return $value;
+}
+
+/** Build a single auditable financial view from persisted payment ledger totals. */
+function bookingFinancialSummary(array $booking, array $ledger): array
+{
+    $paid=max(0,(int)($ledger['deposit'] ?? 0))+max(0,(int)($ledger['balance'] ?? 0))+max(0,(int)($ledger['surcharge'] ?? 0));
+    $refunded=max(0,(int)($ledger['refund'] ?? 0));
+    $extra=max(0,(int)($booking['feeAssessment']['total'] ?? 0));
+    $approved=!empty($booking['customerReturnedAt']) ? $extra : 0;
+    $contract=max(0,(int)($booking['totalAmount'] ?? 0));
+    $closed=in_array($booking['status'],['cancelled','expired'],true);
+    $payable=$closed ? 0 : $contract+$approved;
+    return [
+        'baseRent'=>(int)($booking['pricePerDay'] ?? 0)*(int)($booking['days'] ?? 0),'deliveryFee'=>(int)($booking['deliveryFee'] ?? 0),'insuranceFee'=>(int)($booking['insuranceFee'] ?? 0),'rentalTotal'=>$contract,'discount'=>(int)($booking['discountAmount'] ?? 0),
+        'reservationDue'=>(int)($booking['depositAmount'] ?? 0),'approvedSurcharge'=>$approved,
+        'pendingSurcharge'=>$extra-$approved,'grandTotal'=>$contract+$approved,'payableTotal'=>$payable,
+        'depositPaid'=>(int)($ledger['deposit'] ?? 0),'rentalBalancePaid'=>(int)($ledger['balance'] ?? 0),
+        'surchargePaid'=>(int)($ledger['surcharge'] ?? 0),'paidTotal'=>$paid,'refunded'=>$refunded,
+        'netPaid'=>max(0,$paid-$refunded),'remaining'=>$closed ? 0 : max(0,$payable-$paid+$refunded),
+        'refundRemaining'=>$booking['status']==='cancelled' ? max(0,(int)($booking['refundAmount'] ?? 0)-$refunded) : 0,
+    ];
+}

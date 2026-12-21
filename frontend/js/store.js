@@ -141,6 +141,88 @@
     }, 3000);
   }
 
+  function normalizePhone(value) {
+    const clean = String(value ?? "")
+      .replace(/[\s().-]+/gu, "")
+      .replace(/^(?:\+84|84)([35789][0-9]{8})$/, "0$1");
+    if (!/^0[35789][0-9]{8}$/.test(clean))
+      throw Error(
+        "Số điện thoại di động Việt Nam cần 10 chữ số, bắt đầu bằng 03, 05, 07, 08 hoặc 09; có thể dùng +84.",
+      );
+    return clean;
+  }
+  function accountToday() {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Ho_Chi_Minh",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
+  }
+  function validateAccount(data) {
+    const clean = { ...data },
+      errors = {};
+    for (const key of ["fullName", "renterName"])
+      if (Object.hasOwn(clean, key)) {
+        const name = String(clean[key] ?? "")
+          .replace(/\s+/gu, " ")
+          .trim();
+        if (!name || [...name].length > 100)
+          errors[key] =
+            "Họ tên cần từ 1 đến 100 ký tự, không chỉ gồm khoảng trắng.";
+        clean[key] = name;
+      }
+    for (const key of ["phone", "renterPhone"])
+      if (Object.hasOwn(clean, key))
+        try {
+          clean[key] = normalizePhone(clean[key]);
+        } catch (e) {
+          errors[key] = e.message;
+        }
+    if (Object.hasOwn(clean, "dob") && clean.dob) {
+      const d = String(clean.dob),
+        parsed = new Date(d + "T00:00:00Z"),
+        today = accountToday();
+      if (
+        !/^\d{4}-\d{2}-\d{2}$/.test(d) ||
+        Number.isNaN(+parsed) ||
+        parsed.toISOString().slice(0, 10) !== d ||
+        d > today
+      )
+        errors.dob = "Ngày sinh phải là ngày hợp lệ và không được ở tương lai.";
+    }
+    if (Object.keys(errors).length) {
+      const error = Error(Object.values(errors)[0]);
+      error.errors = errors;
+      throw error;
+    }
+    return clean;
+  }
+  function showFieldErrors(form, errors = {}, map = {}) {
+    if (!form || !errors) return;
+    let first;
+    for (const [key, message] of Object.entries(errors)) {
+      const field =
+        form.elements.namedItem(key) ||
+        document.getElementById(map[key] || key);
+      if (!field || !form.contains(field)) continue;
+      field.setAttribute("aria-invalid", "true");
+      field.setCustomValidity(message);
+      field.addEventListener(
+        "input",
+        () => {
+          field.setCustomValidity("");
+          field.removeAttribute("aria-invalid");
+        },
+        { once: true },
+      );
+      first ||= field;
+    }
+    if (first) {
+      first.focus();
+      first.reportValidity();
+    }
+  }
   let currentUser = null;
   let bookings = [];
   let csrf = "";
@@ -182,6 +264,21 @@
     }
     return result;
   }
+  async function getAvailability(params) {
+    let response;
+    try {
+      response = await fetch(
+        "api/index.php?action=availability&" + new URLSearchParams(params),
+        { credentials: "same-origin" },
+      );
+    } catch {
+      throw Error("Không kiểm tra được lịch xe. Kiểm tra kết nối và thử lại.");
+    }
+    const data = await response.json().catch(() => null);
+    if (!data || !response.ok || !Array.isArray(data.unavailable))
+      throw Error(data?.message || "Chưa tải được lịch xe. Vui lòng thử lại.");
+    return data;
+  }
   async function initialize() {
     const result = await api("bootstrap");
     csrf = result.csrf;
@@ -198,21 +295,38 @@
   }
   async function login(identifier, password) {
     try {
+      if (!identifier.includes("@")) {
+        try {
+          identifier = normalizePhone(identifier);
+        } catch (error) {
+          error.errors = { identifier: error.message };
+          throw error;
+        }
+      }
       const result = await api("login", { identifier, password });
       currentUser = result.user;
       bookings = (await api("bookings")).bookings;
       return result;
     } catch (error) {
-      return { ok: false, message: error.message };
+      return {
+        ok: false,
+        message: error.message,
+        errors: error.errors || error.data?.errors,
+      };
     }
   }
   async function register(payload) {
     try {
+      payload = validateAccount(payload);
       const result = await api("register", payload);
       currentUser = result.user;
       return result;
     } catch (error) {
-      return { ok: false, message: error.message };
+      return {
+        ok: false,
+        message: error.message,
+        errors: error.errors || error.data?.errors,
+      };
     }
   }
   async function logout() {
@@ -222,11 +336,16 @@
   }
   async function updateProfile(patch) {
     try {
+      patch = validateAccount(patch);
       const result = await api("updateProfile", patch);
       currentUser = result.user;
       return result;
     } catch (error) {
-      return { ok: false, message: error.message };
+      return {
+        ok: false,
+        message: error.message,
+        errors: error.errors || error.data?.errors,
+      };
     }
   }
   async function changePassword(currentPassword, newPassword) {
@@ -369,6 +488,11 @@
       },
     vehicleTypeLabel: (car) =>
       car?.vehicleType === "motorbike" ? "Xe máy" : "Ô tô",
+    getAvailability,
+    accountToday,
+    normalizePhone,
+    validateAccount,
+    showFieldErrors,
     initialize,
     api,
     escapeHTML,

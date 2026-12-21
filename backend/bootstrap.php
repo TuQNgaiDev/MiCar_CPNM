@@ -88,18 +88,21 @@ function requireAdmin(): array
     }
     return $user;
 }
+function fieldError(string $field, string $message): never
+{
+    respond(['ok'=>false,'message'=>$message,'errors'=>[$field=>$message]],422);
+}
+function accountField(string $field, mixed $value): string
+{
+    try { return match($field) { 'fullName','renterName'=>accountName($value), 'phone','renterPhone'=>accountPhone($value), 'dob'=>accountDob($value) }; }
+    catch (DomainException $error) { fieldError($field,$error->getMessage()); }
+}
 function required(array $data, array $fields): void
 {
+    $labels=['fullName'=>'họ tên','renterName'=>'họ tên người thuê','phone'=>'số điện thoại','renterPhone'=>'số điện thoại người thuê','email'=>'email','renterEmail'=>'email liên hệ','dob'=>'ngày sinh','deliveryAddress'=>'địa chỉ giao xe','pickupDate'=>'ngày nhận xe','returnDate'=>'ngày trả xe','pickupTime'=>'giờ nhận xe','returnTime'=>'giờ trả xe','password'=>'mật khẩu','identifier'=>'email hoặc số điện thoại','currentPassword'=>'mật khẩu hiện tại','newPassword'=>'mật khẩu mới','currentAdminPassword'=>'mật khẩu Admin hiện tại','carId'=>'xe cần thuê','id'=>'mã đối tượng','code'=>'mã ưu đãi','title'=>'tên chương trình','validUntil'=>'hạn dùng','name'=>'tên xe','brand'=>'hãng xe','bodyType'=>'kiểu xe','year'=>'năm sản xuất','seats'=>'số chỗ','transmission'=>'hộp số','fuel'=>'nhiên liệu','pricePerDay'=>'giá thuê','cityId'=>'thành phố','district'=>'quận/huyện','address'=>'địa chỉ','images'=>'ảnh xe','ownerName'=>'đơn vị cho thuê','reason'=>'lý do'];
     foreach ($fields as $field) {
-        $value = $data[$field] ?? null;
-        if (
-            $value === null ||
-            (is_array($value)
-                ? count($value) === 0
-                : trim((string) $value) === "")
-        ) {
-            fail("Thiếu thông tin $field.");
-        }
+        $value=$data[$field] ?? null;
+        if ($value===null || (is_array($value) ? count($value)===0 : preg_match('/^\s*$/u',(string)$value))) fieldError($field,isset($labels[$field]) ? 'Vui lòng nhập '.$labels[$field].'.' : 'Vui lòng nhập đầy đủ thông tin bắt buộc.');
     }
 }
 function expireBookings(): void

@@ -4,7 +4,7 @@ Các bài tích hợp tạo dữ liệu kiểm thử: dùng PHP tại `127.0.0.1
 
 | Loại | Bài hiện hành | Phạm vi |
 |---|---|---|
-| Unit | `php backend/tests/unit.php` | 87 quy tắc giá, trạng thái, chứng cứ và ngưỡng phụ phí |
+| Unit | `php backend/tests/unit.php` | 111 quy tắc giá, trạng thái, chứng cứ và ngưỡng phụ phí |
 | API | `vr6.py` | Tính toàn vẹn nền VR6 và chứng cứ lịch sử |
 | API | `demo_flow.py`, `flow_exceptions.py` | Giao/nhận, hủy, đổi lịch, phân công, thao tác đồng thời |
 | API | `vehicle_types.py`, `rental_polish.py` | Xe máy/ô tô, ưu đãi, hết hạn, các khoản phụ phí và thu tiền |
@@ -24,3 +24,7 @@ Playwright cần Node.js, gói `playwright`, trình duyệt đã cài; có thể
 `handover_guards.py` kiểm tra chặn bắt đầu/gửi biên bản trước lịch, ngăn giao khi xe chưa thu hồi, chặn đặt khi quá hạn chưa có ETA, ETA do admin ghi nhận và chống ghi đè, lịch trả sớm, địa chỉ cửa hàng chuẩn, tình trạng xe bắt buộc và người tiếp nhận trong lịch sử. `browser-handover-guards.cjs` kiểm tra trực tiếp thanh đặt xe/QR, nhãn phân công, địa chỉ đổi theo hình thức, ETA và biên bản trả.
 
 Các test luồng cũ từng dùng ngày thuê rất xa trong tương lai. `prepare_task_clock.py <taskId>` đưa đúng fixture local về mốc bắt đầu trước khi thao tác; chỉ cho URL localhost:8098, PostgreSQL local cổng khác 5432, database micar. Không có cờ bỏ qua thời gian hay endpoint tua giờ trong ứng dụng/VPS. CI vẫn chạy kiểm tra thời gian thật qua handover_guards.py, không dùng helper cho các ca cần bị từ chối.
+
+## Hoàn thiện các tính năng nền
+
+`basic_completeness.py` kiểm tra dữ liệu tài khoản, chuẩn hóa số di động Việt Nam (0/+84), lỗi chỉ rõ trường bằng tiếng Việt, lịch xe và tổng tiền từ ledger. `browser-basic-completeness.cjs` kiểm tra chuyển hướng ba vai trò, lỗi form, đổi lịch liên tục/mất mạng, tổng kết chi phí và in PDF có ảnh biên bản/quyền riêng tư. Trang `booking-summary.html?id=...` chỉ đọc dữ liệu đơn được cấp quyền; không phải hóa đơn điện tử.

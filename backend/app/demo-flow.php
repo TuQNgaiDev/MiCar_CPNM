@@ -671,8 +671,15 @@ function flowAction(array $data = []): never
             $bundle["items"][] = $item;
         }
 
+        $paidByBooking=[];
+        $ids=array_column($bundle['items'],'id');
+        if($ids){
+            $marks=implode(',',array_fill(0,count($ids),'?'));
+            foreach(query("SELECT booking_id,kind,sum(amount) AS amount FROM payments WHERE booking_id IN ($marks) GROUP BY booking_id,kind",$ids)->fetchAll(PDO::FETCH_ASSOC) as $payment) $paidByBooking[$payment['booking_id']][$payment['kind']]=(int)$payment['amount'];
+        }
         $recoveryWindows = vehicleRecoveryWindows();
         foreach ($bundle["items"] as &$item) {
+            $item['financialSummary']=bookingFinancialSummary($item,$paidByBooking[$item['id']] ?? []);
             $window = $recoveryWindows[$item['carId']] ?? null;
             $item['needsRecoveryPlan'] = $item['status']==='ongoing' && empty($item['returnedAt']) && isset($recoveryWindows[$item['carId']]);
             $item['availabilityWarning'] = $item['status']==='confirmed' && $window ? recoveryWarning($window) : '';

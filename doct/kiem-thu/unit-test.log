@@ -85,4 +85,28 @@ PASS UT-FEE-TIME-180
 PASS UT-FEE-total-512km-3h
 PASS UT-FEE-two-day-quota
 PASS UT-FEE-no-negative-distance
-RESULT passed=87 failed=0
+PASS UT-ACCOUNT-name-spaces
+PASS UT-ACCOUNT-name-blank
+PASS UT-ACCOUNT-name-unicode-blank
+PASS UT-ACCOUNT-phone-0909 123 456
+PASS UT-ACCOUNT-phone-+84 909 123 456
+PASS UT-ACCOUNT-phone-84909123456
+PASS UT-ACCOUNT-phone-0909123456
+PASS UT-ACCOUNT-invalid-phone-0006938755
+PASS UT-ACCOUNT-invalid-phone-1234567890
+PASS UT-ACCOUNT-invalid-phone-090123
+PASS UT-ACCOUNT-invalid-phone-09091234567890
+PASS UT-ACCOUNT-invalid-phone-abc0909123456
+PASS UT-ACCOUNT-date-optional
+PASS UT-ACCOUNT-date-today
+PASS UT-ACCOUNT-date-future
+PASS UT-ACCOUNT-date-invalid
+PASS UT-ACCOUNT-date-leap
+PASS UT-SUMMARY-pending-extra
+PASS UT-SUMMARY-pending-not-double-counted
+PASS UT-SUMMARY-approved-extra
+PASS UT-SUMMARY-settled
+PASS UT-SUMMARY-cancelled-no-collect
+PASS UT-SUMMARY-refund-due
+PASS UT-SUMMARY-expired-no-collect
+RESULT passed=111 failed=0

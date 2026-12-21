@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Tổng kết đơn và biên bản — MiCar</title>
+    <link rel="stylesheet" href="css/style.css?v=ac00349ed253" />
+    <link rel="stylesheet" href="css/flow.css?v=a849b03a08a8" />
+    <style>
+      .summary-title {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        align-items: center;
+      }
+      .summary-title h1 {
+        margin: 0;
+      }
+      .summary-note {
+        font-size: 12px;
+      }
+      .summary-report {
+        margin-top: 20px;
+        padding-top: 16px;
+        border-top: 1px solid #e0e8e2;
+      }
+      .summary-report img {
+        height: 120px;
+      }
+      .summary-report h3 {
+        break-after: avoid;
+      }
+      .summary-report figure {
+        break-inside: avoid;
+      }
+      @page {
+        size: A4;
+        margin: 16mm;
+      }
+      @media print {
+        body.flow-body {
+          background: white;
+        }
+        .flow-main {
+          max-width: none;
+          padding: 0;
+        }
+        #print-actions {
+          display: none;
+        }
+        .flow-panel {
+          border: 0;
+          padding: 0;
+          margin: 16px 0;
+        }
+        .flow-info {
+          break-inside: avoid;
+        }
+        .summary-report {
+          break-before: auto;
+          break-inside: avoid;
+        }
+        a {
+          color: inherit;
+          text-decoration: none;
+        }
+      }
+    </style>
+  </head>
+  <body class="flow-body">
+    <main class="flow-main">
+      <div class="summary-title">
+        <h1>MiCar</h1>
+        <div id="print-actions">
+          <button type="button" id="print-summary" disabled>
+            In / lưu PDF
+          </button>
+        </div>
+      </div>
+      <div id="summary-root" aria-live="polite">Đang tải tổng kết đơn…</div>
+    </main>
+    <script src="js/store.js?v=2a25e1cd1118"></script>
+    <script>
+      (async () => {
+        await MiCar.initialize();
+        const root = document.getElementById("summary-root"),
+          esc = MiCar.escapeHTML,
+          money = MiCar.formatVND;
+        if (!MiCar.getCurrentUser()) {
+          root.innerHTML =
+            '<p>Đăng nhập để xem tổng kết đơn của bạn.</p><a href="login.html?redirect=' +
+            encodeURIComponent("booking-summary.html" + location.search) +
+            '">Đăng nhập</a>';
+          return;
+        }
+        const id = new URLSearchParams(location.search).get("id"),
+          bundle = await MiCar.api("deliveryFlow"),
+          b = bundle.items.find((item) => item.id === id);
+        if (!b) {
+          root.textContent = "Không tìm thấy đơn hoặc bạn không có quyền xem.";
+          return;
+        }
+        const f = b.financialSummary;
+        const field = (name, value) =>
+          "<div><span>" + esc(name) + "</span>" + esc(value ?? "—") + "</div>";
+        const taskLabels = {
+          PLANNED: "Chờ phân công",
+          ASSIGNED: "Đã phân công",
+          IN_PROGRESS: "Đang thực hiện",
+          RECEIVED: "Đã nhận xe trả",
+          COMPLETED: "Đã hoàn tất",
+          FAILED: "Chưa hoàn tất",
+          CANCELLED: "Đã hủy",
+        };
+        const date = (value) =>
+          value
+            ? new Date(value).toLocaleString("vi-VN", {
+                timeZone: "Asia/Ho_Chi_Minh",
+              })
+            : "—";
+        const labels = {
+          pending: "Chờ xác nhận",
+          confirmed: "Đã xác nhận",
+          ongoing: "Đang thuê",
+          completed: "Hoàn thành",
+          cancelled: "Đã hủy",
+          expired: "Hết hạn",
+        };
+        let html =
+          '<section class="flow-panel"><h2>Tổng kết đơn ' +
+          esc(b.id) +
+          '</h2><div class="flow-info">' +
+          field("Xe", b.vehicle?.name || b.carId) +
+          field("Khách thuê", b.renterName) +
+          field("Liên hệ", b.renterPhone) +
+          field("Trạng thái", labels[b.status] || b.status) +
+          field("Nhận xe", b.pickupDate + " " + b.pickupTime) +
+          field("Trả theo đơn", b.returnDate + " " + b.returnTime) +
+          '</div><h2>Đối chiếu thanh toán</h2><div class="flow-info">' +
+          field("Tiền thuê xe trước giảm giá", money(f.baseRent)) +
+          field("Phí giao nhận theo đơn", money(f.deliveryFee)) +
+          field("Tổng tiền thuê đã chốt", money(f.rentalTotal)) +
+          field("Giảm giá đã tính trong đơn", money(f.discount)) +
+          field("Giữ chỗ theo đơn (30%)", money(f.reservationDue)) +
+          field("Đã thu giữ chỗ", money(f.depositPaid)) +
+          field("Phụ phí đã xác nhận", money(f.approvedSurcharge)) +
+          field("Phụ phí đang chờ xác nhận", money(f.pendingSurcharge)) +
+          field("Tổng cần thanh toán", money(f.payableTotal)) +
+          field("Đã thu tiền thuê còn lại", money(f.rentalBalancePaid)) +
+          field("Đã thu phụ phí", money(f.surchargePaid)) +
+          field("Tổng đã thu", money(f.paidTotal)) +
+          field("Đã hoàn", money(f.refunded)) +
+          field("Còn phải thu", money(f.remaining)) +
+          field("Còn phải hoàn", money(f.refundRemaining)) +
+          "</div></section>";
+        if (b.feeAssessment) {
+          const a = b.feeAssessment;
+          html +=
+            '<section class="flow-panel"><h2>Chi tiết phụ phí</h2><div class="flow-info">' +
+            field("Vượt km", money(a.kmFee)) +
+            field("Trễ giờ trả", money(a.timeFee)) +
+            field("Vệ sinh xe", money(a.cleaningFee || 0)) +
+            field("Thiệt hại", money(a.damageFee || 0)) +
+            field("Mô tả thiệt hại", a.damageReason || "Không có") +
+            "</div></section>";
+        }
+        for (const t of b.tasks || []) {
+          const i = t.inspection;
+          if (!i) continue;
+          html +=
+            '<section class="summary-report"><h2>Biên bản ' +
+            (t.type === "DELIVERY" ? "giao xe" : "nhận xe trả") +
+            " · lần " +
+            esc(t.attempt_no) +
+            '</h2><p class="flow-muted">' +
+            esc(taskLabels[t.status] || "Chưa xác định") +
+            " · " +
+            esc(t.address) +
+            '</p><div class="flow-info">' +
+            field("Số km", i.odometer_km) +
+            field("Nhiên liệu / pin (%)", i.fuel_percent) +
+            field("Tình trạng", i.condition_note) +
+            field("Phụ kiện / giấy tờ", i.accessories_note) +
+            field("Hư hỏng", i.damage_note) +
+            "</div>";
+          for (const c of t.confirmations || [])
+            html +=
+              "<p>" +
+              esc(
+                c.role === "EMPLOYEE" ? "Nhân viên xác nhận" : "Khách xác nhận",
+              ) +
+              ": " +
+              esc(c.actor_name) +
+              " · " +
+              esc(date(c.confirmed_at)) +
+              "</p>";
+          html +=
+            '<div class="flow-gallery">' +
+            (t.photos || [])
+              .map(
+                (p) =>
+                  '<figure><img alt="Ảnh đối chiếu tình trạng" src="api/index.php?action=logisticsPhoto&taskId=' +
+                  encodeURIComponent(t.id) +
+                  "&photoId=" +
+                  encodeURIComponent(p.id) +
+                  '"><figcaption>' +
+                  esc(p.caption || "Ảnh biên bản") +
+                  "</figcaption></figure>",
+              )
+              .join("") +
+            "</div></section>";
+        }
+        html +=
+          '<p class="flow-muted summary-note">Bản tổng kết đối chiếu đơn thuê và biên bản tại thời điểm xem; không phải hóa đơn điện tử. Tiền thuê đã bao gồm giảm giá; phụ phí chờ xác nhận chưa cộng vào tổng cần thanh toán.</p>';
+        root.innerHTML = html;
+        document.title = "Tổng kết " + b.id + " — MiCar";
+        const print = document.getElementById("print-summary");
+        print.disabled = false;
+        print.onclick = () => window.print();
+      })().catch((error) => {
+        document.getElementById("summary-root").textContent =
+          error.message || "Không tải được tổng kết đơn. Vui lòng thử lại.";
+      });
+    </script>
+  </body>
+</html>

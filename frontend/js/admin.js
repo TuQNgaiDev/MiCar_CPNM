@@ -275,7 +275,7 @@
         );
     } else if (tab === "customers") {
       headers = [
-        "Khách hàng",
+        "Tài khoản",
         "Email",
         "Điện thoại",
         "Giấy tờ / nhận việc",
@@ -694,6 +694,10 @@
       await MiCar.api(action, payload);
     } catch (error) {
       message(error.message, true);
+      MiCar.showFieldErrors(
+        form || dialogContent.querySelector("form"),
+        error.data?.errors,
+      );
       const inlineError = document.createElement("p");
       inlineError.dataset.dialogError = "true";
       inlineError.className = "wide action-error";
@@ -1072,7 +1076,7 @@
           '<label class="wide">Link ảnh xe, mỗi dòng một link (tối đa 10 ảnh)<textarea name="images" rows="3" placeholder="https://..." required></textarea></label>' +
           '<label class="wide">Tiện ích, ngăn cách bằng dấu phẩy<input name="features" placeholder="Bluetooth, Camera lùi, Túi khí"></label>' +
           '<label class="wide">Mô tả xe<textarea name="description" rows="3"></textarea></label>' +
-          '<div class="wide checkbox-row"><label><input type="checkbox" name="delivery">Giao tận nơi</label><label><input type="checkbox" name="noDeposit">Miễn thế chấp</label><label><input type="checkbox" name="instantBook">Đặt nhanh</label><label><input type="checkbox" name="active" checked>Nhận đơn ngay</label></div>' +
+          '<div class="wide checkbox-row"><label><input type="checkbox" name="delivery">Giao tận nơi</label><label><input type="checkbox" name="noDeposit">Miễn thế chấp tài sản</label><label><input type="checkbox" name="active" checked>Đang nhận đặt xe</label></div>' +
           '<p id="vehicle-form-error" class="wide" role="alert"></p>' +
           '<button class="button primary" type="submit">Thêm xe cho thuê</button></form>',
       );
@@ -1209,8 +1213,9 @@
           .split(/\r?\n/)
           .map((url) => url.trim())
           .filter(Boolean);
-        for (const key of ["delivery", "noDeposit", "instantBook", "active"])
+        for (const key of ["delivery", "noDeposit", "active"])
           payload[key] = vehicleForm.elements[key].checked;
+        payload.instantBook = editing ? existing.instantBook === true : false;
         const submit = vehicleForm.querySelector("[type=submit]");
         busy = true;
         submit.disabled = true;
@@ -1225,6 +1230,7 @@
           );
           await load();
         } catch (error) {
+          MiCar.showFieldErrors(vehicleForm, error.data?.errors);
           document.getElementById("vehicle-form-error").textContent =
             error.message;
         } finally {

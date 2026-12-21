@@ -69,8 +69,8 @@
 
     <div id="site-footer"></div>
 
-    <script src="js/store.js?v=2ead656054f6"></script>
-    <script src="js/components.js?v=ec4f8f3989de"></script>
+    <script src="js/store.js?v=2a25e1cd1118"></script>
+    <script src="js/components.js?v=4926ac25a572"></script>
     <script>
       (async () => {
         await MiCar.initialize();
@@ -151,8 +151,7 @@
             <div class="flex items-start justify-between gap-4">
               <div>
                 <div class="flex flex-wrap items-center gap-2 mb-2">
-                  ${car.noDeposit ? `<span class="px-2.5 py-0.5 rounded-md bg-emerald-50 text-[#0d8a44] text-xs font-semibold">Miễn thế chấp</span>` : ""}
-                  ${car.instantBook ? `<span class="px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-800 text-xs font-semibold inline-flex items-center gap-1">${MiCarUI.ICONS.bolt} Đặt xe nhanh</span>` : ""}
+                  ${car.noDeposit ? `<span class="px-2.5 py-0.5 rounded-md bg-emerald-50 text-[#0d8a44] text-xs font-semibold" title="Vẫn thanh toán giữ chỗ 30%">Miễn thế chấp tài sản</span>` : ""}
                   ${car.delivery ? `<span class="px-2.5 py-0.5 rounded-md bg-sky-50 text-sky-700 text-xs font-semibold">Giao xe tận nơi</span>` : ""}
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-bold text-neutral-900 tracking-tight">${esc(car.name)}</h1>
@@ -303,6 +302,7 @@
               </div>
             </div>
 
+            <div><p id="availability-feedback" role="status" aria-live="polite" class="text-xs text-neutral-500"></p><button id="recheck-availability" type="button" hidden class="mt-2 px-3 py-2 border rounded-lg text-sm">Kiểm tra lại lịch</button></div>
             <!-- Delivery option -->
             <div class="space-y-2">
               <p class="text-xs font-semibold text-neutral-700">Hình thức nhận xe</p>
@@ -408,56 +408,48 @@
               ? car.deliveryFee
               : 0;
 
-          const feedback = document.getElementById("promo-feedback");
-          const proceed = document.getElementById("proceed-booking-btn");
-          const apply = document.getElementById("apply-promo");
-          bookingState.promoDiscount = 0;
-          bookingState.promoValid = false;
-          if (bookingState.promoCode) {
-            proceed.disabled = apply.disabled = true;
-            feedback.textContent = "Đang kiểm tra mã ưu đãi…";
-            try {
-              const { quote } = await MiCar.api("quote", {
-                carId: car.id,
-                pickupDate: bookingState.pickupDate,
-                pickupTime: bookingState.pickupTime,
-                returnDate: bookingState.returnDate,
-                returnTime: bookingState.returnTime,
-                deliveryMode: bookingState.deliveryMode,
-                insuranceType: "basic",
-                promoCode: bookingState.promoCode,
-              });
-              if (version !== quoteVersion) return;
-              bookingState.promoValid = true;
-              bookingState.promoDiscount = quote.discountAmount;
-              bookingState.promoMessage = "Đã áp dụng " + bookingState.promoCode + " · giảm " + MiCar.formatVND(quote.discountAmount);
-              feedback.className = "text-xs mt-2 text-[#10a352]";
-            } catch (error) {
-              if (version !== quoteVersion) return;
-              bookingState.promoMessage = error.message;
-              feedback.className = "text-xs mt-2 text-red-600";
-            } finally {
-              if (version === quoteVersion) proceed.disabled = apply.disabled = false;
+          const feedback=document.getElementById('promo-feedback'),availability=document.getElementById('availability-feedback'),retry=document.getElementById('recheck-availability'),proceed=document.getElementById('proceed-booking-btn'),apply=document.getElementById('apply-promo');
+          const input={carId:car.id,pickupDate:bookingState.pickupDate,pickupTime:bookingState.pickupTime,returnDate:bookingState.returnDate,returnTime:bookingState.returnTime,deliveryMode:bookingState.deliveryMode,insuranceType:'basic',promoCode:bookingState.promoCode};
+          proceed.disabled=apply.disabled=true;retry.hidden=true;
+          availability.textContent='Đang kiểm tra lịch xe…';
+          bookingState.promoDiscount=0;bookingState.promoValid=false;
+          let confirmedQuote;
+          try {
+            const slots=await MiCar.getAvailability({pickup:input.pickupDate,return:input.returnDate,pickupTime:input.pickupTime,returnTime:input.returnTime});
+            if(version!==quoteVersion)return;
+            if(slots.unavailable.includes(car.id)){
+              availability.textContent=slots.reasons?.[car.id]||'Xe không còn lịch trong khoảng thời gian này. Hãy chọn ngày/giờ khác.';
+              feedback.textContent='';
+              document.getElementById('calc-discount-row').classList.add('hidden');
+              return;
             }
-          } else {
-            proceed.disabled = apply.disabled = false;
-            bookingState.promoMessage = "Chưa áp dụng mã ưu đãi.";
-            feedback.className = "text-xs mt-2 text-neutral-500";
-          }
-          feedback.textContent = bookingState.promoMessage;
-
-          const total = Math.max(
-            0,
-            subtotal + deliveryFee - bookingState.promoDiscount,
-          );
-          const deposit = Math.round(total * 0.3);
+            let promoError='';
+            try{confirmedQuote=(await MiCar.api('quote',input)).quote}
+            catch(error){
+              if(input.promoCode && error.status===422){promoError=error.message;confirmedQuote=(await MiCar.api('quote',{...input,promoCode:''})).quote}
+              else throw error;
+            }
+            if(version!==quoteVersion)return;
+            bookingState.promoValid=!!input.promoCode&&!promoError;
+            bookingState.promoDiscount=confirmedQuote.discountAmount;
+            feedback.textContent=promoError||(input.promoCode ? 'Đã áp dụng '+input.promoCode+' · giảm '+MiCar.formatVND(confirmedQuote.discountAmount) : 'Chưa áp dụng mã ưu đãi.');
+            feedback.className=promoError?'text-xs mt-2 text-red-600':'text-xs mt-2 text-[#10a352]';
+            availability.textContent=slots.warnings?.[car.id]||'Xe còn lịch trong khoảng thời gian đã chọn.';
+            proceed.disabled=false;
+          } catch(error) {
+            if(version!==quoteVersion)return;
+            availability.textContent='Chưa thể xác nhận lịch xe. '+(error.message==='Failed to fetch'?'Kiểm tra kết nối và thử lại.':error.message);
+            retry.hidden=false;
+            return;
+          } finally { if(version===quoteVersion)apply.disabled=false; }
+          const total=confirmedQuote.totalAmount,deposit=confirmedQuote.depositAmount;
 
           document.getElementById("calc-days-label").textContent =
             `Đơn giá thuê × ${days} ngày`;
           document.getElementById("calc-subtotal").textContent =
-            MiCar.formatVND(subtotal);
+            MiCar.formatVND(confirmedQuote.subtotal);
           document.getElementById("calc-delivery").textContent =
-            MiCar.formatVND(deliveryFee);
+            MiCar.formatVND(confirmedQuote.deliveryFee);
 
           const discRow = document.getElementById("calc-discount-row");
           if (bookingState.promoDiscount > 0) {
@@ -474,6 +466,7 @@
             MiCar.formatVND(deposit);
         }
 
+        document.getElementById('recheck-availability').addEventListener('click',recalc);
         document.getElementById("apply-promo").addEventListener("click", () => {
           bookingState.promoCode = document.getElementById("promo-code").value.trim().toUpperCase();
           recalc();

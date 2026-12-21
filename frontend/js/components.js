@@ -217,7 +217,7 @@
           </a>
           <div class="absolute bottom-2.5 left-2.5 flex items-center gap-1.5">
             ${car.discountTag ? `<span class="px-2 py-0.5 rounded-md bg-orange-500 text-white text-[11px] font-semibold">Giảm ${esc(car.discountTag.replace("-", ""))}</span>` : ""}
-            ${car.noDeposit ? `<span class="px-2 py-0.5 rounded-md bg-neutral-900/80 text-white text-[11px] font-medium">Miễn thế chấp</span>` : ""}
+            ${car.noDeposit ? `<span class="px-2 py-0.5 rounded-md bg-neutral-900/80 text-white text-[11px] font-medium" title="Vẫn thanh toán giữ chỗ 30%">Miễn thế chấp tài sản</span>` : ""}
           </div>
         </div>
 

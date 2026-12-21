@@ -72,6 +72,17 @@ function assertVehicleRecovered(string $carId, string $exclude): void
     if (query("SELECT id FROM bookings WHERE car_id=? AND id<>? AND (status='ongoing' OR (status='confirmed' AND EXISTS(SELECT 1 FROM logistics_tasks t WHERE t.booking_id=bookings.id AND t.type='DELIVERY' AND t.status='IN_PROGRESS'))) AND COALESCE(data->>'returnedAt','')='' LIMIT 1",[$carId,$exclude])->fetchColumn()) fail('Xe chưa được thu hồi về cửa hàng từ đơn trước. Chưa thể bắt đầu giao xe.',409);
     if (query("SELECT availability_state FROM vehicles WHERE id=?",[$carId])->fetchColumn() !== 'READY') fail('Xe cần kiểm tra/bảo dưỡng, chưa thể giao cho đơn tiếp theo.',409);
 }
+function availabilityFor(string $start, string $end): array
+{
+    $reasons=[];$warnings=[];
+    foreach(query("SELECT DISTINCT car_id FROM bookings WHERE (status IN ('confirmed','ongoing') OR (status='pending' AND expires_at>clock_timestamp())) AND pickup_at<? AND return_at>?",[$end,$start])->fetchAll(PDO::FETCH_COLUMN) as $id) $reasons[$id]='Xe đã được giữ hoặc đặt trong khoảng ngày/giờ này.';
+    foreach(query("SELECT id FROM vehicles WHERE availability_state<>'READY' OR data->>'active'='false'")->fetchAll(PDO::FETCH_COLUMN) as $id) $reasons[$id]='Xe đang tạm ngừng hoặc cần kiểm tra/bảo dưỡng.';
+    foreach(vehicleRecoveryWindows() as $id=>$window){
+        $warnings[$id]=recoveryWarning($window);
+        if($window['unknown'] || strtotime($start)<strtotime($window['until']))$reasons[$id]=$warnings[$id];
+    }
+    return ['ok'=>true,'unavailable'=>array_keys($reasons),'reasons'=>(object)$reasons,'warnings'=>(object)$warnings];
+}
 function quote(array $data): array
 {
     required($data, ["carId", "pickupDate", "returnDate"]);
@@ -210,7 +221,8 @@ function createVehicle(array $data, bool $update = false): void
             $value < $range[0] ||
             $value > $range[1]
         ) {
-            fail("Giá trị không hợp lệ cho " . $key . ".");
+            $names=['year'=>'Năm sản xuất','seats'=>'Số chỗ','pricePerDay'=>'Giá thuê mỗi ngày','deliveryFee'=>'Phí giao xe','kmLimit'=>'Giới hạn km','overKmFee'=>'Phí vượt km','overTimeFee'=>'Phí quá giờ','cleaningFee'=>'Phí vệ sinh'];
+            fieldError($key,($names[$key] ?? 'Giá trị nhập').' không hợp lệ.');
         }
         $data[$key] = (int) $value;
     }

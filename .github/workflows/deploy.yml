@@ -60,6 +60,7 @@ jobs:
           python3 backend/tests/flow_exceptions.py
           python3 backend/tests/rental_polish.py
           python3 backend/tests/handover_guards.py
+          python3 backend/tests/basic_completeness.py
       - name: Version local frontend assets
         run: python3 deploy/version-assets.py
       - name: Deploy isolated MiCar release

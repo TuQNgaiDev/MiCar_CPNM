@@ -198,12 +198,9 @@ function createRentalOrder(array $data, array $user, bool $multiple): never
     foreach ($items as $item) {
         $price = quote($item);
         required($item, ["renterName", "renterPhone", "renterEmail"]);
-        if (
-            !filter_var($item["renterEmail"], FILTER_VALIDATE_EMAIL) ||
-            !preg_match('/^\+?[0-9]{9,15}$/', $item["renterPhone"])
-        ) {
-            fail("Email hoặc số điện thoại người thuê không hợp lệ.");
-        }
+        $item['renterName']=accountField('renterName',$item['renterName']);
+        $item['renterPhone']=accountField('renterPhone',$item['renterPhone']);
+        if(!filter_var($item['renterEmail'],FILTER_VALIDATE_EMAIL)) fieldError('renterEmail','Email liên hệ không hợp lệ.');
         if ($price["deliveryMode"] === "delivery") {
             required($item, ["deliveryAddress"]);
         }

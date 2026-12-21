@@ -306,7 +306,7 @@
                 type="checkbox"
                 class="rounded border-neutral-300 accent-[#10a352] w-4 h-4"
               />
-              <span>Miễn thế chấp</span>
+              <span title="Không yêu cầu thế chấp tài sản; vẫn thanh toán giữ chỗ 30%">Miễn thế chấp tài sản</span>
             </label>
             <label
               class="flex items-center gap-2 text-sm text-neutral-700 cursor-pointer"
@@ -318,16 +318,7 @@
               />
               <span>Giao xe tận nơi</span>
             </label>
-            <label
-              class="flex items-center gap-2 text-sm text-neutral-700 cursor-pointer"
-            >
-              <input
-                id="filter-instant"
-                type="checkbox"
-                class="rounded border-neutral-300 accent-[#10a352] w-4 h-4"
-              />
-              <span>Đặt xe nhanh</span>
-            </label>
+
           </div>
         </aside>
 
@@ -397,8 +388,8 @@
 
     <div id="site-footer"></div>
 
-    <script src="js/store.js?v=2ead656054f6"></script>
-    <script src="js/components.js?v=ec4f8f3989de"></script>
+    <script src="js/store.js?v=2a25e1cd1118"></script>
+    <script src="js/components.js?v=4926ac25a572"></script>
     <script>
       (async () => {
         await MiCar.initialize();
@@ -437,7 +428,6 @@
           brands: new Set(),
           noDeposit: params.get("noDeposit") === "1",
           delivery: false,
-          instantBook: false,
           sort: "popular",
           page: 1,
           perPage: 9,
@@ -541,7 +531,6 @@
         const fuelEl = document.getElementById("filter-fuel");
         const noDepositEl = document.getElementById("filter-nodeposit");
         const deliveryEl = document.getElementById("filter-delivery");
-        const instantEl = document.getElementById("filter-instant");
         const sortEl = document.getElementById("sort-select");
         function syncTypeOptions() {
           const matching = MICAR_DATA.vehicles.filter(
@@ -594,14 +583,7 @@
         let filterVersion = 0;
         async function applyFilters() {
           const version = ++filterVersion;
-          const availabilityResponse = await fetch(
-            "api/index.php?action=availability&pickup=" +
-              encodeURIComponent(state.pickup) +
-              "&return=" +
-              encodeURIComponent(state.returnDate),
-          );
-          const availability = await availabilityResponse.json();
-          if (!availabilityResponse.ok) throw new Error(availability.message);
+          const availability=await MiCar.getAvailability({pickup:state.pickup,return:state.returnDate});
           if (version !== filterVersion) return;
           let list = MICAR_DATA.vehicles.filter(
             (car) => !availability.unavailable.includes(car.id),
@@ -634,7 +616,6 @@
             list = list.filter((c) => state.brands.has(c.brand));
           if (state.noDeposit) list = list.filter((c) => c.noDeposit);
           if (state.delivery) list = list.filter((c) => c.delivery);
-          if (state.instantBook) list = list.filter((c) => c.instantBook);
 
           if (state.sort === "price-asc")
             list.sort((a, b) => a.pricePerDay - b.pricePerDay);
@@ -720,7 +701,6 @@
           state.brands.clear();
           state.noDeposit = false;
           state.delivery = false;
-          state.instantBook = false;
           state.sort = "popular";
           state.page = 1;
 
@@ -732,7 +712,6 @@
           fuelEl.value = "";
           noDepositEl.checked = false;
           deliveryEl.checked = false;
-          instantEl.checked = false;
           sortEl.value = "popular";
           document
             .querySelectorAll(".brand-cb")
@@ -845,11 +824,6 @@
           applyFilters();
         });
 
-        instantEl.addEventListener("change", async () => {
-          state.instantBook = instantEl.checked;
-          state.page = 1;
-          applyFilters();
-        });
 
         sortEl.addEventListener("change", async () => {
           state.sort = sortEl.value;

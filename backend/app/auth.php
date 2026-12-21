@@ -8,9 +8,11 @@ function authAction(string $action, array $data): void
     }
     if ($action === "login") {
         required($data, ["identifier", "password"]);
+        if(!is_string($data['identifier']) || !is_string($data['password'])) fieldError('identifier','Email hoặc số điện thoại đăng nhập không hợp lệ.');
         $identifier = strtolower(
             preg_replace("/\s+/", "", trim($data["identifier"])),
         );
+        if(!str_contains($identifier,'@')) $identifier=accountField('phone',$identifier);
         $row = query("SELECT * FROM users WHERE email=? OR phone=?", [
             $identifier,
             $identifier,
@@ -28,19 +30,15 @@ function authAction(string $action, array $data): void
     }
     if ($action === "register") {
         required($data, ["email", "phone", "fullName", "password"]);
+        if(!is_string($data['email']) || !filter_var(trim($data['email']),FILTER_VALIDATE_EMAIL)) fieldError('email','Email không hợp lệ.');
         $email = strtolower(trim($data["email"]));
-        $phone = preg_replace("/\s+/", "", $data["phone"]);
-        if (
-            !filter_var($email, FILTER_VALIDATE_EMAIL) ||
-            !preg_match('/^\+?[0-9]{9,15}$/', $phone) ||
-            strlen($data["password"]) < 8
-        ) {
-            fail(
-                "Kiểm tra email, số điện thoại và mật khẩu tối thiểu 8 ký tự.",
-            );
-        }
+        $phone = accountField('phone',$data['phone']);
+        $fullName = accountField('fullName',$data['fullName']);
+        if(!is_string($data['password']) || strlen($data['password'])<8) fieldError('password','Mật khẩu cần ít nhất 8 ký tự.');
+        if(query('SELECT id FROM users WHERE phone=?',[$phone])->fetchColumn()) fieldError('phone','Số điện thoại đã được sử dụng.');
+        if(query('SELECT id FROM users WHERE email=?',[$email])->fetchColumn()) fieldError('email','Email đã được sử dụng.');
         $profile = [
-            "fullName" => trim($data["fullName"]),
+            "fullName" => $fullName,
             "gender" => "Khác",
             "dob" => "",
             "address" => "",
@@ -98,6 +96,7 @@ function authAction(string $action, array $data): void
                 "licenseDate",
             ]),
         );
+        foreach (['fullName','dob'] as $field) if(array_key_exists($field,$patch)) $patch[$field]=accountField($field,$patch[$field]);
         foreach (
             ["cccd", "licenseNumber", "licenseClass", "licenseDate"]
             as $field
@@ -111,10 +110,8 @@ function authAction(string $action, array $data): void
             }
         }
         if (isset($data["phone"])) {
-            $phone = preg_replace("/\s+/", "", $data["phone"]);
-            if (!preg_match('/^\+?[0-9]{9,15}$/', $phone)) {
-                fail("Số điện thoại không hợp lệ.");
-            }
+            $phone=accountField('phone',$data['phone']);
+            if(query('SELECT id FROM users WHERE phone=? AND id<>?',[$phone,$user['id']])->fetchColumn()) fieldError('phone','Số điện thoại đã được sử dụng.');
             query(
                 "UPDATE users SET profile=profile || ?::jsonb,phone=? WHERE id=?",
                 [json_encode($patch), $phone, $user["id"]],

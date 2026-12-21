@@ -26,7 +26,7 @@ class Client:
 sql("UPDATE bookings SET created_at=now() WHERE data->>'flowVersion'='2' AND status='confirmed'")
 STAMP=str(time.time_ns())
 def account(name,role='customer'):
- c=Client();u=c.call('register',dict(fullName='Test '+name,email=name+STAMP+'@example.com',phone='09'+str(time.time_ns())[-13:],password='Flowtestpass123'),201)['user'];sql(f"UPDATE users SET role='{role}' WHERE id={u['id']}");return c,u['id']
+ c=Client();u=c.call('register',dict(fullName='Test '+name,email=name+STAMP+'@example.com',phone='09'+str(time.time_ns()//1000000)[-8:],password='Flowtestpass123'),201)['user'];sql(f"UPDATE users SET role='{role}' WHERE id={u['id']}");return c,u['id']
 admin,aid=account('admin','admin');owner,oid=account('owner');worker,wid=account('worker','staff');other,xid=account('other')
 fixture=json.loads(Path(__file__).with_name('fixtures.json').read_text());cars=[]
 for n in range(3):

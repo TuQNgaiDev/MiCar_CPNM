@@ -6,8 +6,9 @@
   const root = document.getElementById("orders-workspace");
   root.hidden = false;
   if (!user || !["admin", "staff"].includes(user.role)) {
-    root.innerHTML =
-      '<div class="flow-empty">Vui lòng đăng nhập bằng tài khoản admin hoặc nhân viên.<br><br><a class="flow-button" href="login.html?redirect=manage.html">Đăng nhập</a></div>';
+    root.innerHTML = user
+      ? '<div class="flow-empty">Bạn đã đăng nhập nhưng không có quyền truy cập trang quản lý.<br><br><a class="flow-button" href="index.html">Về trang chủ</a></div>'
+      : '<div class="flow-empty">Vui lòng đăng nhập bằng tài khoản admin hoặc nhân viên.<br><br><a class="flow-button" href="login.html?redirect=manage.html">Đăng nhập</a></div>';
     return;
   }
   const admin = user.role === "admin";

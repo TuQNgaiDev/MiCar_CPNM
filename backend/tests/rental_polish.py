@@ -20,7 +20,7 @@ class Client:
   json.load(self.http.open(urllib.request.Request(BASE+'/api/index.php?action=logisticsPhoto',data=body,headers={'X-CSRF-Token':self.csrf,'Content-Type':'multipart/form-data; boundary='+boundary})))
 stamp=str(time.time_ns())
 def user(name,role):
- c=Client();u=c.call('register',dict(fullName='Polish '+name,email=name+stamp+'@example.com',phone='09'+str(time.time_ns())[-13:],password='Polishpass123'),201)['user'];sql(f"UPDATE users SET role='{role}' WHERE id={u['id']}");return c,u['id']
+ c=Client();u=c.call('register',dict(fullName='Polish '+name,email=name+stamp+'@example.com',phone='09'+str(time.time_ns()//1000000)[-8:],password='Polishpass123'),201)['user'];sql(f"UPDATE users SET role='{role}' WHERE id={u['id']}");return c,u['id']
 a,aid=user('admin','admin');o,oid=user('owner','customer');w,wid=user('worker','staff')
 sql("UPDATE bookings SET created_at=now() WHERE data->>'flowVersion'='2' AND status='confirmed'")
 v=json.loads(Path(__file__).with_name('fixtures.json').read_text());v['id']='polish-'+stamp;v['name']='Polish pricing';sql("INSERT INTO vehicles(id,data) VALUES('"+v['id']+"','"+json.dumps(v).replace("'","''")+"')")

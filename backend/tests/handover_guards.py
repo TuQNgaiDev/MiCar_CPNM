@@ -19,7 +19,7 @@ class Client:
 sql("UPDATE bookings SET created_at=now() WHERE data->>'flowVersion'='2' AND status='confirmed'")
 stamp=str(time.time_ns())
 def user(name,role):
- c=Client();u=c.call('register',dict(fullName='Guard '+name,email=name+stamp+'@example.com',phone='08'+str(time.time_ns())[-13:],password='GuardTestpass123'),201)['user'];sql(f"UPDATE users SET role='{role}' WHERE id={u['id']}");return c,str(u['id'])
+ c=Client();u=c.call('register',dict(fullName='Guard '+name,email=name+stamp+'@example.com',phone='08'+str(time.time_ns()//1000000)[-8:],password='GuardTestpass123'),201)['user'];sql(f"UPDATE users SET role='{role}' WHERE id={u['id']}");return c,str(u['id'])
 a,aid=user('admin','admin');o,oid=user('owner','customer');w,wid=user('staff','staff')
 v=json.loads(Path(__file__).with_name('fixtures.json').read_text());v['id']='guard-'+stamp;v['name']='Guard test vehicle';sql("INSERT INTO vehicles(id,data) VALUES('"+v['id']+"','"+json.dumps(v).replace("'","''")+"')")
 p=dict(carId=v['id'],pickupDate='2073-06-01',returnDate='2073-06-03',pickupTime='08:00',returnTime='20:00',renterName='Guard',renterPhone='0900000000',renterEmail='test@example.com',paymentMethod='VietQR')

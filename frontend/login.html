@@ -96,8 +96,8 @@
 
   <div id="site-footer"></div>
 
-  <script src="js/store.js?v=2ead656054f6"></script>
-  <script src="js/components.js?v=ec4f8f3989de"></script>
+  <script src="js/store.js?v=2a25e1cd1118"></script>
+  <script src="js/components.js?v=4926ac25a572"></script>
   <script>
     (async () => {
     await MiCar.initialize();
@@ -135,6 +135,7 @@
       const res = await MiCar.login(id, pw);
       if (!res.ok) {
         submit.disabled = false;
+        MiCar.showFieldErrors(e.target,res.errors,{identifier:'login-id',phone:'login-id'});
         errEl.textContent = res.message;
         errEl.classList.remove('hidden');
         return;
@@ -142,7 +143,7 @@
       errEl.classList.add('hidden');
       MiCar.showToast(`Xin chào, ${res.user.fullName}`);
       setTimeout(() => {
-        window.location.href = redirectTo;
+        window.location.href = ['admin','staff'].includes(res.user.role) ? 'manage.html' : redirectTo;
       }, 450);
     });
     togglePwBtn.disabled = false;
