@@ -383,12 +383,25 @@
 }
 .flow-money {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 16px 0;
+  gap: 12px;
+  padding: 12px 0 0;
   border-top: 1px solid #e3ebe6;
   margin-top: 16px;
   font-size: 14px;
+}
+.flow-money .flow-muted {
+  margin: 6px 0 0;
+}
+.flow-money > button {
+  flex-shrink: 0;
+  align-self: center;
+  height: 40px;
+  padding: 8px 14px;
+}
+.flow-panel:has(> .flow-money:last-child) {
+  padding-bottom: 16px;
 }
 .flow-main h1,
 .flow-main h2,
@@ -484,7 +497,11 @@
   }
   .flow-money {
     flex-direction: column;
-    gap: 8px;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .flow-money > button {
+    align-self: flex-start;
   }
 }
 
