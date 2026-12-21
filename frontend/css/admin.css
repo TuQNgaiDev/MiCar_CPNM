@@ -743,7 +743,7 @@ dialog::backdrop {
   display: flex;
   flex-wrap: wrap;
   gap: 16px 24px;
-  padding: 10px 0;
+  padding: 4px 0 0;
 }
 .admin .checkbox-row label {
   display: flex;
@@ -754,6 +754,9 @@ dialog::backdrop {
   width: 17px;
   height: 17px;
   accent-color: #10a352;
+}
+#vehicle-form-error:empty {
+  display: none;
 }
 #vehicle-form-error {
   color: #a53c2c;
