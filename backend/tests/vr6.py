@@ -41,8 +41,8 @@ order=owner.call('createRentalOrder',{'items':items,'requestKey':'request-'+STAM
 replay=owner.call('createRentalOrder',{'items':items,'requestKey':'request-'+STAMP});assert replay['replayed'] and len(replay['bookings'])==2
 owner.call('createRentalOrder',{'items':[items[0]],'requestKey':'request-'+STAMP},409)
 assert not other.call('logistics')['items'];check('VR6-01 atomic multi-vehicle order, same-owner scope and idempotent replay/mismatch')
-now=datetime.datetime.now().replace(second=0,microsecond=0)+datetime.timedelta(hours=1)
-def schedule(n=0):return {'scheduledStart':(now+datetime.timedelta(hours=n)).isoformat(timespec='minutes'),'scheduledEnd':(now+datetime.timedelta(hours=n+1)).isoformat(timespec='minutes')}
+now=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7))).replace(second=0,microsecond=0)+datetime.timedelta(hours=1)
+def schedule(n=0):return {'scheduledStart':(now+datetime.timedelta(hours=n)).strftime('%Y-%m-%dT%H:%M'),'scheduledEnd':(now+datetime.timedelta(hours=n+1)).strftime('%Y-%m-%dT%H:%M')}
 def plan(b,kind='DELIVERY',n=0,**extra):return {'operation':'plan','bookingId':b,'type':kind,'mode':'AT_ADDRESS','address':'Địa chỉ test','depotAddress':'Kho test','contactName':'Test','contactPhone':'0900000000','employeeId':wid,**schedule(n),**extra}
 admin.call('logistics',plan(b1),409)
 for b in bookings:admin.call('staffUpdate',{'id':b['id'],'operation':'confirm'})
