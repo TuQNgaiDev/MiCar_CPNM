@@ -227,32 +227,6 @@
             </div>
           </section>
 
-          <!-- Chủ xe -->
-          <section class="pb-6 border-b border-neutral-200">
-            <h2 class="text-lg font-bold text-neutral-900 mb-4">Chủ xe</h2>
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl border border-neutral-200 bg-white">
-              <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-full bg-neutral-900 text-white font-bold flex items-center justify-center shrink-0">
-                  ${esc(car.owner.avatar)}
-                </div>
-                <div>
-                  <p class="font-bold text-neutral-900">${esc(car.owner.name)}</p>
-                  <p class="text-xs text-neutral-500 mt-0.5">Đối tác từ ${esc(car.owner.joined)} • ${car.owner.completedTrips} chuyến hoàn thành</p>
-                </div>
-              </div>
-              <div class="flex items-center gap-6 text-sm">
-                <div>
-                  <p class="text-xs text-neutral-500">Tỉ lệ phản hồi</p>
-                  <p class="font-semibold text-neutral-900">${esc(car.owner.responseRate)}</p>
-                </div>
-                <div>
-                  <p class="text-xs text-neutral-500">Thời gian phản hồi</p>
-                  <p class="font-semibold text-neutral-900">${esc(car.owner.responseTime)}</p>
-                </div>
-              </div>
-            </div>
-          </section>
-
         </div>
 
         <!-- Right Sticky Booking Card -->
@@ -310,18 +284,6 @@
                 `
                   : `<p class="text-xs text-neutral-500">Xe này hiện chỉ hỗ trợ khách đến nhận trực tiếp.</p>`
               }
-            </div>
-
-            <!-- Promo Code -->
-            <div>
-              <label for="bk-promo" class="block text-xs font-semibold text-neutral-700 mb-1.5">Mã khuyến mãi</label>
-              <div class="flex gap-2">
-                <input id="bk-promo" type="text" placeholder="Nhập mã giảm giá" class="flex-1 h-9 px-3 rounded-lg border border-neutral-300 text-sm uppercase outline-none focus:border-[#10a352]" />
-                <button id="apply-promo-btn" type="button" class="h-9 px-3.5 rounded-lg border border-neutral-900 text-xs font-semibold hover:bg-neutral-900 hover:text-white transition-colors">
-                  Áp dụng
-                </button>
-              </div>
-              <p id="promo-feedback" class="text-xs mt-1.5 hidden"></p>
             </div>
 
             <!-- Breakdown -->
@@ -422,27 +384,6 @@
         bookingState.deliveryMode = r.value;
         recalc();
       });
-    });
-
-    document.getElementById('apply-promo-btn').addEventListener('click', async () => {
-      const code = document.getElementById('bk-promo').value.trim().toUpperCase();
-      const days = MiCar.calcRentalDays(bookingState.pickupDate, bookingState.returnDate);
-      const subtotal = car.pricePerDay * days;
-      const res = MiCar.validatePromo(code, subtotal, days);
-      const fb = document.getElementById('promo-feedback');
-      fb.classList.remove('hidden');
-      if (res.valid) {
-        bookingState.promoCode = res.code;
-        bookingState.promoDiscount = res.discount;
-        fb.className = 'text-xs mt-1.5 text-[#10a352] font-medium';
-        fb.textContent = res.message;
-      } else {
-        bookingState.promoCode = '';
-        bookingState.promoDiscount = 0;
-        fb.className = 'text-xs mt-1.5 text-red-600';
-        fb.textContent = res.message || 'Vui lòng nhập mã khuyến mãi.';
-      }
-      recalc();
     });
 
     document.getElementById('proceed-booking-btn').addEventListener('click', async () => {
