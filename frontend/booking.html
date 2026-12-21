@@ -229,14 +229,14 @@
           <section
             class="bg-white border border-neutral-200 rounded-xl p-5 sm:p-6"
           >
-            <h2 class="text-lg font-bold mb-3">Mã ưu đãi</h2>
+            <h2 class="text-lg font-bold mb-3">Mã ưu đãi / Voucher</h2>
             <div class="flex gap-2">
               <input
                 id="promo-code"
-                aria-label="Mã ưu đãi"
+                aria-label="Mã ưu đãi / Voucher"
                 maxlength="30"
                 class="min-w-0 flex-1 border rounded-lg px-3 py-2"
-                placeholder="Nhập mã ưu đãi"
+                placeholder="Nhập mã giảm giá"
               /><button
                 id="apply-promo"
                 type="button"
@@ -744,6 +744,11 @@
           });
 
         renderSummary();
+        const incomingCode = (params.get("code") || "").trim().toUpperCase();
+        if (incomingCode) {
+          document.getElementById("promo-code").value = incomingCode;
+          await document.getElementById("apply-promo").onclick();
+        }
       })().catch((error) => MiCar.showToast(error.message, "error"));
     </script>
   </body>

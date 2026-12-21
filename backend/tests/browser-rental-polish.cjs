@@ -88,9 +88,28 @@ if (BASE !== "http://127.0.0.1:8098")
     );
     await go(
       owner,
-      "booking.html?id=" + car + "&pickup=2068-06-01&return=2068-06-02",
+      "vehicle-detail.html?id=" + car + "&pickup=2068-06-01&return=2068-06-02",
     );
     await owner.waitForSelector("#apply-promo");
+    for (const width of [390, 1440]) {
+      await owner.setViewportSize({ width, height: 1000 });
+      assert.ok(await owner.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      assert.ok(await owner.locator("#promo-code").isVisible());
+    }
+    await owner.locator("#promo-code").fill("INVALID-VOUCHER");
+    await owner.locator("#apply-promo").click();
+    await owner.waitForFunction(() => document.querySelector("#promo-feedback").classList.contains("text-red-600"));
+    assert.ok(await owner.locator("#calc-discount-row").isHidden());
+    await owner.locator("#promo-code").fill(code.toLowerCase());
+    await owner.locator("#apply-promo").click();
+    await owner.waitForFunction(() => document.getElementById("promo-feedback").textContent.includes("Đã áp dụng"));
+    assert.equal(await owner.locator("#calc-total").innerText(), "180.000đ");
+    await owner.locator("#proceed-booking-btn").click();
+    await owner.waitForURL("**/booking.html?**");
+    await owner.waitForFunction(() => document.getElementById("promo-feedback").textContent.includes("Đã áp dụng"));
+    assert.equal(await owner.locator("#promo-code").inputValue(), code);
+    assert.ok(new URL(owner.url()).searchParams.get("code") === code);
+    console.log("PASS UI detail voucher visible on mobile/desktop, invalid rejection, server discount and automatic transfer to checkout.");
     assert.equal(await owner.locator("#renter-gplx,#renter-cccd").count(), 0);
     assert.ok(
       await owner.locator('a[href="policies.html"][target="_blank"]').count(),
