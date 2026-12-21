@@ -76,7 +76,7 @@ Website nhóm: https://micar.tuqngaidev.site . Merge/push vào main sẽ chạy 
 
 ## Module trọng tâm: giao và thu hồi xe (VR6)
 
-Vào [Giao nhận xe](https://micar.tuqngaidev.site/logistics.html) để điều phối, lập biên bản và xác nhận; khách có thể đặt nhiều xe qua rent-multiple.html. Đặc tả, ma trận US01–US14 và hướng dẫn demo ở [VR6-Giao-nhan.md](doct/VR6-Giao-nhan.md). Schema bổ sung ở backend/database/logistics.sql; nghiệp vụ ở backend/app/logistics.php; giao diện ở frontend/js/logistics.js. Không thêm framework.
+Admin và nhân viên xử lý đơn, phân công, biên bản và xác nhận tại [Dashboard](https://micar.tuqngaidev.site/manage.html). Khách đặt từng xe và theo dõi trong Đơn của tôi → Chi tiết trạng thái. Hướng dẫn hiện hành ở [Luong-demo-tinh-gon.md](doct/Luong-demo-tinh-gon.md); tài liệu VR6 cũ được giữ để tra cứu lịch sử.
 
 ## Luồng demo tinh gọn hiện hành
 

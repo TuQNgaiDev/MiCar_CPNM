@@ -63,3 +63,7 @@ Không còn trang điều phối độc lập. Nhân viên chỉ thấy Công vi
 ## Phân loại phương tiện
 
 Xe có `vehicleType`: `car` (Ô tô) hoặc `motorbike` (Xe máy), lưu trong dữ liệu JSONB hiện tại. Xe cũ thiếu trường này được đọc là Ô tô; không sửa lịch sử đơn. Dashboard Xe cho thuê có bộ lọc và trường phân loại khi thêm/sửa. Xe máy có kiểu Xe tay ga/Xe số/Xe côn tay, lựa chọn truyền động Tay ga/Số/Côn tay và 2 chỗ; backend kiểm tra theo nhóm. Trang thuê xe lọc theo phân loại (hỗ trợ URL `vehicles.html?vehicleType=motorbike`), thẻ/chi tiết xe và danh sách đơn hiển thị nhóm xe. Luồng đặt thuê, phân công, ảnh, biên bản giao trả dùng chung. Không tự thêm xe mẫu trên VPS.
+
+## Bỏ thuê xe nhóm
+
+Đã bỏ liên kết và biểu mẫu thuê nhiều xe khỏi giao diện khách. Mỗi lần đặt thuê chọn một xe theo luồng hiện hành. Link `rent-multiple.html` cũ chuyển về danh sách xe; giữ dữ liệu các đơn đã tạo trước đó.
