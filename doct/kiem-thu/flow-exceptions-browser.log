@@ -1,5 +1,0 @@
-PASS UI pending cancellation, confirmed request/reject/approve, demo refund and responsive admin decision.
-PASS UI employee availability toggle in existing account dashboard.
-PASS UI warns before discarding report, cancel retains input, accept discards without autosave; booking note visible.
-PASS UI itemized cleaning/damage/km fees, customer confirmation and collection; connection failure has retry feedback.
-PASS UI return edit/withdraw, assigned reschedule/rejection, failed pickup retry retains address, report/receipt/depot and unassigned admin settlement; no JS errors.

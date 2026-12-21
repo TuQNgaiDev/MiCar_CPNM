@@ -1,9 +1,0 @@
-PASS EX-01 pending cancellation, reason/ownership validation and QR blocked after cancellation.
-PASS EX-02 request/reject/approve cancellation, task cancellation, dispatch freeze and idempotent audited refund.
-PASS EX-03 cancellation cannot bypass delivery-start restriction through legacy API.
-PASS EX-04 owner edit/withdraw, immutable processed requests, assigned-return change approval and start blocked while awaiting decision.
-PASS EX-05 failed pickup retry preserves approved address/time/mode/contact/depot and rejects duplicate active retry.
-PASS EX-06 unassigned admin balance collection, actor audit, single payment and automatic completion.
-PASS EX-07 employee inactive excluded, admin-only audited toggle and busy-worker protection.
-PASS EX-08 concurrent cancellation/start serialized with one accepted operation and no contradictory state.
-PASS EX-09 concurrent return edit/approval rejects stale versions; withdrawn/stale requests cannot create an unintended pickup.

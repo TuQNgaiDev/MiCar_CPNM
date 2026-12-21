@@ -2,6 +2,9 @@
 function documentsAction(): void
 {
     $user = requireUser();
+    if (!in_array($_SERVER["REQUEST_METHOD"], ["GET", "POST"], true)) {
+        fail("Phương thức không hỗ trợ.", 405);
+    }
     $directory = dirname(__DIR__) . "/storage/documents";
     if ($_SERVER["REQUEST_METHOD"] === "GET") {
         $owner = (string) ($_GET["userId"] ?? $user["id"]);

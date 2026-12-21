@@ -1,4 +1,0 @@
-PASS UI stepper waits for transfer confirmation; payment action has no demo suffix.
-PASS UI assigned label retains seven steps; future start unavailable, valid start and customer handover work.
-PASS UI overdue admin ETA form saves and reloads its value on mobile/desktop without confirming physical receipt.
-PASS UI return address switches immediately and preserves customer address; explicit condition, customer/staff receipt and automatic store history correct.

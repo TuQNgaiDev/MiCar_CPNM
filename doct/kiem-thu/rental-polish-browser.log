@@ -1,3 +1,0 @@
-PASS UI detail voucher visible on mobile/desktop, invalid rejection, server discount and automatic transfer to checkout.
-PASS UI admin promotion create/description, apply/clear/reapply, stale-price consent, correct booking discount, no GPLX inputs and readable policies.
-PASS UI promotion deactivate, empty promotions hidden, original home structure, valid guide/policy, mobile pagination minimum target size and last/previous page.

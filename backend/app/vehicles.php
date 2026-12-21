@@ -363,11 +363,11 @@ function createVehicle(array $data, bool $update = false): void
 function uploadVehiclePhoto(): void
 {
     requireAdmin();
-    if (!hash_equals($_SESSION["csrf"], $_SERVER["HTTP_X_CSRF_TOKEN"] ?? "")) {
-        fail("Phiên làm việc không hợp lệ.", 403);
-    }
     if ($_SERVER["REQUEST_METHOD"] !== "POST") {
         fail("Phương thức không hỗ trợ.", 405);
+    }
+    if (!hash_equals($_SESSION["csrf"], $_SERVER["HTTP_X_CSRF_TOKEN"] ?? "")) {
+        fail("Phiên làm việc không hợp lệ.", 403);
     }
     $file = $_FILES["photo"] ?? null;
     if (

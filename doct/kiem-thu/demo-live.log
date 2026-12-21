@@ -1,5 +1,0 @@
-PASS Actions 50729697078: PHP 8.4/PostgreSQL 16, 75 unit tests, 13 VR6 groups and 7 simplified demo groups.
-PASS live reserved Admin/Staff HTTPS logins, own workspaces and customer menus at 390/768/1440px.
-PASS dedicated micar cron observed executing at 2026-12-21 11:42:01 +07; no dispatcher errors.
-PASS backup archive verified; existing booking status counts preserved; no live fixture orders/evidence/money.
-PASS anonymous flow API 401, pages HTTP 200 and SieuSub site HTTP 200/services active.

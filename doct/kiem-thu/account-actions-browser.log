@@ -1,5 +1,0 @@
-PASS login offline feedback/retry and single login/registration request on repeated submit.
-PASS account empty documents have no broken links/verification, self role/password actions unavailable and modal responsive.
-PASS account cancel preserves role, network error is next to action, retry works and duplicate submits send one request.
-PASS password wrong-admin error/retry, new login, previous session revoked, valid evidence links and verification with optional blank note.
-PASS customer profile inline offline feedback/retry and profile/password duplicate-submit guards; no JS errors.

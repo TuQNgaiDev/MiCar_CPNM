@@ -1,7 +1,0 @@
-PASS 12 screen/dialog states x 3 widths (390,768,1440): shell widths, horizontal positions, fonts and colors preserved; no horizontal overflow.
-PASS empty feedback no longer occupies spacing in the checked forms.
-PASS modal close/save and checkout voucher controls measure 40px (lightbox measured during native open animation within 0.2px).
-PASS CSS diff contains no color/font/border/layout-column/position changes.
-PASS browser-account-actions.cjs: 5 groups, real local form/button actions and no JS errors.
-PASS browser-rental-polish.cjs: 3 groups, voucher, checkout and responsive controls.
-PASS browser-flow-exceptions.cjs: 5 groups, employee/admin/customer delivery and return actions.

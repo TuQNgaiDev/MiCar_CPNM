@@ -15,8 +15,8 @@ tar -xzf - --no-same-owner -C "$release"
 find "$release" -type d -exec chmod 755 {} +
 find "$release" -type f -exec chmod 644 {} +
 cd "$release"
-find backend frontend/api -name '*.php' -print0 | xargs -0 -n1 php -l > "$base/shared/php-lint.log"
-php backend/tests/unit.php > "$base/shared/unit-test.log"
+find backend frontend/api Unit_Test -name '*.php' -print0 | xargs -0 -n1 php -l > "$base/shared/php-lint.log"
+php Unit_Test/DonViQuyTacNghiepVu.php > "$base/shared/unit-test.log"
 ln -s "$base/shared/.env" .env
 ln -s "$base/shared/storage" backend/storage
 ln -s "$base/shared/uploads" frontend/uploads

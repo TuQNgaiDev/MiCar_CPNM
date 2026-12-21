@@ -1,4 +1,0 @@
-PASS POLISH-01 delivery-flow polling expires holds without bootstrap or navigation.
-PASS POLISH-02 promotion description/discount, public catalog, disabled codes and admin authorization.
-PASS POLISH-03 full excess km/hours, dirty/damage fees, customer revision, fixed receipt time, paid rental preserved, single surcharge and settlement gating.
-PASS POLISH-04 fee terms snapshot is server controlled; pre-policy orders retain agreed amounts.

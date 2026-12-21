@@ -1,0 +1,398 @@
+MiCar — Nhật ký nghiệm thu local
+Thời gian kết thúc UTC: 2026-12-21T20:22:34.181651+00:00
+27 suite đạt; 0 lỗi. Sáu bài lịch sử SKIP, không tính đạt.
+Mỗi phần dưới lấy từ log của lần chạy cuối thành công cho suite tương ứng.
+Các suite hồi quy có thể lặp nhóm chung do import.
+
+================================================================
+DonViQuyTacNghiepVu — PASS
+PASS UT-PRICE-01 two calendar days
+PASS UT-PRICE-02 same day minimum one
+PASS UT-PRICE-03 reject equal times
+PASS UT-PRICE-04 reject reverse dates
+PASS UT-PRICE-05 subtotal
+PASS UT-PRICE-06 delivery insurance discount
+PASS UT-PRICE-07 deposit thirty percent
+PASS UT-PRICE-08 integer rounding
+PASS UT-PRICE-09 discount cannot exceed rental subtotal
+PASS UT-PRICE-10 reject negative fee
+PASS UT-PRICE-11 reject zero rental days
+PASS UT-PROMO-01 cap
+PASS UT-PROMO-02 zero means unlimited cap
+PASS UT-PROMO-03 fixed amount clamped to subtotal
+PASS UT-PROMO-04 minimum days boundary
+PASS UT-PROMO-05 final valid second
+PASS UT-PROMO-06 first expired second
+PASS UT-PROMO-07 disabled
+PASS UT-PROMO-08 conflicting types
+PASS UT-PROMO-09 invalid calendar date
+PASS UT-REFUND-604801
+PASS UT-REFUND-604800
+PASS UT-REFUND-604799
+PASS UT-REFUND-172801
+PASS UT-REFUND-172800
+PASS UT-REFUND-172799
+PASS UT-REFUND-0
+PASS UT-REFUND--1
+PASS UT-REFUND-full-paid-before-seven-days
+PASS UT-REFUND-full-paid-under-48h
+PASS UT-REFUND-retained-deposit
+PASS UT-REFUND-unpaid
+PASS UT-REFUND-invalid-negative
+PASS UT-QUOTE-01 same accepted quote
+PASS UT-QUOTE-02 changed amount requires consent
+PASS UT-QUOTE-03 missing consent
+PASS UT-QUOTE-04 wrong deposit
+PASS UT-QUOTE-05 decimal amount rejected
+PASS UT-STATE-01 normal completion
+PASS UT-STATE-02 missing receipt
+PASS UT-STATE-03 incomplete payment
+PASS UT-STATE-04 incomplete delivery
+PASS UT-STATE-05 handover before delivery
+PASS UT-STATE-06 pickup handover
+PASS UT-STATE-07 wrong source state
+PASS UT-STATE-08 unknown transition
+PASS UT-VERIFY-01 missing identity numbers
+PASS UT-VERIFY-02 missing photo
+PASS UT-VERIFY-03 complete manual review inputs
+PASS UT-HOLD-01 14m59s active
+PASS UT-HOLD-02 exactly fifteen minutes expired
+PASS UT-HOLD-03 15m01s expired
+PASS UT-VR6-01 valid inspection
+PASS UT-VR6-02 zero odometer
+PASS UT-VR6-03 negative odometer
+PASS UT-VR6-04 excessive precision
+PASS UT-VR6-05 fuel zero
+PASS UT-VR6-06 fuel hundred
+PASS UT-VR6-07 fuel above hundred
+PASS UT-VR6-08 fractional fuel
+PASS UT-VR6-09 blank condition
+PASS UT-VR6-10 missing accessories
+PASS UT-VR6-11 missing damage note
+PASS UT-VR6-12 excessive note
+PASS UT-VR6-13 valid schedule timezone
+PASS UT-VR6-14 reversed schedule
+PASS UT-VR6-15 equal schedule
+PASS UT-VR6-16 invalid calendar date
+PASS UT-VR6-17 schedule missing
+PASS UT-VR6-18 no vehicles
+PASS UT-VR6-19 not delivered
+PASS UT-VR6-20 partial delivery
+PASS UT-VR6-21 full delivery
+PASS UT-VR6-22 received not at depot
+PASS UT-VR6-23 all at depot
+PASS UT-FEE-KM-500
+PASS UT-FEE-KM-509.9
+PASS UT-FEE-KM-510
+PASS UT-FEE-KM-512
+PASS UT-FEE-TIME-120
+PASS UT-FEE-TIME-121
+PASS UT-FEE-TIME-130
+PASS UT-FEE-TIME-179
+PASS UT-FEE-TIME-180
+PASS UT-FEE-total-512km-3h
+PASS UT-FEE-two-day-quota
+PASS UT-FEE-no-negative-distance
+PASS UT-ACCOUNT-name-spaces
+PASS UT-ACCOUNT-name-blank
+PASS UT-ACCOUNT-name-unicode-blank
+PASS UT-ACCOUNT-phone-0909 123 456
+PASS UT-ACCOUNT-phone-+84 909 123 456
+PASS UT-ACCOUNT-phone-84909123456
+PASS UT-ACCOUNT-phone-0909123456
+PASS UT-ACCOUNT-invalid-phone-0006938755
+PASS UT-ACCOUNT-invalid-phone-1234567890
+PASS UT-ACCOUNT-invalid-phone-090123
+PASS UT-ACCOUNT-invalid-phone-09091234567890
+PASS UT-ACCOUNT-invalid-phone-abc0909123456
+PASS UT-ACCOUNT-date-optional
+PASS UT-ACCOUNT-date-today
+PASS UT-ACCOUNT-date-future
+PASS UT-ACCOUNT-date-invalid
+PASS UT-ACCOUNT-date-leap
+PASS UT-SUMMARY-pending-extra
+PASS UT-SUMMARY-pending-not-double-counted
+PASS UT-SUMMARY-approved-extra
+PASS UT-SUMMARY-settled
+PASS UT-SUMMARY-cancelled-no-collect
+PASS UT-SUMMARY-refund-due
+PASS UT-SUMMARY-expired-no-collect
+PASS UT-24H-24
+PASS UT-24H-26
+PASS UT-24H-48
+PASS UT-24H-50
+PASS UT-24H-12
+PASS UT-FUEL-car-30
+PASS UT-FUEL-car-31
+PASS UT-FUEL-car-40
+PASS UT-FUEL-car-0
+PASS UT-FUEL-motorbike
+PASS UT-SERVICE-21:59
+PASS UT-SERVICE-22:00
+PASS UT-SERVICE-04:59
+PASS UT-SERVICE-05:00
+PASS UT-SERVICE-store-night
+PASS UT-LATE-26h
+PASS UT-LATE-2h-no-old-grace
+RESULT passed=128 failed=0
+
+================================================================
+ApiNghiepVuGiaoNhanVR6 — PASS
+Database ready.
+INSERT 0 1
+PASS VR6-01 atomic multi-vehicle order, same-owner scope and idempotent replay/mismatch
+PASS VR6-02 schedule collisions, interval boundary, assignment, signed contract/readiness, no skipped state or legacy bypass
+PASS VR6-03 inspection/photo prerequisites, private files, two identities, immutable first-confirmation snapshot and terminal audit history
+PASS VR6-04 failure with reason, separate retry, preserved attempts and partial/delivered progress
+PASS VR6-11 customer can select all vehicles for a return request; rejection retains reasons/history
+PASS VR6-05 early partial return, odometer comparison, RECEIVED/depot separation, condition and independent financial settlement
+PASS VR6-06 repeatable authorized result API and evidence retained after settlement
+PASS VR6-07 depot inspection/maintenance blocks new rentals until cleared
+PASS VR6-08 concurrent overlapping assignments: one accepted, one rejected
+PASS VR6-09 atomic rollback on conflicting reservation, no partial group
+PASS VR6-10 busy employee cannot be disabled/demoted
+PASS VR6-12 DB guards: wrong signer/employee, fuel, timestamps, photo cap, frozen evidence and terminal tasks
+PASS VR6-13 overdue excludes a vehicle already received from customer, even before depot completion
+
+================================================================
+ApiLuongGiaoNhan — PASS
+Database ready.
+INSERT 0 1
+PASS FLOW-01 demo confirmation idempotent, deposit recorded once, fixed schedule/address created automatically.
+PASS FLOW-02 one staff submit, customer revision preserves prior snapshot, customer confirm automatically completes delivery.
+PASS FLOW-03 customer return and store receipt without extra completion button; settlement automatic when balance collected once.
+PASS FLOW-04 automatic dispatch after 60 minutes, no assignment at 59, no duplicate or overlapping forced assignment.
+PASS FLOW-05 expired holds cannot be resurrected by payment button.
+PASS FLOW-06 collect at delivery or return, read-only report locks, address pickup/depot separation, auto-close and maintenance guards.
+PASS FLOW-07 simultaneous payment clicks create exactly one confirmation, deposit and scheduled task.
+
+================================================================
+ApiPhanLoaiXe — PASS
+Database ready.
+INSERT 0 1
+PASS car default, motorcycle create/edit/retain type, 3 bike styles, reject invalid type/seats/body/transmission, role protection, public catalog and motorcycle quote/booking.
+
+================================================================
+ApiNgoaiLeGiaoNhan — PASS
+Database ready.
+INSERT 0 1
+PASS EX-01 pending cancellation, reason/ownership validation and QR blocked after cancellation.
+PASS EX-02 request/reject/approve cancellation, task cancellation, dispatch freeze and idempotent audited refund.
+PASS EX-03 cancellation cannot bypass delivery-start restriction through legacy API.
+PASS EX-04 owner edit/withdraw, immutable processed requests, assigned-return change approval and start blocked while awaiting decision.
+PASS EX-05 failed pickup retry preserves approved address/time/mode/contact/depot and rejects duplicate active retry.
+PASS EX-06 unassigned admin balance collection, actor audit, single payment and automatic completion.
+PASS EX-07 employee inactive excluded, admin-only audited toggle and busy-worker protection.
+PASS EX-08 concurrent cancellation/start serialized with one accepted operation and no contradictory state.
+PASS EX-09 concurrent return edit/approval rejects stale versions; withdrawn/stale requests cannot create an unintended pickup.
+
+================================================================
+ApiDatXeVaPhuPhi — PASS
+Database ready.
+INSERT 0 1
+PASS POLISH-01 delivery-flow polling expires holds without bootstrap or navigation.
+PASS POLISH-02 promotion description/discount, public catalog, disabled codes and admin authorization.
+PASS POLISH-03 full excess km/hours, dirty/damage fees, customer revision, fixed receipt time, paid rental preserved, single surcharge and settlement gating.
+PASS POLISH-04 fee terms snapshot is server controlled; pre-policy orders retain agreed amounts.
+
+================================================================
+ApiDieuKienGiaoNhan — PASS
+Database ready.
+INSERT 0 1
+PASS GUARD-01 future delivery rejected without changing task/booking.
+PASS GUARD-02 overdue without an approved recovery blocks future quotes/creation; existing next order warned and physical start blocked.
+PASS GUARD-03 authoritative store/custom addresses, approved early-return schedule, pre-schedule pickup rejected, future bookings allowed after approved ETA.
+PASS GUARD-04 explicit condition required; review state blocks re-rental until admin clears; customer/staff/system provenance retained; settlement only after physical return and balance.
+
+================================================================
+ApiChucNangCoBan — PASS
+Database ready.
+INSERT 0 1
+PASS BASIC-01 account whitespace/future/invalid dates rejected, Vietnamese phone canonicalization and +84 login consistent.
+PASS BASIC-02 Vietnamese field-specific errors, availability interval and final booking guard share held-calendar data.
+PASS BASIC-03 financial totals derive from ledger, owner isolation and admin API authorization maintained.
+
+================================================================
+ApiChinhSachThueV2 — PASS
+Database ready.
+INSERT 0 1
+PASS POLICY-V2 car: 26h quote, night booking/return guard, versioned price/fuel, 26h late + full 40-point fuel loss, customer approval and settlement.
+PASS POLICY-V2 motorbike: 26h quote, night booking/return guard, versioned price/fuel, 26h late + full 40-point fuel loss, customer approval and settlement.
+
+================================================================
+ApiHopDongVaTaiAnh — PASS
+Database ready.
+INSERT 0 1
+PASS HTTP-01 invalid/missing CSRF, malformed/array/oversized JSON, unsupported methods and unknown route rejected without profile changes.
+PASS HTTP-02 document and vehicle images accept 5MiB, reject 5MiB+1/fake content, preserve prior files and enforce roles.
+PASS HTTP-03 current 26h quote/deposit30%, single payment, report photo 5MiB boundary, private access and frozen evidence.
+
+================================================================
+ApiTichHopHeThong — PASS
+Database ready.
+INSERT 0 1
+PASS registration, server pricing, conflict, ownership, cancellation, expiry, profile privilege protection, staff authorization, review eligibility, logout.
+PASS staff lifecycle, duplicate deposit protection, completed-trip review, duplicate review rejection, contact persistence.
+PASS confirmed cancellation request, manual refund, duplicate refund protection.
+PASS three roles, admin-only APIs, assignment ownership, duplicate acceptance, staff cancellation denial, customer receipt and last self-role protection.
+PASS admin assignment, reassignment and revoked worker access.
+
+================================================================
+ApiHoiQuyNghiepVu — PASS
+Database ready.
+INSERT 0 1
+PASS registration, server pricing, conflict, ownership, cancellation, expiry, profile privilege protection, staff authorization, review eligibility, logout.
+PASS staff lifecycle, duplicate deposit protection, completed-trip review, duplicate review rejection, contact persistence.
+PASS confirmed cancellation request, manual refund, duplicate refund protection.
+PASS three roles, admin-only APIs, assignment ownership, duplicate acceptance, staff cancellation denial, customer receipt and last self-role protection.
+PASS admin assignment, reassignment and revoked worker access.
+PASS REG-01 full prepayment refund includes balance and deposit.
+PASS REG-02 stale price rejected, updated quote must be accepted.
+PASS REG-03 delivery, handover, customer receipt and settlement guards.
+PASS REG-04 identity numbers and both document photos required.
+PASS REG-05 new cancellation request clears the previous response.
+PASS REG-06 refund tier uses request time and cancellation reasons remain in history.
+
+================================================================
+ApiXuLyDongThoi — PASS
+Database ready.
+INSERT 0 1
+PASS six simultaneous sessions: one reservation, five conflicts.
+
+================================================================
+ApiAnhTinhTrangXe — PASS
+Database ready.
+INSERT 0 1
+PASS registration, server pricing, conflict, ownership, cancellation, expiry, profile privilege protection, staff authorization, review eligibility, logout.
+PASS staff lifecycle, duplicate deposit protection, completed-trip review, duplicate review rejection, contact persistence.
+PASS confirmed cancellation request, manual refund, duplicate refund protection.
+PASS three roles, admin-only APIs, assignment ownership, duplicate acceptance, staff cancellation denial, customer receipt and last self-role protection.
+PASS admin assignment, reassignment and revoked worker access.
+PASS private evidence, owner read-only, assigned staff upload, stage guards, invalid image rejection, 10-photo cap, metadata persistence and append-only completed-trip evidence.
+
+================================================================
+ApiNoiDungVaQuanLyXe — PASS
+Database ready.
+INSERT 0 1
+PASS registration, server pricing, conflict, ownership, cancellation, expiry, profile privilege protection, staff authorization, review eligibility, logout.
+PASS staff lifecycle, duplicate deposit protection, completed-trip review, duplicate review rejection, contact persistence.
+PASS confirmed cancellation request, manual refund, duplicate refund protection.
+PASS three roles, admin-only APIs, assignment ownership, duplicate acceptance, staff cancellation denial, customer receipt and last self-role protection.
+PASS admin assignment, reassignment and revoked worker access.
+PASS content settings round-trip, FAQ validation, role protection, local photo upload, vehicle create/edit/archive and computed statistics.
+PASS support ticket ownership/private notes, customer-visible reply, cancellation rejection and authorized booking history.
+PASS administrator reauthentication for reset, old-password rejection and session revocation after password reset/change.
+PASS backend promotion lookup, minimum days, discount cap and disabled-code rejection.
+PASS unlimited discount cap matches frontend preview and conflicting discount types are rejected.
+
+================================================================
+ApiThanhToanVaBienBan — PASS
+Database ready.
+INSERT 0 1
+PASS registration, server pricing, conflict, ownership, cancellation, expiry, profile privilege protection, staff authorization, review eligibility, logout.
+PASS staff lifecycle, duplicate deposit protection, completed-trip review, duplicate review rejection, contact persistence.
+PASS confirmed cancellation request, manual refund, duplicate refund protection.
+PASS three roles, admin-only APIs, assignment ownership, duplicate acceptance, staff cancellation denial, customer receipt and last self-role protection.
+PASS admin assignment, reassignment and revoked worker access.
+PASS payment recipient/content, ownership, idempotency, no auto-confirmation and no hold extension.
+PASS staff manual confirmation and rejection of reports after confirmation.
+PASS expired payment reports rejected.
+
+================================================================
+GiaoDienThaoTacTaiKhoan — PASS
+Database ready.
+INSERT 0 1
+PASS login offline feedback/retry and single login/registration request on repeated submit.
+PASS account empty documents have no broken links/verification, self role/password actions unavailable and modal responsive.
+PASS account cancel preserves role, network error is next to action, retry works and duplicate submits send one request.
+PASS password wrong-admin error/retry, new login, previous session revoked, valid evidence links and verification with optional blank note.
+PASS customer profile inline offline feedback/retry and profile/password duplicate-submit guards; no JS errors.
+
+================================================================
+GiaoDienChucNangCoBan — PASS
+Database ready.
+INSERT 0 1
+PASS UI admin/staff login directly to dashboard; customer default and forbidden-page behavior correct.
+PASS UI blank name/future birthday feedback, +84 profile normalization, account heading and non-duplicated vehicle labels.
+PASS UI held dates block Choose Rent immediately; rapid date changes use newest result; offline calendar blocks and retries safely.
+PASS UI money ledger excludes unapproved fees, correct settlement and PDF print with two private-photo reports; unauthorized customer sees no data.
+
+================================================================
+GiaoDienLuongGiaoNhan — PASS
+Database ready.
+INSERT 0 1
+PASS browser demo QR click confirms order; coordinator selects only employee using order schedule/address.
+PASS browser staff submit, customer requests revision, immutable old report and automatic delivery completion.
+PASS browser return request, pickup, customer receipt, depot completion, automatic financial close and responsive 390/768/1440px.
+
+================================================================
+GiaoDienNgoaiLeGiaoNhan — PASS
+Database ready.
+INSERT 0 1
+PASS UI pending cancellation, confirmed request/reject/approve, demo refund and responsive admin decision.
+PASS UI employee availability toggle in existing account dashboard.
+PASS UI warns before discarding report, cancel retains input, accept discards without autosave; booking note visible.
+PASS UI itemized cleaning/damage/km fees, customer confirmation and collection; connection failure has retry feedback.
+PASS UI return edit/withdraw, assigned reschedule/rejection, failed pickup retry retains address, report/receipt/depot and unassigned admin settlement; no JS errors.
+
+================================================================
+GiaoDienDieuKienGiaoNhan — PASS
+Database ready.
+INSERT 0 1
+PASS UI stepper waits for transfer confirmation; payment action has no demo suffix.
+PASS UI assigned label retains seven steps; future start unavailable, valid start and customer handover work.
+PASS UI overdue admin ETA form saves and reloads its value on mobile/desktop without confirming physical receipt.
+PASS UI return address switches immediately and preserves customer address; explicit condition, customer/staff receipt and automatic store history correct.
+
+================================================================
+GiaoDienChinhSachThueV2 — PASS
+Database ready.
+INSERT 0 1
+PASS UI 26h quote/checkout=1 day+2h, night delivery blocked, store flow v2, 80-to-40 fuel charge 800k, customer approval, ledger settlement and printable summary at 390/1440.
+
+================================================================
+GiaoDienDatXeVaPhuPhi — PASS
+Database ready.
+INSERT 0 1
+PASS UI detail voucher visible on mobile/desktop, invalid rejection, server discount and automatic transfer to checkout.
+PASS UI admin promotion create/description, apply/clear/reapply, stale-price consent, correct booking discount, no GPLX inputs and readable policies.
+PASS UI promotion deactivate, empty promotions hidden, original home structure, valid guide/policy, mobile pagination minimum target size and last/previous page.
+
+================================================================
+GiaoDienPhanLoaiXe — PASS
+Database ready.
+INSERT 0 1
+PASS car default, motorcycle create/edit/retain type, 3 bike styles, reject invalid type/seats/body/transmission, role protection, public catalog and motorcycle quote/booking.
+PASS motorcycle edit/type-dependent fields, admin category filter, public type/deep link/filter and motorcycle detail; 390/768/1440px, no JS errors.
+
+================================================================
+GiaoDienTienDoDonCu — PASS
+Database ready.
+INSERT 0 1
+PASS single dashboard: orders/vehicles/accounts navigation, detail/back, old staff link redirect, employee menu, unauthorized customer and mobile labels.
+PASS legacy ongoing/delivering/completed progress on customer + staff; recorded timestamps only; thumbnails + broken/missing fallback on both lists; 390/768/1440px; no mutations or JS errors.
+
+================================================================
+GiaoDienTuongThichDuLieuCu — PASS
+Database ready.
+INSERT 0 1
+PASS legacy ongoing booking can still be received and closed without fabricated VR6 evidence.
+
+================================================================
+GiaoDienKhungTrang — PASS
+Database ready.
+INSERT 0 1
+PASS guest shells 390/768/1440px, unified dashboard orders/vehicles/accounts/promotions, profile, and old-route redirects.
+
+LichSuGiaoDienAnhTinhTrangXe — SKIP
+SKIP historical UI journey; see Unit_Test/README.md.
+LichSuGiaoDienGiaoNhanVR6 — SKIP
+SKIP historical UI test; use current demo-flow and exception browser suites.
+LichSuGiaoDienLuongThueXe — SKIP
+SKIP historical UI journey; see Unit_Test/README.md.
+LichSuGiaoDienLuuGiayTo — SKIP
+SKIP historical UI journey; see Unit_Test/README.md.
+LichSuGiaoDienThanhToan — SKIP
+SKIP historical UI journey; see Unit_Test/README.md.
+LichSuGiaoDienXacNhanGia — SKIP
+SKIP historical UI test; use current demo-flow and exception browser suites.

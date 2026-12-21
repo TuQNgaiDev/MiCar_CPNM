@@ -1,2 +1,0 @@
-PASS motorcycle edit/type-dependent fields, admin category filter, public type/deep link/filter and motorcycle detail; 390/768/1440px, no JS errors.
-PASS car default, motorcycle create/edit/retain type, 3 bike styles, reject invalid type/seats/body/transmission, role protection, public catalog and motorcycle quote/booking.

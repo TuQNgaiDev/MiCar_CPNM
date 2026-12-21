@@ -1,0 +1,43 @@
+{
+  "id": "vios-2023",
+  "name": "Toyota Vios 1.5G",
+  "brand": "Toyota",
+  "bodyType": "Sedan",
+  "year": 2025,
+  "seats": 5,
+  "transmission": "Tự động",
+  "fuel": "Xăng",
+  "consumption": "5,9 lít/100 km",
+  "pricePerDay": 680000,
+  "originalPrice": 680000,
+  "discountTag": "",
+  "cityId": "hn",
+  "city": "Hà Nội",
+  "district": "Cầu Giấy",
+  "address": "123 Xuân Thủy, Cầu Giấy, Hà Nội",
+  "active": true,
+  "delivery": true,
+  "deliveryFee": 80000,
+  "noDeposit": false,
+  "instantBook": false,
+  "kmLimit": 300,
+  "overKmFee": 3000,
+  "overTimeFee": 70000,
+  "cleaningFee": 100000,
+  "images": [
+    "http://127.0.0.1:8098/assets/car-placeholder.svg"
+  ],
+  "features": [],
+  "description": "Toyota Vios số tự động, 5 chỗ, phù hợp đi lại trong thành phố và du lịch gia đình.",
+  "owner": {
+    "name": "MiCar Hà Nội",
+    "avatar": "MC",
+    "joined": "2026",
+    "completedTrips": 0,
+    "responseRate": "",
+    "responseTime": ""
+  },
+  "rating": 0,
+  "trips": 0,
+  "reviews": []
+}

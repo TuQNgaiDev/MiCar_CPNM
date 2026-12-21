@@ -1,0 +1,225 @@
+{
+  "at": "2026-12-21T20:22:34.181651+00:00",
+  "environment": "Local isolated source copy and temporary PostgreSQL; each suite starts with fresh database/storage",
+  "selected": [
+    "ApiNghiepVuGiaoNhanVR6",
+    "ApiLuongGiaoNhan",
+    "ApiPhanLoaiXe",
+    "ApiNgoaiLeGiaoNhan",
+    "ApiDatXeVaPhuPhi",
+    "ApiDieuKienGiaoNhan",
+    "ApiChucNangCoBan",
+    "ApiChinhSachThueV2",
+    "ApiHopDongVaTaiAnh",
+    "ApiTichHopHeThong",
+    "ApiHoiQuyNghiepVu",
+    "ApiXuLyDongThoi",
+    "ApiAnhTinhTrangXe",
+    "ApiNoiDungVaQuanLyXe",
+    "ApiThanhToanVaBienBan",
+    "GiaoDienThaoTacTaiKhoan",
+    "GiaoDienChucNangCoBan",
+    "GiaoDienLuongGiaoNhan",
+    "GiaoDienNgoaiLeGiaoNhan",
+    "GiaoDienDieuKienGiaoNhan",
+    "GiaoDienChinhSachThueV2",
+    "GiaoDienDatXeVaPhuPhi",
+    "GiaoDienPhanLoaiXe",
+    "GiaoDienTienDoDonCu",
+    "GiaoDienTuongThichDuLieuCu",
+    "GiaoDienKhungTrang"
+  ],
+  "results": [
+    {
+      "name": "DonViQuyTacNghiepVu",
+      "status": "PASS",
+      "checks": 128
+    },
+    {
+      "name": "ApiNghiepVuGiaoNhanVR6",
+      "status": "PASS",
+      "groups": 13
+    },
+    {
+      "name": "ApiLuongGiaoNhan",
+      "status": "PASS",
+      "groups": 7
+    },
+    {
+      "name": "ApiPhanLoaiXe",
+      "status": "PASS",
+      "groups": 1
+    },
+    {
+      "name": "ApiNgoaiLeGiaoNhan",
+      "status": "PASS",
+      "groups": 9
+    },
+    {
+      "name": "ApiDatXeVaPhuPhi",
+      "status": "PASS",
+      "groups": 4
+    },
+    {
+      "name": "ApiDieuKienGiaoNhan",
+      "status": "PASS",
+      "groups": 4
+    },
+    {
+      "name": "ApiChucNangCoBan",
+      "status": "PASS",
+      "groups": 3
+    },
+    {
+      "name": "ApiChinhSachThueV2",
+      "status": "PASS",
+      "groups": 2
+    },
+    {
+      "name": "ApiHopDongVaTaiAnh",
+      "status": "PASS",
+      "groups": 3
+    },
+    {
+      "name": "ApiTichHopHeThong",
+      "status": "PASS",
+      "groups": 5
+    },
+    {
+      "name": "ApiHoiQuyNghiepVu",
+      "status": "PASS",
+      "groups": 11
+    },
+    {
+      "name": "ApiXuLyDongThoi",
+      "status": "PASS",
+      "groups": 1
+    },
+    {
+      "name": "ApiAnhTinhTrangXe",
+      "status": "PASS",
+      "groups": 6
+    },
+    {
+      "name": "ApiNoiDungVaQuanLyXe",
+      "status": "PASS",
+      "groups": 10
+    },
+    {
+      "name": "ApiThanhToanVaBienBan",
+      "status": "PASS",
+      "groups": 8
+    },
+    {
+      "name": "GiaoDienThaoTacTaiKhoan",
+      "status": "PASS",
+      "groups": 5
+    },
+    {
+      "name": "GiaoDienChucNangCoBan",
+      "status": "PASS",
+      "groups": 4
+    },
+    {
+      "name": "GiaoDienLuongGiaoNhan",
+      "status": "PASS",
+      "groups": 3
+    },
+    {
+      "name": "GiaoDienNgoaiLeGiaoNhan",
+      "status": "PASS",
+      "groups": 5
+    },
+    {
+      "name": "GiaoDienDieuKienGiaoNhan",
+      "status": "PASS",
+      "groups": 4
+    },
+    {
+      "name": "GiaoDienChinhSachThueV2",
+      "status": "PASS",
+      "groups": 1
+    },
+    {
+      "name": "GiaoDienDatXeVaPhuPhi",
+      "status": "PASS",
+      "groups": 3
+    },
+    {
+      "name": "GiaoDienPhanLoaiXe",
+      "status": "PASS",
+      "groups": 1
+    },
+    {
+      "name": "GiaoDienTienDoDonCu",
+      "status": "PASS",
+      "groups": 2
+    },
+    {
+      "name": "GiaoDienTuongThichDuLieuCu",
+      "status": "PASS",
+      "groups": 1
+    },
+    {
+      "name": "GiaoDienKhungTrang",
+      "status": "PASS",
+      "groups": 1
+    }
+  ],
+  "passed": 27,
+  "failed": 0,
+  "historicalSkipped": 6,
+  "followup": {
+    "at": "2026-12-21T20:22:54.645294+00:00",
+    "reason": "Added exact unified-dashboard menu assertion; reran frame and unit suites successfully.",
+    "selected": [
+      "GiaoDienKhungTrang"
+    ]
+  },
+  "historical": [
+    {
+      "name": "LichSuGiaoDienAnhTinhTrangXe",
+      "status": "SKIP",
+      "reason": "Superseded UI; not counted among passing suites."
+    },
+    {
+      "name": "LichSuGiaoDienGiaoNhanVR6",
+      "status": "SKIP",
+      "reason": "Superseded UI; not counted among passing suites."
+    },
+    {
+      "name": "LichSuGiaoDienLuongThueXe",
+      "status": "SKIP",
+      "reason": "Superseded UI; not counted among passing suites."
+    },
+    {
+      "name": "LichSuGiaoDienLuuGiayTo",
+      "status": "SKIP",
+      "reason": "Superseded UI; not counted among passing suites."
+    },
+    {
+      "name": "LichSuGiaoDienThanhToan",
+      "status": "SKIP",
+      "reason": "Superseded UI; not counted among passing suites."
+    },
+    {
+      "name": "LichSuGiaoDienXacNhanGia",
+      "status": "SKIP",
+      "reason": "Superseded UI; not counted among passing suites."
+    }
+  ],
+  "tools": {
+    "php": "8.5.10",
+    "python": "3.14.6",
+    "postgres": "initdb (PostgreSQL) 18.6 (Homebrew)",
+    "playwright": "1.66.1",
+    "browser": "Google Chrome on macOS; headless"
+  },
+  "source": {
+    "baseCommit": "0b18f846fbbbbd9590b468a2854604eeb8163ae0",
+    "workingTreeModified": true,
+    "files": 82,
+    "sha256": "1e79ab8c221efbc09145dacfb8382044c1b374c52c308de74ac44e99001e9a03",
+    "scope": "Sorted relative path + NUL + content + NUL for php/py/cjs/js/html/css/sql/json/svg in backend, frontend, Unit_Test; excludes storage, uploads, output, caches and this report."
+  }
+}

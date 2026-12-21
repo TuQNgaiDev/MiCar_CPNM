@@ -1,4 +1,0 @@
-PASS single dashboard: orders/vehicles/accounts navigation, detail/back, old staff link redirect, employee menu, unauthorized customer and mobile labels.
-PASS legacy ongoing/delivering/completed progress on customer + staff; recorded timestamps only; thumbnails + broken/missing fallback on both lists; 390/768/1440px; no mutations or JS errors.
-PASS browser-demo-flow.cjs on isolated PostgreSQL: demo QR, assign, photo report, customer revision, receive, balance, pickup/depot, auto completion; 390/768/1440px.
-PASS unit.php: passed=75 failed=0.

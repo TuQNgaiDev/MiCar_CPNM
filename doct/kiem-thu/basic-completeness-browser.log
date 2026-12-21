@@ -1,4 +1,0 @@
-PASS UI admin/staff login directly to dashboard; customer default and forbidden-page behavior correct.
-PASS UI blank name/future birthday feedback, +84 profile normalization, account heading and non-duplicated vehicle labels.
-PASS UI held dates block Choose Rent immediately; rapid date changes use newest result; offline calendar blocks and retries safely.
-PASS UI money ledger excludes unapproved fees, correct settlement and PDF print with two private-photo reports; unauthorized customer sees no data.

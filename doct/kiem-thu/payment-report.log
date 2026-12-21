@@ -1,8 +1,0 @@
-PASS registration, server pricing, conflict, ownership, cancellation, expiry, profile privilege protection, staff authorization, review eligibility, logout.
-PASS staff lifecycle, duplicate deposit protection, completed-trip review, duplicate review rejection, contact persistence.
-PASS confirmed cancellation request, manual refund, duplicate refund protection.
-PASS three roles, admin-only APIs, assignment ownership, duplicate acceptance, staff cancellation denial, customer receipt and last self-role protection.
-PASS admin assignment, reassignment and revoked worker access.
-PASS payment recipient/content, ownership, idempotency, no auto-confirmation and no hold extension.
-PASS staff manual confirmation and rejection of reports after confirmation.
-PASS expired payment reports rejected.

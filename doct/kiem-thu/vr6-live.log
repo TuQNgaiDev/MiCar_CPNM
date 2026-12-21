@@ -1,5 +1,0 @@
-PASS Actions 50710408615 on PHP 8.4/PostgreSQL 16: syntax, 75 unit tests, 13 VR6 API/DB/concurrency groups and deployment.
-PASS live HTTPS reserved Admin login, authorized VR6 result, responsive 390/1024/1440px and multi-rental page.
-PASS unauthenticated logistics API denied (401); both new pages return 200.
-PASS existing production data preserved; no production fixture orders or evidence created.
-PASS MiCar PHP and existing SieuSubMxh services active; SieuSub HTTP 200 after migration.

@@ -1,3 +1,0 @@
-PASS browser demo QR click confirms order; coordinator selects only employee using order schedule/address.
-PASS browser staff submit, customer requests revision, immutable old report and automatic delivery completion.
-PASS browser return request, pickup, customer receipt, depot completion, automatic financial close and responsive 390/768/1440px.
