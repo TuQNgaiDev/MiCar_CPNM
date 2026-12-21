@@ -1,0 +1,2 @@
+# MiCar only. Removing this file does not affect other projects.
+* * * * * micar /usr/bin/flock -n /var/www/MiCar_CNPM/shared/dispatch.lock /usr/bin/php /var/www/MiCar_CNPM/current/backend/dispatch.php >> /var/log/micar/dispatch.log 2>&1

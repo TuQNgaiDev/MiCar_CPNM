@@ -12,7 +12,7 @@ function conditionPhotosAction(): void
     $assigned = $row && (string)$row['assigned_to'] === $user['id'] && $user['role'] === 'staff';
     $owner = $row && (string)$row['user_id'] === $user['id'];
     if (!$row || !($user['role']==='admin' || $assigned || (!$upload && $owner))) fail('Không có quyền truy cập ảnh của đơn này.',403);
-    if($upload && $row['logistics_enabled'])fail('Tải ảnh vào biên bản công việc trong Giao nhận xe.',409);
+    if($upload && $row['logistics_enabled'])fail('Tải ảnh vào biên bản trong Trang làm việc.',409);
     $booking = bookingView($row);
     $photos = $booking['conditionPhotos'] ?? [];
     $directory = dirname(__DIR__).'/storage/condition-photos';

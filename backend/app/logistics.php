@@ -271,7 +271,7 @@ function createRentalOrder(array $data, array $user, bool $multiple): never
                 $price["carId"],
                 $start,
                 $end,
-                json_encode(array_merge($safe, $price)),
+                json_encode(array_merge($safe, $price,["flowVersion"=>2])),
                 $orderId,
             ],
         )->fetch(PDO::FETCH_ASSOC);
@@ -297,6 +297,13 @@ function logisticsAction(array $data = []): never
     }
     $op = $data["operation"] ?? "";
     logisticsTransaction($user);
+    if(in_array($op,['plan','reschedule','ready','contract'],true)){
+        $target=null;
+        if(!empty($data['bookingId']))$target=query('SELECT * FROM bookings WHERE id=?',[$data['bookingId']])->fetch(PDO::FETCH_ASSOC);
+        elseif(!empty($data['taskId']))$target=query('SELECT b.* FROM bookings b JOIN logistics_tasks t ON t.booking_id=b.id WHERE t.id=?',[$data['taskId']])->fetch(PDO::FETCH_ASSOC);
+        elseif(!empty($data['orderId']))$target=query('SELECT * FROM bookings WHERE rental_order_id=? LIMIT 1',[$data['orderId']])->fetch(PDO::FETCH_ASSOC);
+        if($target && simpleFlow($target))fail('Đơn demo tự lấy lịch/địa chỉ và điều kiện sẵn sàng. Chỉ cần phân công trong Trang làm việc.',409);
+    }
     if ($op === "vehicleReady") {
         requireAdmin();
         if (
@@ -586,6 +593,7 @@ function logisticsAction(array $data = []): never
         $employee =
             (string) $task["employee_id"] === $user["id"] &&
             in_array($user["role"], ["staff", "admin"], true);
+        if (simpleFlow($b) && in_array($op,["confirm","transition"],true)) fail("Dùng thao tác tiếp theo trong trang công việc hoặc Chi tiết trạng thái.",409);
         if ($op === "inspection") {
             if (!$employee) {
                 fail("Chỉ nhân viên được phân công lập biên bản.", 403);

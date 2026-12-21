@@ -77,3 +77,7 @@ Website nhóm: https://micar.tuqngaidev.site . Merge/push vào main sẽ chạy 
 ## Module trọng tâm: giao và thu hồi xe (VR6)
 
 Vào [Giao nhận xe](https://micar.tuqngaidev.site/logistics.html) để điều phối, lập biên bản và xác nhận; khách có thể đặt nhiều xe qua rent-multiple.html. Đặc tả, ma trận US01–US14 và hướng dẫn demo ở [VR6-Giao-nhan.md](doct/VR6-Giao-nhan.md). Schema bổ sung ở backend/database/logistics.sql; nghiệp vụ ở backend/app/logistics.php; giao diện ở frontend/js/logistics.js. Không thêm framework.
+
+## Luồng demo tinh gọn hiện hành
+
+Giữ tên MiCar. Khách xem **Đơn của tôi → Chi tiết trạng thái**, nhân sự dùng **Trang làm việc**. Xác nhận chuyển khoản demo tự xác nhận đơn; tác vụ nền tự phân công nhân viên trống sau 60 phút nếu Admin chưa chỉ định. Một nút gửi biên bản thay cho nhiều bước lưu/upload/xác nhận. Hướng dẫn đầy đủ tại [Luong-demo-tinh-gon.md](doct/Luong-demo-tinh-gon.md).

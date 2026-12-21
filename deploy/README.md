@@ -62,3 +62,9 @@ Frontend assets được thêm query phiên bản theo nội dung JS/CSS khi đ�
 setup.php áp dụng cả schema.sql và logistics.sql trong một transaction. Thêm bảng/cột/trigger/view, không xóa dữ liệu hay tạo biên bản hồi tố. Pipeline kiểm tra VR6 trên PostgreSQL 16 riêng trước khi chuyển release. Các giao dịch giao nhận ngắn được tuần tự hóa bằng advisory lock để bảo vệ lịch và chứng cứ. Ảnh VR6 nằm trong shared/storage/logistics-photos và tiếp tục tồn tại qua release.
 
 Trước khi rollback về code trước VR6, không phục vụ tiếp các đơn mới bằng quy trình cũ: bản cũ không hiểu biên bản và xác nhận VR6. Dừng nhận thao tác giao nhận, kiểm tra tương thích schema rồi ưu tiên sửa tiến lên. Chỉ phục hồi DB từ dump khi có kế hoạch bảo toàn giao dịch mới; không tự động rollback schema.
+
+## Tác vụ tự phân công demo
+
+Cài một lần `/etc/cron.d/micar-dispatch` theo deploy/micar-dispatch.cron, root sở hữu, mode 644. Cron chạy PHP bằng user micar mỗi phút và chỉ đụng dữ liệu MiCar; đường dẫn current theo release mới. Dùng flock -n chống chạy chồng; advisory lock trong DB tuần tự hóa phân công với thao tác Admin. Xem /var/log/micar/dispatch.log; lần không phân công không ghi dòng để tránh log dư. Không cần mở website để cron chạy.
+
+Khi gỡ MiCar: xóa riêng /etc/cron.d/micar-dispatch trước khi xóa code/user/database. Không thay cron/scheduler của SieuSubMxh. Bản demo xác nhận khoản giữ chỗ/hợp đồng mô phỏng, không dùng như xác minh giao dịch thật.

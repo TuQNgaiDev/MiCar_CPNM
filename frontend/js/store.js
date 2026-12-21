@@ -113,6 +113,7 @@
       container.id = "toast-container";
       document.body.appendChild(container);
     }
+    container.replaceChildren();
     const toast = document.createElement("div");
     const toneClass =
       type === "error"

@@ -1,0 +1,53 @@
+# MiCar — Luồng demo giao nhận tinh gọn
+
+Chốt theo trao đổi ngày 21/12/2026. Tên hệ thống giữ **MiCar**. Không đổi tên miền/repository/database. Bản này thay luồng thao tác VR6 trước đó cho **đơn mới**; giữ nguyên chứng cứ/dữ liệu cũ để tra cứu.
+
+## 1. Kiểm tra và hợp nhất nhánh trước nâng cấp
+
+Đã fetch/prune origin. Nhánh còn tồn tại hau/footer-update (12d2d0a) đã được merge bằng PR #2 vào origin/main (87c0426); không có commit chưa hợp nhất trên nhánh này. Local cập nhật fast-forward 634b76a → 87c0426 trước khi sửa. Giữ cấu trúc/footer của thành viên, điều chỉnh nội dung/link theo phạm vi demo mới. Không sửa upstream của repo cũ.
+
+## 2. Giao diện theo vai trò
+
+- **Khách:** Trang chủ → Thuê xe → Đặt xe → QR demo → Đơn của tôi → **Chi tiết trạng thái**. Không có menu Giao nhận riêng. Tiến độ, nhân viên, lịch/địa chỉ, biên bản, ảnh và đề nghị trả xe ở cùng trang trạng thái.
+- **Nhân viên:** Trang làm việc riêng → công việc được phân công → chỉ các thao tác của bước tiếp theo. Không phải đi qua trang giao nhận của khách.
+- **Admin:** Trang làm việc riêng → chọn nhân viên trống từ danh sách theo lịch của đơn. Mục Xe & tài khoản tách khỏi công việc thường ngày; giữ để bổ sung xe/nhân sự. Không còn điều phối thủ công hợp đồng, sẵn sàng, thời gian, địa chỉ qua nhiều form.
+- Bỏ khỏi hành trình chính: menu liên hệ/hỗ trợ, khuyến mãi/FAQ/quảng bá nhiều khối trên trang chủ, form đánh giá xe, yêu cầu CCCD/GPLX khi đặt demo, tab giấy tờ cá nhân, các mục quản trị khuyến mãi/đánh giá/nội dung/hỗ trợ và menu Giao nhận cũ.
+- API/dữ liệu lịch sử được giữ để tránh mất thông tin. logistics.html/delivery-tracking.html là đường chuyển hướng tương thích, không còn UI điều phối thứ hai. Bản ghi trước nâng cấp giữ đọc được; các đơn cũ đang thuê có thao tác kết thúc tương thích và bổ sung ảnh trong khu vực riêng, không tự chế biên bản hay xác nhận hồi tố.
+
+## 3. Quy trình chính
+
+1. **Đặt xe:** khách chọn xe, ngày/giờ, hình thức và địa chỉ. Giữ chỗ 15 phút trước khi xác nhận demo.
+2. **QR demo:** hiển thị MB Bank 07999999991 / TRAN VAN TU và thông tin giữ chỗ. Ghi rõ không cần chuyển tiền thật. Bấm Xác nhận đã chuyển khoản (demo) ghi nhận một khoản giữ chỗ mô phỏng, xác nhận đơn ngay, chuẩn bị điều kiện hợp đồng/xe demo và tạo một việc giao theo lịch/địa chỉ đơn. Không xem đây là webhook/ngân hàng đã xác nhận.
+3. **Phân công:** Admin chỉ chọn nhân viên, không nhập lại lịch hay địa điểm. Sau 60 phút **từ created_at của đơn thuê**, nếu chưa được phân công, tác vụ định kỳ chọn nhân viên staff đang hoạt động, khác khách, không trùng lịch và không đang thực hiện/thu hồi chuyến khác. Khoảng dự kiến mặc định 60 phút từ giờ giao, gồm thời gian phục vụ/di chuyển. Đây là khoảng cấu hình nghiệp vụ demo, không tính từ bản đồ thực tế.
+4. **Giao xe:** nhân viên bấm Bắt đầu giao xe; điền km/nhiên liệu/tình trạng/phụ kiện/hư hỏng, chọn ảnh, bấm **Gửi biên bản cho khách xác nhận** một lần. Frontend tự lưu thông tin, upload ảnh, ghi nhận xác nhận của nhân viên theo thứ tự. Không có nút Lưu biên bản, Upload hay Hoàn tất giao bắt buộc riêng.
+5. **Khách kiểm tra:** chọn Xác nhận nhận xe hoặc Yêu cầu kiểm tra lại. Xác nhận hợp lệ tự hoàn tất giao và chuyển Đang thuê. Yêu cầu kiểm tra lại giữ nguyên bản cũ đã khóa, ghi lý do, tạo phiên bản/lần thực hiện mới đang mở với thông tin kiểm tra đã điền lại; nhân viên sửa và cung cấp ảnh cho phiên bản mới rồi gửi lại. Không xóa lịch sử.
+6. **Tiền còn lại:** nhân viên phụ trách có thể ghi nhận đã thu ở lúc giao hoặc nhận xe trả, một lần duy nhất. Chưa đủ tiền vẫn nhận xe trả được.
+7. **Trả xe:** khách đề nghị lịch/địa chỉ (điền sẵn từ đơn, có thể trả sớm). Admin sắp xếp việc nhận trả từ thông tin này và chọn nhân viên. Nhân viên lập biên bản trả bằng cùng biểu mẫu; khách xác nhận trả xe tự ghi nhận đã nhận từ khách. Trả tại cửa hàng hoàn tất nhận tại chỗ với tình trạng nhân viên đã chọn; nhận tận nơi còn bước Xe đã về cửa hàng.
+8. **Hoàn thành:** tự hoàn thành đơn khi xe đã về cửa hàng và khoản còn lại đã thu đủ, không thêm nút tất toán. Xe cần kiểm tra/bảo dưỡng vẫn bị chặn nhận đơn mới; Admin đánh dấu đã xử lý khi thực sự sẵn sàng.
+
+## 4. Tiến độ khách
+
+**Đã xác nhận → Đang phân công → Đang giao → Đã nhận xe → Đang thuê → Đã trả xe → Hoàn thành đơn**.
+
+Đã nhận xe là mốc lịch sử được ghi cùng lúc chuyển Đang thuê, không đòi khách xác nhận hai lần. Mỗi bước có thời điểm nếu đã thực hiện. Chi tiết tự kiểm tra tiến độ mỗi 15 giây khi tab đang mở, không có thao tác nhập hoặc ảnh chưa gửi; không tải lại làm mất nội dung đang soạn. Khách có nút làm mới thủ công.
+
+Không có nhân viên phù hợp: giữ chờ, báo rõ ở trang Admin sau mốc 60 phút, thử lại định kỳ; không cố ép một người vào lịch trùng. Nhân viên đang làm việc thực tế được coi bận cả khi lịch dự kiến đã hết.
+
+## 5. Tổ chức mã và tác vụ nền
+
+- backend/app/demo-flow.php: xác nhận demo, lịch theo đơn, nhân viên trống, phân công, gửi/kiểm tra lại/xác nhận biên bản, về cửa hàng và hoàn thành tự động.
+- backend/app/logistics.php + logistics.sql: biên bản, ảnh, danh tính, khóa chứng cứ và ràng buộc dữ liệu VR6 được tái sử dụng. flowVersion=2 chỉ do server gắn khi tạo đơn, không lấy từ client.
+- backend/dispatch.php: CLI tự phân công; deploy/micar-dispatch.cron chạy mỗi phút bằng user micar, không dùng root trong ứng dụng. Có flock chống tích tụ và advisory transaction lock chống hai worker phân công cùng lúc.
+- GET/POST deliveryFlow có cookie/CSRF/phân quyền. GET cũng thử phân công để tiến độ cập nhật khi demo local; **VPS có cron riêng**, không phụ thuộc có người mở trang.
+- frontend/booking-status.html + flow.js: trang trạng thái của khách. frontend/staff.html dùng cùng thư viện UI nhưng chỉ render vai trò nhân sự. Không hiển thị các biểu mẫu điều phối cho khách.
+- manage.html + admin.js: quản lý xe và tài khoản cho Admin, các mục không thuộc trọng tâm bị bỏ khỏi điều hướng. Backend giữ tương thích cho dữ liệu lịch sử.
+
+## 6. Kiểm chứng
+
+Bộ mới: backend/tests/demo_flow.py (7 nhóm API/đồng thời, gồm CLI tự phân công), browser-demo-flow.cjs (3 phiên Admin/Nhân viên/khách, có sửa biên bản và trả tận nơi). Log tại doct/kiem-thu/demo-flow-api.log và demo-flow-browser.log. UI kiểm tra 390/768/1440px. 75 unit test nền vẫn áp dụng.
+
+vr6.py tiếp tục kiểm tra tính toàn vẹn của nền VR6 gốc trên fixture flowVersion=1, không phải tùy chọn cho client tắt demo; integration.py dùng fixture dữ liệu lịch sử. CI chạy cả vr6.py và demo_flow.py trên PostgreSQL 16 riêng trước khi deploy.
+
+Giới hạn: thanh toán/hợp đồng là mô phỏng theo phạm vi được chốt; không xác thực tiền/người ký thực tế. Tự phân công dựa lịch và trạng thái, không dựa GPS/tối ưu tuyến đường. Chứng cứ ảnh có thời gian tải lên, không chứng thực thời điểm chụp. Không tạo dữ liệu mẫu hay xóa dữ liệu vận hành trên VPS.
+
+Các vòng kiểm tra bổ sung: giao diện khách/trang làm việc/biểu mẫu một nút gửi, xem trước ảnh, chặn ảnh quá lớn trước upload, sửa biên bản giữ snapshot cũ, màn hình kết thúc thu gọn biên bản đã xác nhận. Bộ browser-demo-shells và browser-demo-legacy kiểm tra các trang phụ/đường chuyển hướng và kết thúc đơn trước nâng cấp. Dữ liệu cũ không bị xóa.

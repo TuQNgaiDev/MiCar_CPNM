@@ -50,13 +50,9 @@
               <label for="renter-email" class="block text-xs font-semibold text-neutral-700 mb-1.5">Email nhận xác nhận <span class="text-red-500">*</span></label>
               <input id="renter-email" type="email" required placeholder="email@example.com" class="w-full h-10 px-3 rounded-lg border border-neutral-300 text-sm focus:border-[#10a352] outline-none" />
             </div>
-            <div>
-              <label for="renter-cccd" class="block text-xs font-semibold text-neutral-700 mb-1.5">Số CCCD <span class="text-red-500">*</span></label>
-              <input id="renter-cccd" type="text" required placeholder="Nhập số CCCD" class="w-full h-10 px-3 rounded-lg border border-neutral-300 text-sm focus:border-[#10a352] outline-none" />
-            </div>
             <div class="sm:col-span-2">
               <label for="renter-gplx" class="block text-xs font-semibold text-neutral-700 mb-1.5">Số Giấy phép lái xe (B1/B2) <span class="text-red-500">*</span></label>
-              <input id="renter-gplx" type="text" required placeholder="Nhập số GPLX để chủ xe đối chiếu trước khi giao xe" class="w-full h-10 px-3 rounded-lg border border-neutral-300 text-sm focus:border-[#10a352] outline-none" />
+              <input id="renter-gplx" type="text" placeholder="Nhập số GPLX để chủ xe đối chiếu trước khi giao xe" class="w-full h-10 px-3 rounded-lg border border-neutral-300 text-sm focus:border-[#10a352] outline-none" />
             </div>
           </div>
         </section>
@@ -75,6 +71,7 @@
             </div>
           </div>
 
+          <div class="grid grid-cols-2 gap-3"><label class="text-xs font-semibold text-neutral-700">Giờ giao xe<input id="bk-pickup-time" type="time" required class="block mt-1.5 w-full h-10 px-3 rounded-lg border border-neutral-300 text-sm"></label><label class="text-xs font-semibold text-neutral-700">Giờ trả xe<input id="bk-return-time" type="time" required class="block mt-1.5 w-full h-10 px-3 rounded-lg border border-neutral-300 text-sm"></label></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="delivery-options">
             <label class="flex items-start gap-2.5 p-3.5 rounded-xl border border-neutral-200 cursor-pointer has-[:checked]:border-[#10a352] has-[:checked]:bg-emerald-50/40">
               <input type="radio" name="deliveryMode" value="pickup" class="mt-0.5 accent-[#10a352]" />
@@ -131,7 +128,7 @@
         <!-- Payment Method -->
         <section class="bg-white border border-neutral-200 rounded-xl p-5 sm:p-6 space-y-3">
           <h2 class="text-lg font-bold text-neutral-900">Phương thức thanh toán tiền giữ chỗ (30%)</h2>
-          <p class="text-sm text-neutral-500">Đơn được giữ trong 15 phút. Nhân viên đối chiếu giao dịch trước khi xác nhận.</p>
+          <p class="text-sm text-neutral-500">Đơn được giữ trong 15 phút. Đây là demo giao nhận: không cần chuyển tiền thật. Bấm xác nhận để mô phỏng giữ chỗ.</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label class="flex items-center gap-3 p-3.5 rounded-xl border border-neutral-200 cursor-pointer has-[:checked]:border-[#10a352] has-[:checked]:bg-emerald-50/40">
               <input type="radio" name="paymentMethod" value="VietQR" checked class="accent-[#10a352]" />
@@ -143,7 +140,7 @@
 
           <label class="flex items-start gap-2.5 pt-3 text-sm text-neutral-700 cursor-pointer">
             <input id="agree-terms" type="checkbox" required class="mt-0.5 w-4 h-4 accent-[#10a352] rounded" />
-            <span>Tôi đã đọc và đồng ý với <a href="contact.html#faq" class="text-[#10a352] font-medium hover:underline">chính sách thuê xe, giới hạn km và điều khoản hủy chuyến</a> của MiCar.</span>
+            <span>Tôi đã đọc và đồng ý với <a href="index.html#guide" class="text-[#10a352] font-medium hover:underline">chính sách thuê xe, giới hạn km và điều khoản hủy chuyến</a> của MiCar.</span>
           </label>
 
           <button type="submit" class="w-full h-12 mt-2 rounded-xl bg-[#10a352] hover:bg-[#0d8a44] text-white text-sm font-bold tracking-wide transition-colors">
@@ -164,8 +161,8 @@
 
   <div id="site-footer"></div>
 
-  <script src="js/store.js?v=775a81fad27b"></script>
-  <script src="js/components.js?v=4007859a3279"></script>
+  <script src="js/store.js?v=370da4073e3b"></script>
+  <script src="js/components.js?v=06eb94107257"></script>
   <script>
     (async () => {
     await MiCar.initialize();
@@ -203,11 +200,10 @@
       document.getElementById('renter-name').value = user.fullName || '';
       document.getElementById('renter-phone').value = user.phone || '';
       document.getElementById('renter-email').value = user.email || '';
-      document.getElementById('renter-cccd').value = user.cccd || '';
-      document.getElementById('renter-gplx').value = user.licenseNumber || '';
       document.getElementById('delivery-address').value = user.address || '';
     }
 
+    for(const [id,key] of [['bk-pickup-time','pickupTime'],['bk-return-time','returnTime']]){const el=document.getElementById(id);el.value=state[key];el.addEventListener('change',()=>{state[key]=el.value;renderSummary();});}
     const pickupEl = document.getElementById('bk-pickup');
     const returnEl = document.getElementById('bk-return');
     pickupEl.value = state.pickupDate;
@@ -378,8 +374,6 @@
         renterName: document.getElementById('renter-name').value.trim(),
         renterPhone: document.getElementById('renter-phone').value.trim(),
         renterEmail: document.getElementById('renter-email').value.trim(),
-        renterCccd: document.getElementById('renter-cccd').value.trim(),
-        renterGplx: document.getElementById('renter-gplx').value.trim(),
         pickupDate: state.pickupDate,
         pickupTime: state.pickupTime,
         returnDate: state.returnDate,
@@ -407,7 +401,7 @@
       const updateCountdown = () => {
         const seconds = Math.max(0, Math.ceil((Date.parse(booking.expiresAt) - Date.now()) / 1000));
         countdown.textContent = seconds
-          ? 'Giữ xe còn ' + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0') + '. Vui lòng thanh toán và liên hệ nhân viên xác nhận.'
+          ? 'Giữ xe còn ' + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0') + '. Bấm xác nhận chuyển khoản demo để xác nhận đơn.'
           : 'Đã hết thời gian giữ chỗ. Kiểm tra đơn trong Chuyến của tôi.';
       };
       updateCountdown();
@@ -430,7 +424,7 @@
         </div>
         <h1 class="text-2xl font-bold text-neutral-900">Đặt xe thành công!</h1>
         <p class="text-sm text-neutral-600 mt-2">
-          Yêu cầu thuê xe đã được gửi tới chủ xe <strong>${esc(car.owner.name)}</strong>. Chúng tôi sẽ gọi xác nhận trong vòng 15 phút.
+          Yêu cầu thuê xe đã được gửi tới chủ xe <strong>${esc(car.owner.name)}</strong>. Xác nhận chuyển khoản demo bên dưới để bắt đầu phân công giao xe.
         </p>
 
         <div class="mt-6 p-4 rounded-xl bg-neutral-50 border border-neutral-200 text-left text-sm space-y-2">
@@ -447,7 +441,7 @@
           <a href="index.html" class="px-5 py-2.5 rounded-lg border border-neutral-300 hover:border-neutral-400 text-neutral-800 text-sm font-semibold">Về trang chủ</a>
         </div>
       `;
-      success.insertAdjacentHTML('beforeend', MiCarUI.renderPayment(booking) + '<a class="inline-block mt-4 text-[#10a352] font-semibold" href="logistics.html?order='+encodeURIComponent(booking.rentalOrderId)+'">Theo dõi giao nhận và xác nhận biên bản</a>');
+      success.insertAdjacentHTML('beforeend', MiCarUI.renderPayment(booking) + '<a class="inline-block mt-4 text-[#10a352] font-semibold" href="booking-status.html?id='+encodeURIComponent(booking.id)+'">Chi tiết trạng thái</a>');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       MiCar.showToast(`Đã tạo đơn thuê ${booking.id}`);
       }catch(error){

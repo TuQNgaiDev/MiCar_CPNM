@@ -1,5 +1,8 @@
 # Kế hoạch và chỉ mục bàn giao MiCar
 
+> Luồng demo hiện hành: [Luong-demo-tinh-gon.md](Luong-demo-tinh-gon.md). Phần giao nhận/thanh toán thao tác thủ công bên dưới mô tả bản trước nâng cấp, được giữ để tra cứu lịch sử.
+
+
 Cập nhật ngày 20/12/2026. Bản này thay kế hoạch triển khai ban đầu; hành vi hiện tại được mô tả trong Requirement-Design.md.
 
 ## Phương án hiện tại

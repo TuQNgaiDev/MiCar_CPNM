@@ -44,7 +44,7 @@
               <p class="text-sm font-semibold text-neutral-900 truncate">${esc(user.fullName)}</p>
               <p class="text-xs text-neutral-500 truncate">${esc(user.email)}</p>
             </div>
-            ${["admin", "staff"].includes(user.role) ? '<a href="staff.html" class="block px-3.5 py-2 text-sm font-semibold text-[#10a352] hover:bg-emerald-50">' + (user.role === "admin" ? "Trang Admin" : "Trang Nhân viên") + "</a>" : ""}
+            ${["admin", "staff"].includes(user.role) ? '<a href="staff.html" class="block px-3.5 py-2 text-sm font-semibold text-[#10a352] hover:bg-emerald-50">' + "Trang làm việc" + "</a>" : ""}
             <a href="profile.html" class="block px-3.5 py-2 text-sm text-neutral-700 hover:bg-neutral-50">Thông tin cá nhân</a>
             <a href="my-bookings.html" class="block px-3.5 py-2 text-sm text-neutral-700 hover:bg-neutral-50">Đơn thuê của tôi</a>
             <div class="border-t border-neutral-100 mt-1 pt-1">
@@ -62,7 +62,7 @@
       ? `
         <div class="pt-3 mt-3 border-t border-neutral-100 flex flex-col gap-1">
           <p class="px-3 py-1 text-xs font-semibold text-neutral-500 uppercase tracking-wide">${esc(user.fullName)}</p>
-          ${["admin", "staff"].includes(user.role) ? '<a href="staff.html" class="px-3 py-2.5 text-sm font-semibold text-[#10a352] rounded-lg hover:bg-emerald-50">' + (user.role === "admin" ? "Trang Admin" : "Trang Nhân viên") + "</a>" : ""}
+          ${["admin", "staff"].includes(user.role) ? '<a href="staff.html" class="px-3 py-2.5 text-sm font-semibold text-[#10a352] rounded-lg hover:bg-emerald-50">' + "Trang làm việc" + "</a>" : ""}
           <a href="profile.html" class="px-3 py-2.5 text-sm font-medium text-neutral-800 rounded-lg hover:bg-neutral-100">Thông tin cá nhân</a>
           <a href="my-bookings.html" class="px-3 py-2.5 text-sm font-medium text-neutral-800 rounded-lg hover:bg-neutral-100">Đơn thuê của tôi</a>
           <button type="button" data-action="logout" class="text-left px-3 py-2.5 text-sm font-medium text-red-600 rounded-lg hover:bg-red-50">Đăng xuất</button>
@@ -86,8 +86,8 @@
             ${navItem("index.html", "Trang chủ", "home")}
             ${navItem("vehicles.html", "Thuê xe", "vehicles")}
             ${navItem("my-bookings.html", "Đơn của tôi", "bookings")}
-            ${navItem("contact.html", "Liên hệ", "contact")}
-            ${user?navItem("logistics.html", "Giao nhận", "logistics"):""}
+
+
           </nav>
 
           <div class="site-header-account hidden lg:flex items-center gap-2 shrink-0">
@@ -104,9 +104,8 @@
             <a href="index.html" class="px-3 py-2.5 text-sm font-medium rounded-lg ${activePage === "home" ? "bg-emerald-50 text-[#10a352]" : "text-neutral-800 hover:bg-neutral-100"}">Trang chủ</a>
             <a href="vehicles.html" class="px-3 py-2.5 text-sm font-medium rounded-lg ${activePage === "vehicles" ? "bg-emerald-50 text-[#10a352]" : "text-neutral-800 hover:bg-neutral-100"}">Thuê xe</a>
             <a href="my-bookings.html" class="px-3 py-2.5 text-sm font-medium rounded-lg ${activePage === "bookings" ? "bg-emerald-50 text-[#10a352]" : "text-neutral-800 hover:bg-neutral-100"}">Đơn của tôi</a>
-            <a href="contact.html" class="px-3 py-2.5 text-sm font-medium rounded-lg ${activePage === "contact" ? "bg-emerald-50 text-[#10a352]" : "text-neutral-800 hover:bg-neutral-100"}">Liên hệ</a>
           </nav>
-          ${user?'<a href="logistics.html" class="block px-3 py-2.5 text-sm font-semibold text-[#10a352]">Giao nhận xe</a>':""}
+
           ${authMobile}
         </div>
       </header>
@@ -168,7 +167,7 @@
                 <span class="micar-brand"><svg class="micar-brand-car" aria-hidden="true" viewBox="0 0 32 24" fill="currentColor"><path d="M9 2h14a3 3 0 0 1 3 2.5l1 4.5h1a3 3 0 0 1 3 3v6a2 2 0 0 1-2 2v1a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-1H8v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1a2 2 0 0 1-2-2v-6a3 3 0 0 1 3-3h1l1-4.5A3 3 0 0 1 9 2Zm.1 3L8.3 9h15.4l-.8-4H9.1ZM6 12v4h5v-4H6Zm15 0v4h5v-4h-5Z"/></svg>Mi<span>Car</span></span>
               </a>
               <p class="text-sm text-neutral-600 leading-relaxed max-w-md">
-                Nền tảng thuê xe tự lái minh bạch, nhanh gọn tại Hà Nội, Đà Nẵng và TP.HCM. Giá niêm yết rõ ràng, thủ tục đơn giản cùng đa dạng dòng xe được bảo dưỡng định kỳ và hỗ trợ giao nhận linh hoạt cho mọi hành trình.
+                MiCar giúp bạn đặt xe, theo dõi giao nhận và đối chiếu tình trạng xe rõ ràng trong từng chuyến. Demo tại Hà Nội, Đà Nẵng và TP.HCM.
               </p>
             </div>
 
@@ -180,16 +179,7 @@
               </ul>
             </div>
 
-            <div class="lg:col-span-3">
-              <h3 class="text-sm font-semibold text-neutral-900 mb-3.5">Chính sách & hỗ trợ</h3>
-              <ul class="space-y-2.5 text-sm text-neutral-600">
-                <li><a href="contact.html#faq" class="hover:text-[#10a352] transition-colors">Câu hỏi thường gặp</a></li>
-                <li><a href="contact.html#faq" class="hover:text-[#10a352] transition-colors">Thủ tục thuê xe</a></li>
-                <li><a href="contact.html#faq" class="hover:text-[#10a352] transition-colors">Chính sách hủy chuyến</a></li>
-                <li><a href="contact.html" class="hover:text-[#10a352] transition-colors">Liên hệ hỗ trợ</a></li>
-              </ul>
-            </div>
-
+            <div class="lg:col-span-3"><h3 class="text-sm font-semibold text-neutral-900 mb-3.5">Hành trình của bạn</h3><ul class="space-y-2.5 text-sm text-neutral-600"><li><a href="vehicles.html">Chọn xe và đặt lịch</a></li><li><a href="my-bookings.html">Theo dõi đơn & biên bản</a></li><li><a href="profile.html">Tài khoản cá nhân</a></li></ul></div>
             <div class="lg:col-span-2">
               <h3 class="text-sm font-semibold text-neutral-900 mb-3.5">Khu vực hoạt động</h3>
               <ul class="space-y-2.5 text-sm text-neutral-600">
@@ -283,7 +273,7 @@
         </div>
         <nav class="space-y-1">
           ${item("profile.html", "Thông tin cá nhân", "info")}
-          ${item("profile.html?tab=license", "GPLX & CCCD", "license")}
+
           ${item("my-bookings.html", "Đơn thuê", "bookings")}
           ${item("profile.html?tab=password", "Đổi mật khẩu", "password")}
         </nav>
@@ -351,12 +341,12 @@
     const query = new URLSearchParams({amount: String(booking.depositAmount), addInfo: bank.content, accountName: bank.accountName});
     const qr = 'https://img.vietqr.io/image/' + encodeURIComponent(bank.bankBin) + '-' + encodeURIComponent(bank.account) + '-compact2.png?' + query;
     return `<section class="mt-5 p-4 rounded-xl border border-emerald-200 bg-emerald-50/40 text-left" data-payment-panel data-expires="${esc(booking.expiresAt)}">
-      <h3 class="font-semibold">Thanh toán giữ chỗ bằng VietQR</h3>
+      <h3 class="font-semibold">QR giữ chỗ — DEMO</h3><p class="text-sm font-medium text-[#10a352] mt-2">Không cần chuyển tiền thật. Bấm xác nhận để thử luồng giao xe.</p>
       ${expired ? '' : `<img src="${esc(qr)}" alt="Mã VietQR chuyển khoản giữ chỗ" referrerpolicy="no-referrer" class="mx-auto my-3 w-60 max-w-full rounded-lg" />`}
       <p class="text-sm mt-2">${esc(bank.bank)} · <strong>${esc(bank.account)}</strong><br>${esc(bank.accountName)}</p>
       <p class="text-sm mt-2">Số tiền: <strong>${MiCar.formatVND(booking.depositAmount)}</strong><br>Nội dung: <strong>${esc(bank.content)}</strong></p>
-      <p class="text-xs text-neutral-600 mt-3">Chuyển đúng số tiền và nội dung. Nút bên dưới chỉ thông báo đã chuyển; nhân viên sẽ kiểm tra tiền vào. Thời hạn giữ xe vẫn là 15 phút. Nếu đã chuyển mà đơn hết hạn, liên hệ hỗ trợ để đối soát.</p>
-      <button type="button" data-report-payment="${esc(booking.id)}" ${expired || reported ? 'disabled' : ''} class="mt-3 px-4 py-2 rounded-lg bg-[#10a352] text-white text-sm font-semibold disabled:opacity-60">${expired ? 'Đã hết thời gian giữ chỗ' : reported ? 'Chờ xác nhận thanh toán' : 'Tôi đã thanh toán'}</button>
+      <p class="text-xs text-neutral-600 mt-3">Chế độ DEMO: không cần chuyển tiền thật. Bấm xác nhận để mô phỏng khoản giữ chỗ 30% và xác nhận đơn ngay. Thời hạn 15 phút chỉ áp dụng trước khi xác nhận.</p>
+      <button type="button" data-report-payment="${esc(booking.id)}" ${expired || reported ? 'disabled' : ''} class="mt-3 px-4 py-2 rounded-lg bg-[#10a352] text-white text-sm font-semibold disabled:opacity-60">${expired ? 'Đã hết thời gian giữ chỗ' : reported ? 'Đơn đã xác nhận' : 'Xác nhận đã chuyển khoản (demo)'}</button>
       <p data-payment-message role="status" class="mt-2 text-sm"></p>
     </section>`;
   }
@@ -368,12 +358,13 @@
     button.disabled = true;
     try {
       const result = await MiCar.api('reportPayment', {id: button.dataset.reportPayment});
-      button.textContent = 'Chờ xác nhận thanh toán'; message.textContent = result.message;
+      button.textContent = 'Đơn đã xác nhận';panel.removeAttribute('data-expires'); message.textContent = result.message;
+      setTimeout(()=>location.href='booking-status.html?id='+encodeURIComponent(button.dataset.reportPayment),700);
     } catch (error) { message.textContent = error.message; button.disabled = false; }
   });
   setInterval(() => {
     document.querySelectorAll('[data-payment-panel]').forEach(panel => {
-      if (Date.parse(panel.dataset.expires) > Date.now()) return;
+      if (!panel.dataset.expires || Date.parse(panel.dataset.expires) > Date.now()) return;
       const button = panel.querySelector('[data-report-payment]');
       button.disabled = true; button.textContent = 'Đã hết thời gian giữ chỗ';
       panel.querySelector('img')?.remove();

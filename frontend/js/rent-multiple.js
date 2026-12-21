@@ -88,7 +88,7 @@
         items: accepted,
         requestKey: key,
       });
-      root.innerHTML = `<section class="logistics-order"><div class="logistics-order-heading"><h2>Đã giữ chỗ ${result.bookings.length} xe · ${esc(result.orderId)}</h2><p>Chuyển tiền giữ chỗ cho từng xe theo đúng QR bên dưới. Nhân viên kiểm tra rồi xác nhận; nút Tôi đã thanh toán không tự ghi nhận tiền.</p></div><div class="logistics-item"><a class="action-link" href="logistics.html?order=${encodeURIComponent(result.orderId)}">Theo dõi giao nhận từng xe</a>${result.bookings.map((b) => `<h3 class="mt-5">${esc(cars.find((c) => c.id === b.carId)?.name)} · ${esc(b.id)}</h3>${MiCarUI.renderPayment(b)}`).join("")}</div></section>`;
+      root.innerHTML = `<section class="logistics-order"><div class="logistics-order-heading"><h2>Đã giữ chỗ ${result.bookings.length} xe · ${esc(result.orderId)}</h2><p>Chuyển tiền giữ chỗ cho từng xe theo đúng QR bên dưới. Không cần chuyển tiền thật. Bấm xác nhận chuyển khoản demo cho từng xe để bắt đầu phân công.</p></div><div class="logistics-item"><a class="action-link" href="my-bookings.html">Xem Đơn của tôi</a>${result.bookings.map((b) => `<h3 class="mt-5">${esc(cars.find((c) => c.id === b.carId)?.name)} · ${esc(b.id)}</h3>${MiCarUI.renderPayment(b)}`).join("")}</div></section>`;
     } catch (error) {
       feedback.textContent = error.message;
       if (error.data?.code === "QUOTE_CHANGED") {

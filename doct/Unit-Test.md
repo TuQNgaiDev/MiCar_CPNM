@@ -77,3 +77,9 @@ Chạy `python3 backend/tests/payment_report.py` trên database kiểm thử ri�
 Tổng unit test hiện tại **75** (52 ca nền + 23 ca VR6). Quy tắc unit mới ở logistics-rules.php: biên bản/km/nhiên liệu/ghi chú, lịch có timezone Việt Nam và tiến độ từng phần.
 
 `vr6.py` kiểm tra 13 nhóm API/DB/đồng thời; `browser-vr6.cjs` là E2E hiện hành cho đơn mới. Xem [đặc tả và ma trận](VR6-Giao-nhan.md). Log tại [vr6-api.log](kiem-thu/vr6-api.log), [vr6-browser.log](kiem-thu/vr6-browser.log). Các bài browser-flow/browser-condition-photos cũ mô tả quy trình lịch sử, không dùng để xác nhận đơn VR6 mới.
+
+## Bản demo tinh gọn hiện hành
+
+- `python3 backend/tests/demo_flow.py`: 7 nhóm tình huống mới: xác nhận demo một lần, lịch lấy từ đơn, phân công/CLI mốc 59–60 phút, biên bản kiểm tra lại, khóa chứng cứ, thu tiền một lần ở giao hoặc trả, nhận tại cửa hàng/tận nơi và tự đóng đơn, 2 phiên xác nhận QR đồng thời.
+- `backend/tests/browser-demo-flow.cjs`: luồng 3 phiên hiện hành, **một nút gửi biên bản** sau nhập thông tin/chọn ảnh; khách yêu cầu kiểm tra lại, nhận xe, trả xe tận nơi và hoàn thành. Kiểm tra 390/768/1440px. Các browser-vr6/payment cũ mô tả UI trước nâng cấp.
+- CI chạy cả bộ VR6 nền (fixture phiên bản cũ) và demo mới trên database PostgreSQL 16 riêng. Không có fixture hoặc tùy chọn bỏ qua quy tắc trên production.

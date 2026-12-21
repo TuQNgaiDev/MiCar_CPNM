@@ -59,6 +59,7 @@ function bookingsAction(string $action, array $data): void
     }
     $status = $row["status"];
     if ($action === "reportPayment") {
+        if(simpleFlow($row))flowPayment($row,$user);
         if ($status !== 'pending' || strtotime($row['expires_at']) <= time()) {
             db()->rollBack(); fail('Đơn không còn thời gian giữ chỗ. Nếu đã chuyển tiền, hãy liên hệ hỗ trợ để đối soát.',409);
         }
@@ -70,7 +71,7 @@ function bookingsAction(string $action, array $data): void
         db()->commit();respond(['ok'=>true,'message'=>'Đã thông báo. Chờ nhân viên kiểm tra tiền vào; lịch giữ xe vẫn hết hạn sau 15 phút.']);
     }
     if ($action === "receiveBooking") {
-        if($row["logistics_enabled"])fail("Mở Giao nhận xe để kiểm tra và xác nhận biên bản.",409);
+        if($row["logistics_enabled"])fail("Mở Chi tiết trạng thái để kiểm tra và xác nhận biên bản.",409);
         if ($status !== "ongoing") {
             db()->rollBack();
             fail(
@@ -123,6 +124,7 @@ function bookingsAction(string $action, array $data): void
         }
     } elseif ($action === "staffUpdate") {
         $operation = $data["operation"] ?? "";
+        if(simpleFlow($row)&&in_array($operation,["accept","assign","confirm","start","delivery","complete"],true))fail("Đơn demo được cập nhật tự động theo bước xác nhận. Dùng Trang làm việc.",409);
         if($row['logistics_enabled'] && in_array($operation,['start','delivery'],true))fail('Thực hiện công việc và xác nhận biên bản trong Giao nhận xe.',409);
         if ($user["role"] === "staff") {
             if (

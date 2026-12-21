@@ -75,7 +75,7 @@ BEGIN
   IF OLD.status IN ('COMPLETED','FAILED','CANCELLED') THEN RAISE EXCEPTION 'VR6: Công việc đã kết thúc, không sửa trực tiếp.'; END IF;
   IF ROW(NEW.booking_id,NEW.type,NEW.attempt_no,NEW.created_at) IS DISTINCT FROM ROW(OLD.booking_id,OLD.type,OLD.attempt_no,OLD.created_at) THEN RAISE EXCEPTION 'VR6: Không đổi định danh công việc.'; END IF;
   IF OLD.status IN ('IN_PROGRESS','RECEIVED') AND ROW(NEW.employee_id,NEW.scheduled_start,NEW.scheduled_end,NEW.address,NEW.depot_address,NEW.mode,NEW.contact_name,NEW.contact_phone) IS DISTINCT FROM ROW(OLD.employee_id,OLD.scheduled_start,OLD.scheduled_end,OLD.address,OLD.depot_address,OLD.mode,OLD.contact_name,OLD.contact_phone) THEN RAISE EXCEPTION 'VR6: Không đổi lịch hoặc nhân viên sau khi bắt đầu.'; END IF;
-  IF OLD.status=NEW.status AND OLD.status IN ('IN_PROGRESS','RECEIVED') THEN RAISE EXCEPTION 'VR6: Công việc đang thực hiện chỉ được chuyển bước hợp lệ.'; END IF;
+  IF OLD.status=NEW.status AND OLD.status IN ('IN_PROGRESS','RECEIVED') AND NOT (OLD.status='IN_PROGRESS' AND NEW.receipt_condition IS DISTINCT FROM OLD.receipt_condition AND (to_jsonb(NEW)-'receipt_condition'-'updated_at')=(to_jsonb(OLD)-'receipt_condition'-'updated_at') AND NOT EXISTS(SELECT 1 FROM logistics_confirmations WHERE task_id=OLD.id)) THEN RAISE EXCEPTION 'VR6: Công việc đang thực hiện chỉ được chuyển bước hợp lệ.'; END IF;
   IF NEW.status<>OLD.status AND NOT (
    (OLD.status='PLANNED' AND NEW.status IN ('ASSIGNED','CANCELLED')) OR
    (OLD.status='ASSIGNED' AND NEW.status IN ('PLANNED','IN_PROGRESS','CANCELLED')) OR
@@ -229,3 +229,4 @@ ALTER TABLE logistics_inspections ALTER COLUMN inspected_at SET DEFAULT clock_ti
 ALTER TABLE logistics_confirmations ALTER COLUMN confirmed_at SET DEFAULT clock_timestamp();
 ALTER TABLE logistics_history ALTER COLUMN changed_at SET DEFAULT clock_timestamp();
 ALTER TABLE logistics_photos ALTER COLUMN created_at SET DEFAULT clock_timestamp();
+ALTER TABLE logistics_tasks ADD COLUMN IF NOT EXISTS receipt_condition text CHECK(receipt_condition IN ('READY','NEEDS_INSPECTION','NEEDS_MAINTENANCE'));

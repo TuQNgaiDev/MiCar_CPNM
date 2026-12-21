@@ -1,5 +1,8 @@
 # MiCar — Requirement & Design
 
+> Luồng demo hiện hành: [Luong-demo-tinh-gon.md](Luong-demo-tinh-gon.md). Phần giao nhận/thanh toán thao tác thủ công bên dưới mô tả bản trước nâng cấp, được giữ để tra cứu lịch sử.
+
+
 Phiên bản nền 1.0 ngày 20/12/2026; bổ sung VR6 ngày 21/12/2026. Quy trình giao/thu hồi cho đơn mới được đặc tả tại [VR6-Giao-nhan.md](VR6-Giao-nhan.md); các trạng thái giao nhận đơn giản bên dưới chỉ áp dụng dữ liệu lịch sử. Tài liệu mô tả bản cài đặt hiện tại, dùng làm cơ sở kiểm thử và trình bày môn Công nghệ phần mềm.
 
 ## 1. Mục tiêu và phạm vi

@@ -11,7 +11,12 @@ class Client:
   request=urllib.request.Request(BASE+action,data=None if data is None else json.dumps(data).encode(),headers={'Content-Type':'application/json','X-CSRF-Token':getattr(self,'csrf','')})
   try:r=self.http.open(request)
   except urllib.error.HTTPError as e:r=e
-  result=json.load(r);assert r.status==status,(action,r.status,result);return result
+  result=json.load(r);assert r.status==status,(action,r.status,result)
+  # This suite preserves the original VR6 contract, distinct from simplified demo-flow tests.
+  if action in ('createRentalOrder','createBooking') and r.status in (200,201):
+   for booking in result.get('bookings',[result.get('booking')]):
+    if booking:sql("UPDATE bookings SET data=data || '{\"flowVersion\":1}'::jsonb WHERE id='"+booking['id']+"'")
+  return result
  def photo(self,task,content=None,status=200,caption=""):
   boundary='VR6Boundary';body=f'--{boundary}\r\nContent-Disposition: form-data; name="caption"\r\n\r\n{caption}\r\n--{boundary}\r\nContent-Disposition: form-data; name="taskId"\r\n\r\n{task}\r\n--{boundary}\r\nContent-Disposition: form-data; name="photo"; filename="test.png"\r\nContent-Type: image/png\r\n\r\n'.encode()+(PNG if content is None else content)+f'\r\n--{boundary}--\r\n'.encode()
   req=urllib.request.Request(BASE+'logisticsPhoto',data=body,headers={'X-CSRF-Token':self.csrf,'Content-Type':'multipart/form-data; boundary='+boundary})

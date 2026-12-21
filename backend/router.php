@@ -10,6 +10,7 @@ require __DIR__ . "/app/admin.php";
 require __DIR__ . "/app/documents.php";
 require __DIR__ . "/app/condition-photos.php";
 require __DIR__ . "/app/logistics.php";
+require __DIR__ . "/app/demo-flow.php";
 try {
     $_SESSION["csrf"] ??= bin2hex(random_bytes(24));
     $action = $_GET["action"] ?? "bootstrap";
@@ -22,6 +23,7 @@ try {
         documentsAction();
     }
     if ($_SERVER["REQUEST_METHOD"] === "GET") {
+        if ($action === "deliveryFlow") flowAction();
         if ($action === "logistics") logisticsAction();
         if ($action === "contacts") {
             supportAction($action, []);
@@ -120,6 +122,7 @@ try {
         if ($action === "logistics") logisticsAction($data);
         createRentalOrder($data,requireUser(),true);
     }
+    if ($action === "deliveryFlow") flowAction($data);
     if (str_starts_with($action, "admin")) {
         adminAction($action, $data);
     }

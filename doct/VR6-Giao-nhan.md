@@ -1,5 +1,8 @@
 # VR6 — Giao và thu hồi xe MiCar
 
+> Luồng demo hiện hành: [Luong-demo-tinh-gon.md](Luong-demo-tinh-gon.md). Phần giao nhận/thanh toán thao tác thủ công bên dưới mô tả bản trước nâng cấp, được giữ để tra cứu lịch sử.
+
+
 Bản triển khai ngày 21/12/2026, đối chiếu US01–US14 của báo cáo giữa kỳ nhóm 04. Báo cáo PDF gốc được giữ nguyên; tài liệu này mô tả sản phẩm thực tế và các khác biệt phạm vi.
 
 ## 1. Phạm vi và quyết định triển khai

@@ -33,8 +33,8 @@
 
   <div id="site-footer"></div>
 
-  <script src="js/store.js?v=775a81fad27b"></script>
-  <script src="js/components.js?v=4007859a3279"></script>
+  <script src="js/store.js?v=370da4073e3b"></script>
+  <script src="js/components.js?v=06eb94107257"></script>
   <script>
     (async () => {
     await MiCar.initialize();
@@ -253,48 +253,6 @@
             </div>
           </section>
 
-          <!-- Đánh giá -->
-          <section>
-            <div class="flex items-center justify-between gap-4 mb-4">
-              <h2 class="text-lg font-bold text-neutral-900">Đánh giá từ khách thuê</h2>
-              <span class="inline-flex items-center gap-1 text-sm font-semibold text-neutral-900">
-                ${MiCarUI.ICONS.star} ${car.rating > 0 ? car.rating.toFixed(1) : 'Chưa có đánh giá'}
-                <span class="text-neutral-500 font-normal" id="review-count-label"></span>
-              </span>
-            </div>
-
-            <div id="reviews-list" class="space-y-3 mb-6"></div>
-
-            <form id="review-form" class="p-4 rounded-xl bg-neutral-50 border border-neutral-200 space-y-3">
-              <h3 class="text-sm font-bold text-neutral-900">Viết đánh giá của bạn</h3>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <input
-                  id="rv-author"
-                  type="text"
-                  required
-                  placeholder="Tên của bạn"
-                  class="sm:col-span-2 h-10 px-3 rounded-lg border border-neutral-300 bg-white text-sm"
-                />
-                <select id="rv-rating" class="h-10 px-3 rounded-lg border border-neutral-300 bg-white text-sm">
-                  <option value="5">5 sao — Rất hài lòng</option>
-                  <option value="4">4 sao — Hài lòng</option>
-                  <option value="3">3 sao — Bình thường</option>
-                  <option value="2">2 sao — Chưa tốt</option>
-                  <option value="1">1 sao — Không hài lòng</option>
-                </select>
-              </div>
-              <textarea
-                id="rv-comment"
-                rows="3"
-                required
-                placeholder="Chia sẻ trải nghiệm về chất lượng xe và chủ xe..."
-                class="w-full p-3 rounded-lg border border-neutral-300 bg-white text-sm resize-none"
-              ></textarea>
-              <button type="submit" class="px-4 py-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-white text-sm font-semibold">
-                Gửi đánh giá
-              </button>
-            </form>
-          </section>
         </div>
 
         <!-- Right Sticky Booking Card -->
@@ -500,42 +458,6 @@
       window.location.href = 'booking.html?' + qs.toString();
     });
 
-    // Reviews
-    function renderReviews() {
-      const list = MiCar.getReviewsByCar(car);
-      document.getElementById('review-count-label').textContent = `(${list.length} nhận xét)`;
-      const wrap = document.getElementById('reviews-list');
-      wrap.innerHTML = list
-        .map(
-          (r) => `
-          <div class="p-4 rounded-xl border border-neutral-200 bg-white">
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <p class="text-sm font-bold text-neutral-900">${esc(r.author)}</p>
-              <span class="text-xs text-neutral-500">${esc(r.date)}</span>
-            </div>
-            <div class="text-amber-400 text-xs mb-1.5">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div>
-            <p class="text-sm text-neutral-700 leading-relaxed">${esc(r.comment)}</p>
-          </div>
-        `
-        )
-        .join('');
-    }
-
-    const user = MiCar.getCurrentUser();
-    if (user) document.getElementById('rv-author').value = user.fullName;
-
-    document.getElementById('review-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const author = document.getElementById('rv-author').value.trim();
-      const rating = document.getElementById('rv-rating').value;
-      const comment = document.getElementById('rv-comment').value.trim();
-      if (!author || !comment) return;
-      await MiCar.addReview(car.id, { author, rating, comment });
-      document.getElementById('rv-comment').value = '';
-      renderReviews();
-      MiCar.showToast('Cảm ơn bạn đã gửi đánh giá');
-    });
-
     // Lightbox dialog
     const lightbox = document.getElementById('lightbox-dialog');
     const lbImg = document.getElementById('lightbox-img');
@@ -568,7 +490,6 @@
     });
 
     recalc();
-    renderReviews();
     })().catch(error => MiCar.showToast(error.message, "error"));
   </script>
 </body>

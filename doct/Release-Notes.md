@@ -1,5 +1,8 @@
 # Release Notes — MiCar 1.0.0 local
 
+> Luồng demo hiện hành: [Luong-demo-tinh-gon.md](Luong-demo-tinh-gon.md). Phần giao nhận/thanh toán thao tác thủ công bên dưới mô tả bản trước nâng cấp, được giữ để tra cứu lịch sử.
+
+
 Ngày: 20/12/2026. Bản phục vụ học phần Công nghệ phần mềm, chạy local; chưa phát hành production.
 
 ## Chức năng bàn giao

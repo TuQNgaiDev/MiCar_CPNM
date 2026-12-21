@@ -1,0 +1,7 @@
+PASS FLOW-01 demo confirmation idempotent, deposit recorded once, fixed schedule/address created automatically.
+PASS FLOW-02 one staff submit, customer revision preserves prior snapshot, customer confirm automatically completes delivery.
+PASS FLOW-03 customer return and store receipt without extra completion button; settlement automatic when balance collected once.
+PASS FLOW-04 automatic dispatch after 60 minutes, no assignment at 59, no duplicate or overlapping forced assignment.
+PASS FLOW-05 expired holds cannot be resurrected by payment button.
+PASS FLOW-06 collect at delivery or return, read-only report locks, address pickup/depot separation, auto-close and maintenance guards.
+PASS FLOW-07 simultaneous payment clicks create exactly one confirmation, deposit and scheduled task.

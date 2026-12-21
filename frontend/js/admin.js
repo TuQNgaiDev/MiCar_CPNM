@@ -845,7 +845,7 @@
         (actions || '<span class="muted">Đơn này đã kết thúc xử lý.</span>') +
         "</div>",
     );
-    if(row.logisticsEnabled)dialogContent.insertAdjacentHTML('beforeend','<p class="muted">Giao nhận và biên bản được quản lý riêng; hoàn tất đơn chỉ là tất toán sau khi xe về kho.</p><a class="button primary" href="logistics.html?order='+encodeURIComponent(row.rentalOrderId)+'">Mở giao nhận / biên bản</a>');
+    if(row.logisticsEnabled)dialogContent.insertAdjacentHTML('beforeend','<p class="muted">Giao nhận và biên bản được quản lý riêng; hoàn tất đơn chỉ là tất toán sau khi xe về kho.</p><a class="button primary" href="staff.html?id='+encodeURIComponent(row.id)+'">Mở giao nhận / biên bản</a>');
     else dialogContent.insertAdjacentHTML('beforeend', MiCarUI.renderConditionPhotos(row));
     if (!row.logisticsEnabled && (isAdmin || row.assignedTo === MiCar.getCurrentUser().id) && ['confirmed','ongoing'].includes(row.status)) {
       dialogContent.insertAdjacentHTML('beforeend', `<form id="condition-upload" class="condition-upload"><h3>Thêm ảnh tình trạng xe</h3><label>Mốc đối chiếu<select name="stage"><option value="handover">Lúc giao xe</option>${row.status==='ongoing'?'<option value="return">Lúc nhận xe trả</option>':''}</select></label><label>Ảnh JPG/PNG/WebP, tối đa 5 MB mỗi ảnh · 10 ảnh mỗi mốc<input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple required></label><label>Ghi chú tình trạng<textarea name="note" maxlength="1000" placeholder="Ví dụ: vết xước cản trước, mức nhiên liệu…"></textarea></label><button type="submit" class="primary">Tải ảnh lên</button><p role="status" id="condition-feedback"></p></form>`);
@@ -1330,6 +1330,8 @@
       return;
     }
     isAdmin = user.role === "admin";
+    if(!isAdmin){location.replace("staff.html");return;}
+    if(isAdmin){for(const key of Object.keys(pages))if(!['vehicles','customers'].includes(key))delete pages[key];if(!pages[location.hash.slice(1)])history.replaceState(null,'','#vehicles');}
     if (!isAdmin) {
       for (const key of Object.keys(pages))
         if (key !== "bookings") delete pages[key];
@@ -1354,7 +1356,7 @@
           title +
           "</span></a>",
       )
-      .join("") + '<a href="logistics.html"><span class="nav-icon">⇄</span><span class="nav-label">Giao nhận xe</span></a>';
+      .join("") + '<a href="staff.html"><span class="nav-icon">←</span><span class="nav-label">Trang làm việc</span></a>';
     await load();
   } catch (error) {
     content.innerHTML =

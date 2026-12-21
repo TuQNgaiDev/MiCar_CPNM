@@ -88,3 +88,5 @@ Xem doct/Requirement-Design.md, doct/Unit-Test.md và doct/Release-Notes.md đ�
 Chạy lại setup.php để thêm schema logistics.sql (transaction, không xóa dữ liệu cũ). Đơn mới dùng VR6; đơn trước nâng cấp giữ xử lý lịch sử. returnedAt là lúc xe về kho, settledAt là lúc tất toán. Sao lưu storage/logistics-photos cùng DB. Xem doct/VR6-Giao-nhan.md để biết API, quy tắc và cách demo. PHP cần thêm mbstring.
 
 Chạy `python3 backend/tests/vr6.py` trên test 8098/55439. Script từ chối URL/port của production; có thể đặt MICAR_TEST_PG_HOST=127.0.0.1, PGUSER/PGPASSWORD khi CI dùng PostgreSQL service. Test này kiểm tra luồng mới. Các test tích hợp cũ dùng fixture dữ liệu lịch sử để kiểm tra tương thích, không phải đường bỏ qua VR6 cho đơn mới.
+
+Luồng UI hiện hành đã tinh gọn theo doct/Luong-demo-tinh-gon.md. backend/dispatch.php chạy tự phân công sau 60 phút, lịch lấy từ đơn; VPS dùng cron riêng mỗi phút. Xác nhận QR chỉ mô phỏng. Test mới demo_flow.py và browser-demo-flow.cjs thay cho E2E giao diện cũ.

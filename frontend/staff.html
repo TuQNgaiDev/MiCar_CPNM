@@ -1,17 +1,35 @@
 <!doctype html>
 <html lang="vi">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quản trị — MiCar</title><link rel="stylesheet" href="css/style.css?v=3db409d3d502"><link rel="stylesheet" href="css/admin.css?v=733f968d5bc4"></head>
-<body class="admin">
-<aside class="sidebar"><a class="logo" href="staff.html"><span class="micar-brand"><svg class="micar-brand-car" aria-hidden="true" viewBox="0 0 32 24" fill="currentColor"><path d="M9 2h14a3 3 0 0 1 3 2.5l1 4.5h1a3 3 0 0 1 3 3v6a2 2 0 0 1-2 2v1a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-1H8v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1a2 2 0 0 1-2-2v-6a3 3 0 0 1 3-3h1l1-4.5A3 3 0 0 1 9 2Zm.1 3L8.3 9h15.4l-.8-4H9.1ZM6 12v4h5v-4H6Zm15 0v4h5v-4h-5Z"/></svg>Mi<span>Car</span></span><small>QUẢN TRỊ</small></a><nav id="navigation" aria-label="Quản trị"></nav><div class="sidebar-bottom" aria-label="Điều hướng tài khoản">
-  <a class="sidebar-shortcut" href="index.html">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
-    <span>Trang người dùng</span>
-  </a>
-  <button id="logout" class="sidebar-shortcut sidebar-logout" type="button">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v16h5m5-12 4 4-4 4m-6-4h14"/></svg>
-    <span>Đăng xuất</span>
-  </button>
-</div></aside>
-<div class="workspace"><header class="topbar"><span>Không gian quản lý</span><div class="account"><i id="avatar">M</i><span id="staff-name">Nhân viên</span></div></header><main class="admin-main"><div class="page-heading"><div><div class="eyebrow">MICAR / QUẢN TRỊ</div><h1 id="title">Tổng quan</h1><p id="subtitle">Theo dõi hoạt động và xử lý công việc trong ngày.</p></div><button id="refresh" class="button">↻ Làm mới</button></div><p id="feedback" role="status" aria-live="polite"></p><div id="content"><div class="empty">Đang tải dữ liệu…</div></div></main><footer>MiCar · Hệ thống quản lý thuê xe</footer></div>
-<dialog id="detail"><div class="dialog-heading"><h2 id="dialog-title">Chi tiết</h2><button id="close-dialog" class="icon-button" aria-label="Đóng">✕</button></div><div id="dialog-content"></div></dialog>
-<script src="js/store.js?v=775a81fad27b"></script><script src="js/components.js?v=4007859a3279"></script><script src="js/admin.js?v=a49915ddc600"></script></body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Trang làm việc — MiCar</title>
+    <link rel="stylesheet" href="css/style.css?v=3db409d3d502" />
+    <link rel="stylesheet" href="css/flow.css?v=8e0284ae127a" />
+  </head>
+  <body class="flow-body">
+    <header class="work-header">
+      <a href="index.html" class="work-brand"
+        ><svg
+          class="micar-brand-car"
+          aria-hidden="true"
+          viewBox="0 0 32 24"
+          fill="currentColor"
+        >
+          <path
+            d="M9 2h14a3 3 0 0 1 3 2.5l1 4.5h1a3 3 0 0 1 3 3v6a2 2 0 0 1-2 2v1a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-1H8v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1a2 2 0 0 1-2-2v-6a3 3 0 0 1 3-3h1l1-4.5A3 3 0 0 1 9 2Zm.1 3L8.3 9h15.4l-.8-4H9.1ZM6 12v4h5v-4H6Zm15 0v4h5v-4h-5Z"
+          /></svg
+        >Mi<span>Car</span></a
+      ><span id="work-role">Trang làm việc</span>
+      <nav>
+        <a href="manage.html" id="maintenance" hidden>Xe & tài khoản</a
+        ><a href="my-bookings.html">Đơn của tôi</a
+        ><button id="work-logout" class="quiet">Đăng xuất</button>
+      </nav>
+    </header>
+    <main class="flow-main"><div id="flow-root">Đang tải công việc…</div></main>
+    <script src="js/store.js?v=370da4073e3b"></script>
+    <script src="js/components.js?v=06eb94107257"></script>
+    <script src="js/flow.js?v=b80462fee62f"></script>
+  </body>
+</html>

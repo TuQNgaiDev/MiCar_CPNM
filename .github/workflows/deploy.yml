@@ -55,6 +55,7 @@ jobs:
             sleep 1
           done
           python3 backend/tests/vr6.py
+          python3 backend/tests/demo_flow.py
       - name: Version local frontend assets
         run: python3 deploy/version-assets.py
       - name: Deploy isolated MiCar release
