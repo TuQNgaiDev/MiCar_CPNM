@@ -105,7 +105,7 @@ const assert = require("node:assert/strict");
     });
     for (const path of ["manage.html", "my-bookings.html"]) {
       role = path === "manage.html" ? "admin" : "customer";
-      await page.goto("http://127.0.0.1:8099/" + path, {
+      await page.goto("http://127.0.0.1:8098/" + path, {
         waitUntil: "domcontentloaded",
       });
       await page.waitForSelector(".flow-car-thumb");
@@ -155,7 +155,7 @@ const assert = require("node:assert/strict");
         ["old-completed", "Hoàn thành đơn"],
       ]) {
         role = path === "manage.html" ? "admin" : "customer";
-        await page.goto("http://127.0.0.1:8099/" + path + "?id=" + id, {
+        await page.goto("http://127.0.0.1:8098/" + path + "?id=" + id, {
           waitUntil: "domcontentloaded",
         });
         await page.waitForSelector(".flow-timeline");
@@ -192,7 +192,7 @@ const assert = require("node:assert/strict");
         }
       }
     role = "admin";
-    await page.goto("http://127.0.0.1:8099/manage.html", {
+    await page.goto("http://127.0.0.1:8098/manage.html", {
       waitUntil: "domcontentloaded",
     });
     await page.waitForSelector("[data-select]");
@@ -218,13 +218,13 @@ const assert = require("node:assert/strict");
     assert.ok(page.url().includes("manage.html?id=old-ongoing#bookings"));
     await page.locator("[data-back]").click();
     await page.waitForSelector("[data-select]");
-    await page.goto("http://127.0.0.1:8099/staff.html?id=old-ongoing", {
+    await page.goto("http://127.0.0.1:8098/staff.html?id=old-ongoing", {
       waitUntil: "domcontentloaded",
     });
     await page.waitForURL("**/manage.html?id=old-ongoing#bookings");
     await page.waitForSelector(".flow-timeline");
     role = "staff";
-    await page.goto("http://127.0.0.1:8099/manage.html#vehicles", {
+    await page.goto("http://127.0.0.1:8098/manage.html#vehicles", {
       waitUntil: "domcontentloaded",
     });
     await page.waitForSelector("[data-select]");
@@ -243,7 +243,7 @@ const assert = require("node:assert/strict");
       );
     }
     role = "customer";
-    await page.goto("http://127.0.0.1:8099/manage.html", {
+    await page.goto("http://127.0.0.1:8098/manage.html", {
       waitUntil: "domcontentloaded",
     });
     await page.waitForSelector("#orders-workspace .flow-empty");

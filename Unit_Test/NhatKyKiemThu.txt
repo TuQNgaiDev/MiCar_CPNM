@@ -396,3 +396,40 @@ LichSuGiaoDienThanhToan — SKIP
 SKIP historical UI journey; see Unit_Test/README.md.
 LichSuGiaoDienXacNhanGia — SKIP
 SKIP historical UI test; use current demo-flow and exception browser suites.
+
+KIỂM TRA BỔ SUNG MÚI GIỜ UTC / TRIỂN KHAI
+
+GiaoDienLuongGiaoNhan
+Database ready.
+INSERT 0 1
+PASS browser demo QR click confirms order; coordinator selects only employee using order schedule/address.
+PASS browser staff submit, customer requests revision, immutable old report and automatic delivery completion.
+PASS browser return request, pickup, customer receipt, depot completion, automatic financial close and responsive 390/768/1440px.
+
+GiaoDienNgoaiLeGiaoNhan
+Database ready.
+INSERT 0 1
+PASS UI pending cancellation, confirmed request/reject/approve, demo refund and responsive admin decision.
+PASS UI employee availability toggle in existing account dashboard.
+PASS UI warns before discarding report, cancel retains input, accept discards without autosave; booking note visible.
+PASS UI itemized cleaning/damage/km fees, customer confirmation and collection; connection failure has retry feedback.
+PASS UI return edit/withdraw, assigned reschedule/rejection, failed pickup retry retains address, report/receipt/depot and unassigned admin settlement; no JS errors.
+
+GiaoDienDieuKienGiaoNhan
+Database ready.
+INSERT 0 1
+PASS UI stepper waits for transfer confirmation; payment action has no demo suffix.
+PASS UI assigned label retains seven steps; future start unavailable, valid start and customer handover work.
+PASS UI overdue admin ETA form saves and reloads its value on mobile/desktop without confirming physical receipt.
+PASS UI return address switches immediately and preserves customer address; explicit condition, customer/staff receipt and automatic store history correct.
+
+GiaoDienChinhSachThueV2
+Database ready.
+INSERT 0 1
+PASS UI 26h quote/checkout=1 day+2h, night delivery blocked, store flow v2, 80-to-40 fuel charge 800k, customer approval, ledger settlement and printable summary at 390/1440.
+
+GiaoDienTienDoDonCu
+Database ready.
+INSERT 0 1
+PASS single dashboard: orders/vehicles/accounts navigation, detail/back, old staff link redirect, employee menu, unauthorized customer and mobile labels.
+PASS legacy ongoing/delivering/completed progress on customer + staff; recorded timestamps only; thumbnails + broken/missing fallback on both lists; 390/768/1440px; no mutations or JS errors.

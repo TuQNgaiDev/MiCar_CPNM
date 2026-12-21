@@ -14,7 +14,7 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated server only");
     browser.newContext(),
   ]);
   const [admin, owner, worker] = await Promise.all(
-    contexts.map((c) => c.newPage()),
+    contexts.map((c) => c.newPage({timezoneId:"UTC"})),
   );
   const errors = [];
   try {

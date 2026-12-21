@@ -40,7 +40,7 @@
       NEEDS_INSPECTION: "Cần kiểm tra",
       NEEDS_MAINTENANCE: "Cần bảo dưỡng",
     };
-  const dates = (v) => (v ? new Date(v).toLocaleString("vi-VN") : "—");
+  const dates = (v) => (v ? new Date(v).toLocaleString("vi-VN", {timeZone:"Asia/Ho_Chi_Minh"}) : "—");
   const field = (label, value) =>
     `<div><span>${label}</span>${esc(value ?? "—")}</div>`;
   const btn = (op, label, payload = {}, cls = "primary") =>
@@ -89,7 +89,7 @@
       return "";
     if (
       b.status === "confirmed" &&
-      Date.parse(b.pickupDate + "T" + b.pickupTime) < Date.now()
+      Date.parse(b.pickupDate + "T" + b.pickupTime + "+07:00") < Date.now()
     )
       return "Quá giờ giao xe";
     if (
@@ -204,7 +204,7 @@
     let html = `<div class="flow-step" data-task="${t.id}"><h3>${types[t.type]} <span class="flow-pill">${statuses[t.status]}</span></h3><div class="flow-info">${field("Thời gian", dates(t.scheduled_start))}${field("Nhân viên", t.employee_name || "Đang chờ phân công")}${field("Địa điểm", t.address)}${field("Liên hệ", (b.renterName || "") + " · " + b.renterPhone)}</div>${assign(t, b)}`;
     const startsAt = Math.max(
       Date.parse(t.scheduled_start),
-      t.type === "DELIVERY" ? Date.parse(b.pickupDate + "T" + b.pickupTime) : 0,
+      t.type === "DELIVERY" ? Date.parse(b.pickupDate + "T" + b.pickupTime + "+07:00") : 0,
     );
     const night = (b.feePolicy?.version || 1)>=2 && t.mode === "AT_ADDRESS" && !MiCar.serviceOpen(new Date());
     const waiting =
@@ -287,7 +287,7 @@
   }
   const local = (v) => {
     const d = new Date(v);
-    return new Date(+d - d.getTimezoneOffset() * 60000)
+    return new Date(+d + 7 * 3600000)
       .toISOString()
       .slice(0, 16);
   };
@@ -302,7 +302,7 @@
       ? new Date(saved.scheduled_start)
       : new Date(
           Math.max(
-            +new Date(b.returnDate + "T" + b.returnTime),
+            +new Date(b.returnDate + "T" + b.returnTime + "+07:00"),
             Date.now() + 3600000,
           ),
         );

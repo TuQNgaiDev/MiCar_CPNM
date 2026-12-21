@@ -9,9 +9,9 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated local server only");
     headless: true,
   });
   const [admin, owner, worker] = await Promise.all([
-    browser.newPage(),
-    browser.newPage(),
-    browser.newPage(),
+    browser.newPage({timezoneId:"UTC"}),
+    browser.newPage({timezoneId:"UTC"}),
+    browser.newPage({timezoneId:"UTC"}),
   ]);
   const errors = [];
   const go = (p, path) =>
@@ -217,7 +217,7 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated local server only");
     await etaForm.waitFor();
     const eta = await admin.evaluate(() => {
       const date = new Date(Date.now() + 2 * 3600000);
-      return new Date(+date - date.getTimezoneOffset() * 60000)
+      return new Date(+date + 7 * 3600000)
         .toISOString()
         .slice(0, 16);
     });

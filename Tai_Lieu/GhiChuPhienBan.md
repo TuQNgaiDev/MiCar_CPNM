@@ -117,3 +117,7 @@ hợp để không bị cấu hình mặc định 2 MB chặn ảnh hợp lệ d
 Khi cập nhật bản đã có dữ liệu, giữ `.env`, database và các thư mục ảnh/giấy tờ;
 sao lưu trước khi chạy setup. Triển khai thực tế dùng `deploy/deploy.sh` và
 GitHub Actions, không chạy test tạo dữ liệu vào database VPS.
+
+## 7. Kiểm tra triển khai bổ sung
+
+Lần CI đầu của commit `013c6e8` chạy 22/27 bộ đạt; bước triển khai tự động bị chặn. Đã sửa việc giao diện diễn giải giờ nhận xe theo múi giờ trình duyệt, thống nhất lịch giao/thu hồi theo giờ Việt Nam và bỏ phụ thuộc server local cổng 8099 của bài đơn cũ. Bốn bài giao nhận được cấu hình trình duyệt UTC để kiểm tra chênh lệch múi giờ. Kết quả GitHub Actions của bản sửa cần đối chiếu theo commit triển khai; không coi kết quả CI đầu là thành công.

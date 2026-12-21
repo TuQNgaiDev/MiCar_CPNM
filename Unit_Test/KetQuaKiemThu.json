@@ -221,5 +221,17 @@
     "files": 82,
     "sha256": "1e79ab8c221efbc09145dacfb8382044c1b374c52c308de74ac44e99001e9a03",
     "scope": "Sorted relative path + NUL + content + NUL for php/py/cjs/js/html/css/sql/json/svg in backend, frontend, Unit_Test; excludes storage, uploads, output, caches and this report."
+  },
+  "deploymentFollowup": {
+    "at": "2026-12-21T20:43:23.199277+00:00",
+    "reason": "Vietnam timezone independent of browser UTC; removed legacy port8099 dependency.",
+    "rerunPassed": [
+      "GiaoDienLuongGiaoNhan",
+      "GiaoDienNgoaiLeGiaoNhan",
+      "GiaoDienDieuKienGiaoNhan",
+      "GiaoDienChinhSachThueV2",
+      "GiaoDienTienDoDonCu"
+    ],
+    "fullSuiteRerun": "Pending GitHub CI; original full local result retained."
   }
 }

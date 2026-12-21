@@ -8,9 +8,9 @@ const BASE = "http://127.0.0.1:8098";
     headless: true,
   });
   const [admin, owner, staff] = await Promise.all([
-    b.newPage(),
-    b.newPage(),
-    b.newPage(),
+    b.newPage({timezoneId:"UTC"}),
+    b.newPage({timezoneId:"UTC"}),
+    b.newPage({timezoneId:"UTC"}),
   ]);
   const errors = [];
   try {
