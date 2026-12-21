@@ -73,7 +73,7 @@ function adminAction(string $action, array $data): void
                 )->fetchAll(PDO::FETCH_ASSOC),
             ),
             "users" => query(
-                "SELECT id,email,phone,role,profile FROM users ORDER BY id",
+                "SELECT id,email,phone,role,profile,logistics_active FROM users ORDER BY id",
             )->fetchAll(PDO::FETCH_ASSOC),
             "contacts" => query(
                 "SELECT * FROM contact_messages ORDER BY created_at DESC",

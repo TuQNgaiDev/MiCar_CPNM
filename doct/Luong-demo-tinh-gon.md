@@ -67,3 +67,15 @@ Xe có `vehicleType`: `car` (Ô tô) hoặc `motorbike` (Xe máy), lưu trong d�
 ## Bỏ thuê xe nhóm
 
 Đã bỏ liên kết và biểu mẫu thuê nhiều xe khỏi giao diện khách. Mỗi lần đặt thuê chọn một xe theo luồng hiện hành. Link `rent-multiple.html` cũ chuyển về danh sách xe; giữ dữ liệu các đơn đã tạo trước đó.
+
+## Hoàn thiện các nhánh ngoại lệ giao nhận
+
+- **Hủy đơn:** khách phải nhập lý do. Đơn còn giữ chỗ được hủy ngay; đơn đã xác nhận cần admin duyệt/từ chối kèm lý do. Chỉ thực hiện trước khi bất kỳ lần giao nào đã bắt đầu. Khi chờ duyệt hủy, hệ thống dừng tự phân công, phân công thủ công, bắt đầu giao và ghi nhận thêm tiền. Duyệt hủy hủy các công việc chưa bắt đầu, giải phóng lịch; từ chối giữ nguyên đơn. Khoản hoàn áp dụng chính sách đang có theo thời điểm khách gửi yêu cầu, admin ghi nhận hoàn **mô phỏng**, không chuyển tiền thật; không ghi trùng khoản hoàn.
+- **Đề nghị trả xe:** khách sửa/rút đề nghị đang chờ trước khi admin xử lý, giữ lịch sử thay đổi. Nếu đã phân công nhưng nhân viên chưa bắt đầu, khách gửi đề nghị đổi lịch mới; lịch cũ chưa bị thay thế cho đến khi admin duyệt. Trong thời gian chờ, nhân viên chưa được bắt đầu nhận trả. Admin duyệt thay công việc cũ bằng công việc mới từ đúng đề nghị, hoặc từ chối kèm lý do để tiếp tục lịch cũ. Sau khi nhân viên đã bắt đầu nhận xe, không đổi/rút lịch trên web.
+- **Nhận trả thất bại:** chỉ lập lại lần thực hiện mới nhất; giữ lịch, địa chỉ, hình thức, địa chỉ cửa hàng và liên hệ của lần đó. Lịch sử/ảnh/biên bản cũ không bị ghi đè.
+- **Nhân viên nhận việc:** Admin vào Tài khoản → Xem hồ sơ → Trạng thái nhận việc. Chỉ tạm nghỉ khi không có công việc mở, không phân công hoặc tự phân công cho nhân viên tạm nghỉ. Ghi người đổi, thời điểm và trạng thái vào `employee_activity_events`.
+- **Thu khoản còn lại:** Admin có thể ghi nhận thay nhân viên trong chi tiết đơn, không cần tự phân công cho mình. Giữ phân quyền khách/nhân viên, ghi người thực hiện trong thanh toán và lịch sử, không ghi trùng. Khi xe đã về cửa hàng và đã thu đủ, đơn tự hoàn thành.
+
+Kiểm thử bổ sung: `flow_exceptions.py` (9 nhóm API, có thao tác đồng thời hủy/bắt đầu và sửa/duyệt lịch trả), `browser-flow-exceptions.cjs` (3 phiên trình duyệt đi qua các nút/form thực tế ở 390/768/1440px). Chạy trên PostgreSQL riêng, không tạo dữ liệu kiểm thử trên VPS. CI chạy thêm flow_exceptions.py trước triển khai.
+
+Khi duyệt/từ chối lịch trả hoặc hủy đơn, giao diện gửi phiên bản yêu cầu đang hiển thị. Nếu khách đã sửa/rút yêu cầu hoặc một phiên khác đã xử lý, hệ thống từ chối thao tác cũ và yêu cầu tải lại, không tự tạo lịch từ dữ liệu mặc định.

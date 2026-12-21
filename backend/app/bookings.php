@@ -94,6 +94,7 @@ function bookingsAction(string $action, array $data): void
         respond(["ok" => true]);
     }
     if ($action === "cancelBooking") {
+        if (simpleFlow($row)) { flowRequestCancel($row,$user,$data); db()->commit(); respond(['ok'=>true]); }
         if ($status === "pending") {
             query(
                 "UPDATE bookings SET status='cancelled',data=data || ?::jsonb WHERE id=?",
@@ -124,6 +125,12 @@ function bookingsAction(string $action, array $data): void
         }
     } elseif ($action === "staffUpdate") {
         $operation = $data["operation"] ?? "";
+        if (simpleFlow($row) && $operation==='balance' && $row['cancel_requested']) fail('Đơn đang chờ xử lý yêu cầu hủy.',409);
+        if (simpleFlow($row) && in_array($operation,['cancel','rejectCancel','refund'],true)) {
+            if ($operation==='refund') flowRefund($row,$user);
+            else flowCancelDecision($row,$user,['decision'=>$operation==='cancel'?'approve':'reject','reason'=>$data['reason'] ?? 'Admin duyệt yêu cầu hủy']);
+            db()->commit(); respond(['ok'=>true]);
+        }
         if(simpleFlow($row)&&in_array($operation,["accept","assign","confirm","start","delivery","complete"],true))fail("Đơn demo được cập nhật tự động theo bước xác nhận. Dùng Trang làm việc.",409);
         if($row['logistics_enabled'] && in_array($operation,['start','delivery'],true))fail('Thực hiện công việc và xác nhận biên bản trong Giao nhận xe.',409);
         if ($user["role"] === "staff") {

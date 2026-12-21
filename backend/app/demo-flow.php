@@ -57,9 +57,11 @@ function flowPlan(array $b, string $type, ?array $request = null): array
             $attempt,
             $mode,
             $address,
-            $type === "PICKUP" ? $vehicle["address"] ?? $address : null,
-            $info["renterName"],
-            $info["renterPhone"],
+            $type === "PICKUP"
+                ? $request["depot_address"] ?? ($vehicle["address"] ?? $address)
+                : null,
+            $request["contact_name"] ?? $info["renterName"],
+            $request["contact_phone"] ?? $info["renterPhone"],
             $start,
             $end,
         ],
@@ -155,10 +157,22 @@ function flowAssign(
     ) {
         fail("Nhân viên không trống hoặc đã tạm ngừng hoạt động.", 409);
     }
+    if (
+        $task["type"] === "PICKUP" &&
+        query(
+            "SELECT id FROM logistics_return_requests WHERE booking_id=? AND status='PENDING' LIMIT 1",
+            [$task["booking_id"]],
+        )->fetchColumn()
+    ) {
+        fail("Hãy xử lý đề nghị đổi lịch trước khi phân công.", 409);
+    }
     $b = query(
         "SELECT b.*,v.availability_state FROM bookings b JOIN vehicles v ON v.id=b.car_id WHERE b.id=?",
         [$task["booking_id"]],
     )->fetch(PDO::FETCH_ASSOC);
+    if ($task["type"] === "DELIVERY" && $b["cancel_requested"]) {
+        fail("Đơn đang chờ xử lý yêu cầu hủy.", 409);
+    }
     if (
         $task["type"] === "DELIVERY" &&
         ($b["availability_state"] !== "READY" || !$b["dispatch_ready"])
@@ -193,7 +207,7 @@ function flowAutoAssign(): int
     query("SELECT pg_advisory_xact_lock(7246001)");
     try {
         $tasks = query(
-            "SELECT t.* FROM logistics_tasks t JOIN bookings b ON b.id=t.booking_id JOIN vehicles v ON v.id=b.car_id WHERE b.data->>'flowVersion'='2' AND t.status='PLANNED' AND t.type='DELIVERY' AND b.created_at<=now()-interval '60 minutes' AND b.status='confirmed' AND b.dispatch_ready AND v.availability_state='READY' ORDER BY b.created_at,t.id",
+            "SELECT t.* FROM logistics_tasks t JOIN bookings b ON b.id=t.booking_id JOIN vehicles v ON v.id=b.car_id WHERE b.data->>'flowVersion'='2' AND t.status='PLANNED' AND t.type='DELIVERY' AND b.created_at<=now()-interval '60 minutes' AND b.status='confirmed' AND NOT b.cancel_requested AND b.dispatch_ready AND v.availability_state='READY' ORDER BY b.created_at,t.id",
         )->fetchAll(PDO::FETCH_ASSOC);
         foreach ($tasks as $t) {
             $people = flowAvailable($t);
@@ -320,6 +334,233 @@ function flowDepot(array $task, array $b, string $condition, array $user): void
     );
     flowSettle($b, $user["id"]);
 }
+/** Cancellation stays available only before any delivery attempt starts. */
+function flowBeforeDelivery(array $b): void
+{
+    if (
+        !in_array($b["status"], ["pending", "confirmed"], true) ||
+        query(
+            "SELECT id FROM logistics_tasks WHERE booking_id=? AND type='DELIVERY' AND started_at IS NOT NULL LIMIT 1",
+            [$b["id"]],
+        )->fetchColumn()
+    ) {
+        fail(
+            "Xe đã bắt đầu giao hoặc đơn đã kết thúc; không thể hủy đơn.",
+            409,
+        );
+    }
+}
+function flowReason(array $data): string
+{
+    required($data, ["reason"]);
+    $reason = trim($data["reason"]);
+    if ($reason === "" || mb_strlen($reason) > 1000) {
+        fail("Nhập lý do từ 1 đến 1000 ký tự.");
+    }
+    return $reason;
+}
+function flowRequestCancel(array $b, array $user, array $data): void
+{
+    if ((string) $b["user_id"] !== $user["id"]) {
+        fail("Chỉ khách của đơn được yêu cầu hủy.", 403);
+    }
+    flowBeforeDelivery($b);
+    if ($b["status"] === "pending" && strtotime($b["expires_at"]) <= time()) {
+        fail("Đơn đã hết thời gian giữ chỗ.", 409);
+    }
+    $reason = flowReason($data);
+    if ($b["cancel_requested"]) {
+        return;
+    }
+    query(
+        "UPDATE bookings SET status=?,cancel_requested=?,data=data || ?::jsonb WHERE id=?",
+        [
+            $b["status"] === "pending" ? "cancelled" : "confirmed",
+            $b["status"] === "confirmed" ? "true" : "false",
+            json_encode([
+                "cancelReason" => $reason,
+                "cancelResolution" => null,
+                "cancelRequestedAt" => query(
+                    "SELECT clock_timestamp()",
+                )->fetchColumn(),
+            ]),
+            $b["id"],
+        ],
+    );
+    flowEvent(
+        $b["id"],
+        $b["status"] === "pending" ? "order_cancelled" : "cancel_requested",
+        ["reason" => $reason],
+        $user["id"],
+    );
+}
+function flowCancelDecision(array $b, array $user, array $data): void
+{
+    requireAdmin();
+    flowBeforeDelivery($b);
+    if (!$b["cancel_requested"]) {
+        fail("Không có yêu cầu hủy đang chờ.", 409);
+    }
+    $currentInfo = json_decode($b["data"], true);
+    if (
+        isset($data["cancelRequestedAt"]) &&
+        $data["cancelRequestedAt"] !==
+            ($currentInfo["cancelRequestedAt"] ?? null)
+    ) {
+        fail("Yêu cầu hủy đã thay đổi; hãy tải lại trước khi xử lý.", 409);
+    }
+    $reason = flowReason($data);
+    $decision = $data["decision"] ?? "";
+    if (!in_array($decision, ["approve", "reject"], true)) {
+        fail("Quyết định không hợp lệ.");
+    }
+    if ($decision === "reject") {
+        query(
+            "UPDATE bookings SET cancel_requested=false,data=data || ?::jsonb WHERE id=?",
+            [json_encode(["cancelResolution" => $reason]), $b["id"]],
+        );
+        flowEvent(
+            $b["id"],
+            "cancel_rejected",
+            ["reason" => $reason],
+            $user["id"],
+        );
+        return;
+    }
+    $info = json_decode($b["data"], true);
+    $paid = query(
+        "SELECT COALESCE(sum(amount) FILTER(WHERE kind='deposit'),0) AS deposit,COALESCE(sum(amount) FILTER(WHERE kind='balance'),0) AS balance FROM payments WHERE booking_id=?",
+        [$b["id"]],
+    )->fetch(PDO::FETCH_ASSOC);
+    $reference = min(
+        time(),
+        strtotime($info["cancelRequestedAt"] ?? "") ?: time(),
+    );
+    $refund = refundBreakdown(
+        (int) $paid["deposit"],
+        (int) $paid["balance"],
+        strtotime($b["pickup_at"]) - $reference,
+    );
+    $refund += [
+        "cancelResolution" => $reason,
+        "cancellationEffectiveAt" => date(DATE_ATOM, $reference),
+    ];
+    query(
+        "UPDATE bookings SET status='cancelled',cancel_requested=false,data=data || ?::jsonb WHERE id=?",
+        [json_encode($refund), $b["id"]],
+    );
+    flowEvent(
+        $b["id"],
+        "order_cancelled",
+        ["reason" => $reason, "refundAmount" => $refund["refundAmount"]],
+        $user["id"],
+    );
+}
+function flowRefund(array $b, array $user): void
+{
+    requireAdmin();
+    $info = json_decode($b["data"], true);
+    if (
+        $b["status"] !== "cancelled" ||
+        !in_array($b["payment_status"], ["paid", "refunded"], true)
+    ) {
+        fail("Đơn không có khoản hoàn cần ghi nhận.", 409);
+    }
+    if ($b["payment_status"] === "refunded") {
+        return;
+    }
+    query(
+        "INSERT INTO payments(booking_id,kind,amount,actor_id) VALUES(?,'refund',?,?)",
+        [$b["id"], (int) ($info["refundAmount"] ?? 0), $user["id"]],
+    );
+    query("UPDATE bookings SET payment_status='refunded' WHERE id=?", [
+        $b["id"],
+    ]);
+    flowEvent(
+        $b["id"],
+        "refund_recorded",
+        ["amount" => (int) ($info["refundAmount"] ?? 0), "demo" => true],
+        $user["id"],
+    );
+}
+function flowChangeReturn(array $user, array $data, bool $withdraw): void
+{
+    $request = query("SELECT * FROM logistics_return_requests WHERE id=?", [
+        $data["requestId"] ?? 0,
+    ])->fetch(PDO::FETCH_ASSOC);
+    if (!$request) {
+        fail("Không tìm thấy đề nghị trả xe.", 404);
+    }
+    $b = logisticsBooking($request["booking_id"], $user);
+    if ((string) $b["user_id"] !== $user["id"]) {
+        fail("Chỉ chủ đơn được sửa/rút đề nghị.", 403);
+    }
+    if ($request["status"] !== "PENDING" || $b["status"] !== "ongoing") {
+        fail("Đề nghị đã được xử lý; hãy gửi đề nghị đổi lịch mới.", 409);
+    }
+    if (
+        query(
+            "SELECT id FROM logistics_tasks WHERE booking_id=? AND type='PICKUP' AND status IN ('IN_PROGRESS','RECEIVED','COMPLETED') LIMIT 1",
+            [$b["id"]],
+        )->fetchColumn()
+    ) {
+        fail("Nhân viên đã bắt đầu nhận xe; không thể đổi lịch trên web.", 409);
+    }
+    if (
+        isset($data["requestUpdatedAt"]) &&
+        $data["requestUpdatedAt"] !== $request["updated_at"]
+    ) {
+        fail("Đề nghị đã được cập nhật ở phiên khác; hãy tải lại.", 409);
+    }
+    if ($withdraw) {
+        query(
+            "UPDATE logistics_return_requests SET status='WITHDRAWN',updated_at=clock_timestamp(),resolved_at=clock_timestamp(),resolution='Khách rút đề nghị' WHERE id=?",
+            [$request["id"]],
+        );
+        flowEvent(
+            $b["id"],
+            "return_withdrawn",
+            ["requestId" => $request["id"]],
+            $user["id"],
+        );
+        return;
+    }
+    [$start, $end] = logisticsSchedule($data);
+    $address = trim($data["address"] ?? "");
+    $note = trim($data["note"] ?? "");
+    if (
+        strtotime($start) < time() ||
+        !in_array($data["mode"] ?? "", ["AT_STORE", "AT_ADDRESS"], true) ||
+        $address === "" ||
+        mb_strlen($address) > 2000 ||
+        mb_strlen($note) > 2000
+    ) {
+        fail(
+            "Kiểm tra lịch, hình thức, địa chỉ và ghi chú (tối đa 2000 ký tự).",
+        );
+    }
+    query(
+        "UPDATE logistics_return_requests SET scheduled_start=?,scheduled_end=?,mode=?,address=?,note=?,updated_at=clock_timestamp() WHERE id=?",
+        [$start, $end, $data["mode"], $address, $note, $request["id"]],
+    );
+    flowEvent(
+        $b["id"],
+        "return_updated",
+        [
+            "requestId" => $request["id"],
+            "before" => $request,
+            "after" => [
+                "scheduled_start" => $start,
+                "scheduled_end" => $end,
+                "mode" => $data["mode"],
+                "address" => $address,
+                "note" => $note,
+            ],
+        ],
+        $user["id"],
+    );
+}
+
 function flowAction(array $data = []): never
 {
     $user = requireUser();
@@ -350,7 +591,7 @@ function flowAction(array $data = []): never
             }
             unset($t);
             $item["events"] = query(
-                "SELECT action,created_at,data FROM booking_events WHERE booking_id=? ORDER BY id",
+                "SELECT e.action,e.created_at,e.data,u.profile->>'fullName' AS actor FROM booking_events e LEFT JOIN users u ON u.id=e.actor_id WHERE e.booking_id=? ORDER BY e.id",
                 [$item["id"]],
             )->fetchAll(PDO::FETCH_ASSOC);
         }
@@ -359,8 +600,25 @@ function flowAction(array $data = []): never
     }
     $op = $data["operation"] ?? "";
     logisticsTransaction($user);
-    if ($op === "balance") {
+    if (in_array($op, ["requestCancel", "cancelDecision", "refund"], true)) {
         $b = logisticsBooking((string) ($data["bookingId"] ?? ""), $user);
+        if ($op === "requestCancel") {
+            flowRequestCancel($b, $user, $data);
+        } elseif ($op === "cancelDecision") {
+            flowCancelDecision($b, $user, $data);
+        } else {
+            flowRefund($b, $user);
+        }
+    } elseif (in_array($op, ["editReturn", "withdrawReturn"], true)) {
+        flowChangeReturn($user, $data, $op === "withdrawReturn");
+    } elseif ($op === "balance") {
+        $b = logisticsBooking((string) ($data["bookingId"] ?? ""), $user);
+        if ($b["cancel_requested"]) {
+            fail(
+                "Đơn đang chờ xử lý yêu cầu hủy; chưa ghi nhận thêm tiền.",
+                409,
+            );
+        }
         $info = json_decode($b["data"], true);
         $assigned = query(
             "SELECT id FROM logistics_tasks WHERE booking_id=? AND employee_id=? AND status IN ('IN_PROGRESS','RECEIVED','COMPLETED') LIMIT 1",
@@ -391,6 +649,7 @@ function flowAction(array $data = []): never
                 json_encode([
                     "balancePaid" => true,
                     "balancePaidAt" => date(DATE_ATOM),
+                    "balancePaidBy" => $user["id"],
                 ]),
                 $b["id"],
             ]);
@@ -406,7 +665,46 @@ function flowAction(array $data = []): never
                 [$b["id"]],
             )->fetch(PDO::FETCH_ASSOC) ?:
             null;
-        $task = flowPlan($b, "PICKUP", $req);
+        if (
+            isset($data["requestId"]) &&
+            (($req ? (string) $req["id"] : "none") !==
+                (string) $data["requestId"] ||
+                ($req &&
+                    isset($data["requestUpdatedAt"]) &&
+                    $data["requestUpdatedAt"] !== $req["updated_at"]))
+        ) {
+            fail(
+                "Đề nghị trả xe đã thay đổi; hãy tải lại trước khi duyệt.",
+                409,
+            );
+        }
+        if ($b["status"] !== "ongoing") {
+            fail("Chỉ sắp xếp nhận trả cho xe đang thuê.", 409);
+        }
+        $old = query(
+            "SELECT * FROM logistics_tasks WHERE booking_id=? AND type='PICKUP' AND status NOT IN ('FAILED','CANCELLED') ORDER BY id DESC LIMIT 1",
+            [$b["id"]],
+        )->fetch(PDO::FETCH_ASSOC);
+        if ($old) {
+            if (
+                !$req ||
+                !in_array($old["status"], ["PLANNED", "ASSIGNED"], true)
+            ) {
+                fail("Lịch nhận xe đã tồn tại hoặc nhân viên đã bắt đầu.", 409);
+            }
+            query(
+                "UPDATE logistics_tasks SET status='CANCELLED',reason='Áp dụng đề nghị đổi lịch của khách' WHERE id=?",
+                [$old["id"]],
+            );
+        }
+        $plan =
+            $req ?:
+            (query(
+                "SELECT * FROM logistics_tasks WHERE booking_id=? AND type='PICKUP' ORDER BY id DESC LIMIT 1",
+                [$b["id"]],
+            )->fetch(PDO::FETCH_ASSOC) ?:
+            null);
+        $task = flowPlan($b, "PICKUP", $plan);
         if (!empty($data["employeeId"])) {
             flowAssign($task, (string) $data["employeeId"], $user["id"]);
         }
@@ -436,6 +734,21 @@ function flowAction(array $data = []): never
                 $user["id"],
             );
         } elseif ($op === "start") {
+            if ($task["type"] === "DELIVERY" && $b["cancel_requested"]) {
+                fail("Đơn đang chờ xử lý yêu cầu hủy.", 409);
+            }
+            if (
+                $task["type"] === "PICKUP" &&
+                query(
+                    "SELECT id FROM logistics_return_requests WHERE booking_id=? AND status='PENDING' LIMIT 1",
+                    [$b["id"]],
+                )->fetchColumn()
+            ) {
+                fail(
+                    "Khách đang đề nghị đổi lịch trả; chờ điều phối xử lý.",
+                    409,
+                );
+            }
             if (!$employee) {
                 fail("Chỉ nhân viên được phân công bắt đầu công việc.", 403);
             }
@@ -604,10 +917,44 @@ function flowAction(array $data = []): never
             flowDepot($task, $b, (string) ($data["condition"] ?? ""), $user);
         } elseif ($op === "retry") {
             requireAdmin();
+            if (
+                (string) query(
+                    "SELECT id FROM logistics_tasks WHERE booking_id=? AND type=? ORDER BY id DESC LIMIT 1",
+                    [$b["id"], $task["type"]],
+                )->fetchColumn() !== (string) $task["id"]
+            ) {
+                fail(
+                    "Chỉ lập lại lần thực hiện mới nhất để giữ đúng lịch đã duyệt.",
+                    409,
+                );
+            }
             if (!in_array($task["status"], ["FAILED", "CANCELLED"], true)) {
                 fail("Chỉ lập lại công việc đã thất bại/hủy.", 409);
             }
-            flowPlan($b, $task["type"]);
+            if (
+                query(
+                    "SELECT id FROM logistics_tasks WHERE booking_id=? AND type=? AND status NOT IN ('FAILED','CANCELLED') LIMIT 1",
+                    [$b["id"], $task["type"]],
+                )->fetchColumn()
+            ) {
+                fail("Đã có công việc thay thế đang mở.", 409);
+            }
+            if (
+                $task["type"] === "PICKUP" &&
+                query(
+                    "SELECT id FROM logistics_return_requests WHERE booking_id=? AND status='PENDING' LIMIT 1",
+                    [$b["id"]],
+                )->fetchColumn()
+            ) {
+                fail("Hãy xử lý đề nghị đổi lịch trả trước.", 409);
+            }
+            $new = flowPlan($b, $task["type"], $task);
+            flowEvent(
+                $b["id"],
+                "task_retried",
+                ["oldTaskId" => $task["id"], "taskId" => $new["id"]],
+                $user["id"],
+            );
         } elseif ($op === "failed") {
             if (!$employee) {
                 fail("Chỉ nhân viên phụ trách báo thất bại.", 403);

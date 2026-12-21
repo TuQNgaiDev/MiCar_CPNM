@@ -277,7 +277,7 @@
         "Khách hàng",
         "Email",
         "Điện thoại",
-        "Giấy tờ",
+        "Giấy tờ / nhận việc",
         "Số chuyến",
         "",
       ];
@@ -307,6 +307,13 @@
             badge(
               profile(row).licenseVerified ? "Đã xác minh" : "Chưa xác minh",
             ) +
+            (row.role === "staff"
+              ? "<small>" +
+                (row.logistics_active === false
+                  ? "Tạm nghỉ nhận việc"
+                  : "Đang nhận việc") +
+                "</small>"
+              : "") +
             "</td><td>" +
             data.bookings.filter((booking) => booking.userId === String(row.id))
               .length +
@@ -1219,6 +1226,25 @@
           ) +
           '<label>Quyết định<select name="status"><option value="verified">Duyệt xác minh</option><option value="rejected">Từ chối xác minh</option></select></label><button class="button primary" type="submit">Lưu kết quả</button></form>',
       );
+      if (row.role === "staff") {
+        const activityForm = document.createElement("form");
+        activityForm.className = "form-grid";
+        activityForm.innerHTML =
+          '<h3 class="wide form-section">Trạng thái nhận việc</h3><label>Phân công giao nhận<select name="active"><option value="true">Đang nhận việc</option><option value="false">Tạm nghỉ nhận việc</option></select></label><p class="muted">Chỉ tạm nghỉ khi đã xử lý hoặc chuyển hết công việc đang mở.</p><button class="button" type="submit">Lưu trạng thái nhận việc</button>';
+        activityForm.elements.active.value = String(
+          row.logistics_active !== false,
+        );
+        activityForm.onsubmit = (event) => {
+          event.preventDefault();
+          if (confirm("Cập nhật trạng thái nhận việc của nhân viên?"))
+            mutate("logistics", {
+              operation: "employeeActive",
+              employeeId: row.id,
+              active: activityForm.elements.active.value === "true",
+            });
+        };
+        dialogContent.append(activityForm);
+      }
       const roleForm = document.createElement("form");
       roleForm.className = "form-grid";
       roleForm.innerHTML =

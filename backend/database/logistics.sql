@@ -60,6 +60,15 @@ CREATE TABLE IF NOT EXISTS logistics_return_requests (
  resolution text, task_id bigint UNIQUE REFERENCES logistics_tasks(id), created_at timestamptz NOT NULL DEFAULT clock_timestamp(), resolved_at timestamptz,
  CHECK(status<>'APPROVED' OR task_id IS NOT NULL), CHECK(status<>'REJECTED' OR length(trim(COALESCE(resolution,'')))>0)
 );
+ALTER TABLE logistics_return_requests ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL DEFAULT clock_timestamp();
+-- Customer withdrawal keeps the request as history instead of deleting it.
+ALTER TABLE logistics_return_requests DROP CONSTRAINT IF EXISTS logistics_return_requests_status_check;
+ALTER TABLE logistics_return_requests ADD CONSTRAINT logistics_return_requests_status_check CHECK(status IN ('PENDING','APPROVED','REJECTED','WITHDRAWN'));
+CREATE TABLE IF NOT EXISTS employee_activity_events (
+ id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, employee_id bigint NOT NULL REFERENCES users(id),
+ actor_id bigint NOT NULL REFERENCES users(id), active boolean NOT NULL, created_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+
 CREATE UNIQUE INDEX IF NOT EXISTS logistics_pending_return ON logistics_return_requests(booking_id) WHERE status='PENDING';
 
 CREATE OR REPLACE FUNCTION vr6_guard_task() RETURNS trigger LANGUAGE plpgsql AS $$

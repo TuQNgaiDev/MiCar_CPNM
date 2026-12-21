@@ -58,21 +58,23 @@
                 const state =
                   b.status === "completed"
                     ? "Hoàn thành đơn"
-                    : b.status === "pending"
-                      ? "Chờ xác nhận demo"
-                      : b.status === "cancelled"
-                        ? "Đã hủy"
-                        : b.status === "expired"
-                          ? "Hết hạn giữ chỗ"
-                          : b.customerReturnedAt
-                            ? "Đã trả xe"
-                            : b.receivedAt || b.status === "ongoing"
-                              ? "Đang thuê"
-                              : b.deliveryStartedAt
-                                ? "Đang giao"
-                                : b.status === "confirmed"
-                                  ? "Đang phân công"
-                                  : "Đang xử lý";
+                    : b.cancelRequested
+                      ? "Chờ xử lý hủy đơn"
+                      : b.status === "pending"
+                        ? "Chờ xác nhận demo"
+                        : b.status === "cancelled"
+                          ? "Đã hủy"
+                          : b.status === "expired"
+                            ? "Hết hạn giữ chỗ"
+                            : b.customerReturnedAt
+                              ? "Đã trả xe"
+                              : b.receivedAt || b.status === "ongoing"
+                                ? "Đang thuê"
+                                : b.deliveryStartedAt
+                                  ? "Đang giao"
+                                  : b.status === "confirmed"
+                                    ? "Đang phân công"
+                                    : "Đang xử lý";
                 return (
                   '<article class="flow-row"><div class="flow-order-summary">' +
                   MiCarUI.renderOrderImage(car) +

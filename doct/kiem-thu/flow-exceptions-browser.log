@@ -1,0 +1,3 @@
+PASS UI pending cancellation, confirmed request/reject/approve, demo refund and responsive admin decision.
+PASS UI employee availability toggle in existing account dashboard.
+PASS UI return edit/withdraw, assigned reschedule/rejection, failed pickup retry retains address, report/receipt/depot and unassigned admin settlement; no JS errors.

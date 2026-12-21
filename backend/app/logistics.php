@@ -554,12 +554,8 @@ function logisticsAction(array $data = []): never
             ) {
                 fail("Xe chưa giao thành công.", 409);
             }
-            if (
-                query(
-                    "SELECT id FROM logistics_tasks WHERE booking_id=? AND type='PICKUP' AND status NOT IN ('FAILED','CANCELLED')",
-                    [$b["id"]],
-                )->fetchColumn()
-            ) {
+            $existingPickup = query("SELECT status FROM logistics_tasks WHERE booking_id=? AND type='PICKUP' AND status NOT IN ('FAILED','CANCELLED') ORDER BY id DESC LIMIT 1",[$b['id']])->fetchColumn();
+            if ($b['status']!=='ongoing' || ($existingPickup && (!simpleFlow($b) || !in_array($existingPickup,['PLANNED','ASSIGNED'],true)))) {
                 fail(
                     "Xe đã có lịch thu hồi; liên hệ điều phối để đổi lịch.",
                     409,
@@ -576,10 +572,13 @@ function logisticsAction(array $data = []): never
                     trim((string) ($data["note"] ?? "")),
                 ],
             );
+            flowEvent($b['id'],'return_requested',['scheduledStart'=>$start,'scheduledEnd'=>$end,'address'=>trim($data['address'])],$user['id']);
         }
     } elseif ($op === "rejectReturn") {
         requireAdmin();
-        required($data, ["reason"]);
+        $reason = flowReason($data);
+        $request = query("SELECT * FROM logistics_return_requests WHERE id=?",[$data['requestId'] ?? 0])->fetch(PDO::FETCH_ASSOC);
+        if ($request && isset($data['requestUpdatedAt']) && $data['requestUpdatedAt']!==$request['updated_at']) fail('Đề nghị đã thay đổi; hãy tải lại trước khi xử lý.',409);
         if (
             !query(
                 "UPDATE logistics_return_requests SET status='REJECTED',resolution=?,resolved_at=now() WHERE id=? AND status='PENDING' RETURNING id",
@@ -588,6 +587,7 @@ function logisticsAction(array $data = []): never
         ) {
             fail("Yêu cầu không còn chờ xử lý.", 409);
         }
+        flowEvent($request['booking_id'],'return_rejected',['reason'=>$reason,'requestId'=>$request['id']],$user['id']);
     } elseif (in_array($op, ["inspection", "confirm", "transition"], true)) {
         [$task, $b] = logisticsTask((string) ($data["taskId"] ?? ""), $user);
         $employee =
@@ -742,6 +742,7 @@ function logisticsAction(array $data = []): never
     } else {
         fail("Không tìm thấy thao tác giao nhận.", 404);
     }
+    if ($op==='employeeActive') query("INSERT INTO employee_activity_events(employee_id,actor_id,active) VALUES(?,?,?)",[$data['employeeId'],$user['id'],$active ? 'true':'false']);
     db()->commit();
     respond(["ok" => true]);
 }
