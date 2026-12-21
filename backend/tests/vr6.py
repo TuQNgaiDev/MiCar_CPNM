@@ -176,8 +176,13 @@ sql(f"INSERT INTO logistics_confirmations(task_id,role,user_id,actor_name) VALUE
 # The confirmation request starts while an inspection update holds the lock.
 # Its evidence timestamp must be real execution time, not transaction-start time.
 with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
- future=pool.submit(sql,f"BEGIN; SELECT pg_advisory_xact_lock(7246001); SELECT pg_sleep(0.3); UPDATE logistics_inspections SET inspected_at=clock_timestamp() WHERE task_id={test_task}; SELECT pg_sleep(0.3); COMMIT;")
- time.sleep(0.15)
+ app='vr6-clock-'+STAMP
+ statement=f"SET application_name='{app}'; BEGIN; SELECT pg_advisory_xact_lock(7246001); DO $$ DECLARE n integer:=0; BEGIN LOOP EXIT WHEN EXISTS(SELECT 1 FROM pg_locks WHERE locktype='advisory' AND objid=7246001 AND NOT granted); PERFORM pg_sleep(0.05); n:=n+1; IF n>100 THEN RAISE EXCEPTION 'Confirmation did not wait for lock'; END IF; END LOOP; END $$; UPDATE logistics_inspections SET inspected_at=clock_timestamp() WHERE task_id={test_task}; COMMIT;"
+ future=pool.submit(sql,statement)
+ for attempt in range(100):
+  if sql(f"SELECT count(*) FROM pg_locks l JOIN pg_stat_activity a ON a.pid=l.pid WHERE a.application_name='{app}' AND l.locktype='advisory' AND l.granted")=='1':break
+  time.sleep(0.01)
+ else:raise AssertionError('Clock fixture did not acquire lock')
  worker.call('logistics',{'operation':'confirm','taskId':test_task,'role':'EMPLOYEE'})
  future.result()
 
