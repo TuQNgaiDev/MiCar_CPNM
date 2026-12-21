@@ -368,11 +368,11 @@
       "-compact2.png?" +
       query;
     return `<section class="mt-5 p-4 rounded-xl border border-emerald-200 bg-emerald-50/40 text-left" data-payment-panel data-expires="${esc(booking.expiresAt)}">
-      <h3 class="font-semibold">QR giữ chỗ — DEMO</h3><p class="text-sm font-medium text-[#10a352] mt-2">Không cần chuyển tiền thật. Bấm xác nhận để thử luồng giao xe.</p>
+      <h3 class="font-semibold">Thanh toán giữ chỗ</h3><p class="text-sm font-medium text-[#10a352] mt-2">Quét mã và xác nhận đã chuyển khoản để hệ thống ghi nhận tiền giữ chỗ.</p>
       ${expired ? "" : `<img src="${esc(qr)}" alt="Mã VietQR chuyển khoản giữ chỗ" referrerpolicy="no-referrer" class="mx-auto my-3 w-60 max-w-full rounded-lg" />`}
       <p class="text-sm mt-2">${esc(bank.bank)} · <strong>${esc(bank.account)}</strong><br>${esc(bank.accountName)}</p>
       <p class="text-sm mt-2">Số tiền: <strong>${MiCar.formatVND(booking.depositAmount)}</strong><br>Nội dung: <strong>${esc(bank.content)}</strong></p>
-      <p class="text-xs text-neutral-600 mt-3">Chế độ DEMO: không cần chuyển tiền thật. Bấm xác nhận để mô phỏng khoản giữ chỗ 30% và xác nhận đơn ngay. Thời hạn 15 phút chỉ áp dụng trước khi xác nhận.</p>
+      <p class="text-xs text-neutral-600 mt-3">Sau khi bạn xác nhận đã chuyển khoản, hệ thống ghi nhận đã nhận tiền giữ chỗ 30% và xác nhận đơn. Thời hạn giữ chỗ 15 phút áp dụng trước khi xác nhận.</p>
       <button type="button" data-report-payment="${esc(booking.id)}" ${expired || reported ? "disabled" : ""} class="mt-3 px-4 py-2 rounded-lg bg-[#10a352] text-white text-sm font-semibold disabled:opacity-60">${expired ? "Đã hết thời gian giữ chỗ" : reported ? "Đơn đã xác nhận" : "Xác nhận đã chuyển khoản"}</button>
       <p data-payment-message role="status" class="mt-2 text-sm"></p>
     </section>`;

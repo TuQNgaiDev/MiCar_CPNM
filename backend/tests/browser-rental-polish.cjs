@@ -88,7 +88,7 @@ if (BASE !== "http://127.0.0.1:8098")
     );
     await go(
       owner,
-      "vehicle-detail.html?id=" + car + "&pickup=2068-06-01&return=2068-06-02",
+      "vehicle-detail.html?id=" + car + "&pickup=2068-06-01&return=2068-06-02&returnTime=08:00",
     );
     await owner.waitForSelector("#apply-promo");
     for (const width of [390, 1440]) {

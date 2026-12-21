@@ -112,7 +112,7 @@
         ? "Đã hủy"
         : "Hết hạn giữ chỗ"
       : p < 0
-        ? "Chờ xác nhận demo"
+        ? "Chờ xác nhận chuyển khoản"
         : stages[p];
   }
   function timeline(b) {
@@ -206,6 +206,7 @@
       Date.parse(t.scheduled_start),
       t.type === "DELIVERY" ? Date.parse(b.pickupDate + "T" + b.pickupTime) : 0,
     );
+    const night = (b.feePolicy?.version || 1)>=2 && t.mode === "AT_ADDRESS" && !MiCar.serviceOpen(new Date());
     const waiting =
       startsAt > Date.now() ||
       (t.type === "DELIVERY" && !!b.availabilityWarning);
@@ -218,7 +219,10 @@
         '<p class="flow-notice">Đang chờ điều phối xử lý yêu cầu của khách trước khi bắt đầu.</p>';
     if (employee && t.status === "ASSIGNED" && waiting)
       html += `<p class="flow-notice">${t.type === "DELIVERY" && b.availabilityWarning ? esc(b.availabilityWarning) : "Chưa đến lịch bắt đầu: " + dates(new Date(startsAt).toISOString()) + "."}</p>`;
-    if (employee && t.status === "ASSIGNED" && !paused && !waiting)
+    if (employee && t.status === "ASSIGNED" && night)
+      html +=
+        '<p class="flow-notice">Không giao/nhận tận nơi từ 22:00 đến trước 05:00. Liên hệ điều phối để sắp xếp giờ phù hợp.</p>';
+    if (employee && t.status === "ASSIGNED" && !paused && !waiting && !night)
       html += btn(
         "start",
         t.type === "DELIVERY" ? "Bắt đầu giao xe" : "Bắt đầu nhận xe trả",
@@ -248,6 +252,7 @@
             '<p class="flow-muted full">Nếu tính phí thiệt hại: ghi rõ trong mục Hư hỏng / vết xước và chọn ảnh đối chiếu. Khách được kiểm tra và xác nhận.</p>'
           : ""
       }
+      ${t.type === "PICKUP" && (b.feePolicy?.version || 1) >= 2 ? `<p class="full flow-muted">Nhiên liệu so với biên bản giao hụt trên 30 điểm %: tính toàn bộ mức hụt × ${MiCar.formatVND(b.feePolicy.fuelRate)}/điểm %. Phí được tính tự động khi gửi biên bản.</p>` : ""}
       <label class="full">Ảnh tình trạng · JPG/PNG/WebP, tối đa 5 MB/ảnh, 10 ảnh/biên bản<input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple ${t.photos.length ? "" : "required"}></label><div data-photo-preview class="flow-gallery full"></div><label class="full">Chú thích ảnh<input name="caption" maxlength="1000"></label>${t.type === "PICKUP" && t.mode === "AT_STORE" ? select("condition", "Tình trạng nhận tại cửa hàng", [["", "Chọn tình trạng xe"], ...Object.entries(conditions)], "") : ""}${t.photos.length ? `<p class="full flow-muted">Đã nhận ${t.photos.length} ảnh từ lần gửi trước; chỉ chọn thêm nếu cần.</p>` : ""}<p class="full flow-muted">Gửi biên bản đồng nghĩa bạn xác nhận thông tin. Hệ thống lưu thông tin và ảnh rồi gửi cho khách, không cần thao tác lưu riêng.</p>${endForm("Gửi biên bản cho khách xác nhận")}`;
       html += `<details><summary>Không thể thực hiện?</summary><form class="flow-form" data-flow-form>${hidden("operation", "failed")}${hidden("taskId", t.id)}${area("reason", "Lý do không thể thực hiện")}${endForm("Báo điều phối xử lý")}</details>`;
     } else {
@@ -278,7 +283,7 @@
   function feePanel(b) {
     const f = b.feeAssessment;
     if (!f) return "";
-    return `<section class="flow-panel"><h2>Đối chiếu phụ phí trả xe</h2><p class="flow-muted">Mốc nhận trả: ${dates(f.receivedAt)}. ${b.customerReturnedAt ? "Khách đã xác nhận." : "Khách kiểm tra các khoản dưới đây trước khi xác nhận biên bản; nếu chưa đúng, yêu cầu kiểm tra lại."}</p><div class="flow-info">${field("Quãng đường / giới hạn", f.distanceKm + " / " + f.includedKm + " km")}${field("Vượt km tính phí", f.excessKm + " km · " + MiCar.formatVND(f.kmFee))}${field("Trễ lịch trả", f.lateMinutes + " phút · " + f.chargedHours + " giờ tính phí · " + MiCar.formatVND(f.timeFee))}${field("Vệ sinh xe", MiCar.formatVND(f.cleaningFee || 0))}${field("Thiệt hại", MiCar.formatVND(f.damageFee || 0))}${field("Nội dung thiệt hại", f.damageReason || "Không có")}${field("Tổng phụ phí", MiCar.formatVND(f.total))}${field("Tổng tiền sau đối chiếu", MiCar.formatVND(b.totalAmount + f.total))}</div><p class="flow-muted">${b.surchargePaid ? "Đã thu phụ phí." : f.total > 0 ? "Chưa thu phụ phí." : "Không phát sinh phụ phí."}</p></section>`;
+    return `<section class="flow-panel"><h2>Đối chiếu phụ phí trả xe</h2><p class="flow-muted">Mốc nhận trả: ${dates(f.receivedAt)}. ${b.customerReturnedAt ? "Khách đã xác nhận." : "Khách kiểm tra các khoản dưới đây trước khi xác nhận biên bản; nếu chưa đúng, yêu cầu kiểm tra lại."}</p><div class="flow-info">${field("Quãng đường / giới hạn", f.distanceKm + " / " + f.includedKm + " km")}${field("Vượt km tính phí", f.excessKm + " km · " + MiCar.formatVND(f.kmFee))}${field("Trễ lịch trả", f.lateMinutes + " phút · " + (f.chargedDays || 0) + " ngày + " + f.chargedHours + " giờ tính phí · " + MiCar.formatVND(f.timeFee))}${field("Nhiên liệu hụt", (f.fuelLoss || 0) + " điểm % · " + MiCar.formatVND(f.fuelFee || 0))}${field("Vệ sinh xe", MiCar.formatVND(f.cleaningFee || 0))}${field("Thiệt hại", MiCar.formatVND(f.damageFee || 0))}${field("Nội dung thiệt hại", f.damageReason || "Không có")}${field("Tổng phụ phí", MiCar.formatVND(f.total))}${field("Tổng tiền sau đối chiếu", MiCar.formatVND(b.totalAmount + f.total))}</div><p class="flow-muted">${b.surchargePaid ? "Đã thu phụ phí." : f.total > 0 ? "Chưa thu phụ phí." : "Không phát sinh phụ phí."}</p></section>`;
   }
   const local = (v) => {
     const d = new Date(v);
@@ -351,7 +356,7 @@
     if (b.cancelResolution)
       html += `<p class="flow-muted">Xử lý yêu cầu hủy: ${esc(b.cancelResolution)}</p>`;
     if (b.status === "cancelled") {
-      html += `<p class="flow-muted">Lý do hủy: ${esc(b.cancelReason || "—")}. Khoản hoàn theo chính sách: ${MiCar.formatVND(b.refundAmount || 0)}. ${b.demoPayment ? "Đây là khoản tiền mô phỏng, không thực hiện chuyển tiền ngân hàng." : ""}</p>`;
+      html += `<p class="flow-muted">Lý do hủy: ${esc(b.cancelReason || "—")}. Khoản hoàn theo chính sách: ${MiCar.formatVND(b.refundAmount || 0)}. ${b.demoPayment ? "Nhân viên kiểm tra và ghi nhận hoàn tiền theo chính sách." : ""}</p>`;
       if (b.paymentStatus === "refunded")
         html += '<p class="flow-notice">Đã ghi nhận hoàn khoản thanh toán.</p>';
       else if (admin && b.paymentStatus === "paid" && b.refundAmount > 0)
@@ -377,7 +382,7 @@
     return_withdrawn: "Khách rút đề nghị trả xe",
     task_retried: "Đã lập lại công việc",
 
-    demo_confirmed: "Demo: đã xác nhận đơn",
+    demo_confirmed: "Đã nhận tiền giữ chỗ và xác nhận đơn",
     assigned_delivery: "Đã phân công nhân viên",
     auto_assigned: "Hệ thống tự phân công nhân viên",
     delivery_started: "Nhân viên bắt đầu giao xe",
@@ -397,7 +402,7 @@
     const owner = b.userId === user.id;
     const d = current(b, "DELIVERY"),
       r = current(b, "PICKUP");
-    let html = `<div class="flow-top"><div><p class="flow-eyebrow">${work ? "CÔNG VIỆC" : "ĐƠN CỦA TÔI"} / ${esc(b.id)}</p><h1>${esc(b.vehicle?.name || b.carId)}</h1><p class="flow-muted">${esc(b.renterName)} · ${esc(b.renterPhone)}</p></div><span class="flow-pill">${label(b)}</span></div><section class="flow-panel">${overdue(b) ? '<p class="flow-notice warn">' + overdue(b) + " · Cần liên hệ và xử lý lịch giao nhận.</p>" : ""}${timeline(b)}${b.availabilityWarning ? '<p class="flow-notice warn">' + esc(b.availabilityWarning) + "</p>" : ""}${b.historic ? '<p class="flow-muted">Đơn cũ: tiến độ dựa trên trạng thái và lịch sử đã lưu; mốc chưa có dữ liệu thời gian được để trống.</p>' : ""}<div class="flow-info">${field("Thời gian thuê", dates(b.pickupDate + "T" + b.pickupTime) + " → " + dates(b.returnDate + "T" + b.returnTime))}${field("Địa điểm giao", d?.address || b.deliveryAddress || b.vehicle?.address)}${field("Nhân viên giao", d?.employee_name || "Đang phân công")}${field("Tiền thuê đã chốt", MiCar.formatVND(b.totalAmount))}</div>${b.status === "confirmed" && !b.cancelRequested && !d?.employee_id ? '<p class="flow-notice">Đơn đã xác nhận, đang phân công nhân viên. Thời gian và địa điểm lấy đúng từ đơn của bạn.</p>' : ""}${d?.status === "ASSIGNED" && !b.cancelRequested ? '<p class="flow-notice">Đã có nhân viên phụ trách; nhân viên sẽ bắt đầu giao theo lịch trong đơn.</p>' : ""}${!b.historic ? '<p class="flow-muted">Đơn demo · khoản giữ chỗ được mô phỏng, không xác minh tiền vào ngân hàng.</p>' : ""}</section>`;
+    let html = `<div class="flow-top"><div><p class="flow-eyebrow">${work ? "CÔNG VIỆC" : "ĐƠN CỦA TÔI"} / ${esc(b.id)}</p><h1>${esc(b.vehicle?.name || b.carId)}</h1><p class="flow-muted">${esc(b.renterName)} · ${esc(b.renterPhone)}</p></div><span class="flow-pill">${label(b)}</span></div><section class="flow-panel">${overdue(b) ? '<p class="flow-notice warn">' + overdue(b) + " · Cần liên hệ và xử lý lịch giao nhận.</p>" : ""}${timeline(b)}${b.availabilityWarning ? '<p class="flow-notice warn">' + esc(b.availabilityWarning) + "</p>" : ""}${b.historic ? '<p class="flow-muted">Đơn cũ: tiến độ dựa trên trạng thái và lịch sử đã lưu; mốc chưa có dữ liệu thời gian được để trống.</p>' : ""}<div class="flow-info">${field("Thời gian thuê", dates(b.pickupDate + "T" + b.pickupTime) + " → " + dates(b.returnDate + "T" + b.returnTime))}${field("Địa điểm giao", d?.address || b.deliveryAddress || b.vehicle?.address)}${field("Nhân viên giao", d?.employee_name || "Đang phân công")}${field("Tiền thuê đã chốt", MiCar.formatVND(b.totalAmount))}</div>${b.status === "confirmed" && !b.cancelRequested && !d?.employee_id ? '<p class="flow-notice">Đơn đã xác nhận, đang phân công nhân viên. Thời gian và địa điểm lấy đúng từ đơn của bạn.</p>' : ""}${d?.status === "ASSIGNED" && !b.cancelRequested ? '<p class="flow-notice">Đã có nhân viên phụ trách; nhân viên sẽ bắt đầu giao theo lịch trong đơn.</p>' : ""}${!b.historic ? '<p class="flow-muted">Khách xác nhận chuyển khoản: hệ thống ghi nhận đã nhận tiền giữ chỗ.</p>' : ""}</section>`;
     if (b.note)
       html += `<section class="flow-panel"><h2>Ghi chú của khách khi đặt xe</h2><p class="flow-muted">${esc(b.note)}</p></section>`;
     if (!b.historic && !b.feePolicy)
@@ -493,7 +498,7 @@
       html += `<section class="flow-panel"><h2>Dự kiến thu hồi xe quá hạn</h2><p class="flow-muted">Chưa có mốc còn hiệu lực thì xe chưa nhận đặt tiếp. Đây là thời điểm dự kiến xe về cửa hàng, không phải xác nhận đã thu hồi; đơn sau chỉ được bắt đầu giao khi xe thực sự về.</p><form class="flow-form" data-flow-form>${hidden("operation", "recoveryEta")}${hidden("bookingId", b.id)}${hidden("expectedVersion", b.recoveryExpectedUpdatedAt || "none")}${input("recoveryExpectedAt", "Dự kiến xe về cửa hàng", b.recoveryExpectedAt ? local(new Date(b.recoveryExpectedAt)) : "", "datetime-local")}${endForm("Lưu dự kiến thu hồi")}</section>`;
     const money = b.financialSummary;
     if (money)
-      html += `<section class="flow-panel"><h2>Tổng kết chi phí</h2><div class="flow-info">${field("Tiền thuê xe trước giảm giá", MiCar.formatVND(money.baseRent))}${field("Phí giao nhận theo đơn", MiCar.formatVND(money.deliveryFee))}${field("Tổng tiền thuê đã chốt", MiCar.formatVND(money.rentalTotal))}${field("Giảm giá đã tính trong đơn", MiCar.formatVND(money.discount))}${field("Giữ chỗ theo đơn (30%)", MiCar.formatVND(money.reservationDue))}${field("Phụ phí đã xác nhận", MiCar.formatVND(money.approvedSurcharge))}${field("Tổng cần thanh toán", MiCar.formatVND(money.payableTotal))}${field("Đã thu", MiCar.formatVND(money.paidTotal))}${field("Đã hoàn", MiCar.formatVND(money.refunded))}${field("Còn phải thu", MiCar.formatVND(money.remaining))}</div>${money.pendingSurcharge ? '<p class="flow-muted">Phụ phí đang chờ khách xác nhận: ' + MiCar.formatVND(money.pendingSurcharge) + ". Chưa cộng vào số tiền cần thu.</p>" : ""}${money.refundRemaining ? '<p class="flow-muted">Còn phải hoàn: ' + MiCar.formatVND(money.refundRemaining) + "</p>" : ""}<a class="flow-button" target="_blank" rel="noopener" href="booking-summary.html?id=${encodeURIComponent(b.id)}">Xem / in tổng kết và biên bản</a></section>`;
+      html += `<section class="flow-panel"><h2>Tổng kết chi phí</h2><div class="flow-info">${field("Tiền thuê xe trước giảm giá", MiCar.formatVND(money.baseRent))}${field("Giờ thuê thêm", MiCar.formatVND(money.scheduledHourFee || 0))}${field("Phí giao nhận theo đơn", MiCar.formatVND(money.deliveryFee))}${field("Tổng tiền thuê đã chốt", MiCar.formatVND(money.rentalTotal))}${field("Giảm giá đã tính trong đơn", MiCar.formatVND(money.discount))}${field("Giữ chỗ theo đơn (30%)", MiCar.formatVND(money.reservationDue))}${field("Phụ phí đã xác nhận", MiCar.formatVND(money.approvedSurcharge))}${field("Tổng cần thanh toán", MiCar.formatVND(money.payableTotal))}${field("Đã thu", MiCar.formatVND(money.paidTotal))}${field("Đã hoàn", MiCar.formatVND(money.refunded))}${field("Còn phải thu", MiCar.formatVND(money.remaining))}</div>${money.pendingSurcharge ? '<p class="flow-muted">Phụ phí đang chờ khách xác nhận: ' + MiCar.formatVND(money.pendingSurcharge) + ". Chưa cộng vào số tiền cần thu.</p>" : ""}${money.refundRemaining ? '<p class="flow-muted">Còn phải hoàn: ' + MiCar.formatVND(money.refundRemaining) + "</p>" : ""}<a class="flow-button" target="_blank" rel="noopener" href="booking-summary.html?id=${encodeURIComponent(b.id)}">Xem / in tổng kết và biên bản</a></section>`;
     const rejected = b.tasks.filter((t) =>
       ["FAILED", "CANCELLED"].includes(t.status),
     );

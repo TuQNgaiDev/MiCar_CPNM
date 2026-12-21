@@ -45,6 +45,7 @@ function flowPlan(array $b, string $type, ?array $request = null): array
             "Đơn thiếu địa chỉ giao/nhận. Cần kiểm tra thông tin đơn.",
         );
     }
+    if(($info['feePolicy']['version'] ?? 1)>=2)assertServiceHours($mode,new DateTimeImmutable($start));
     $attempt = (int) query(
         "SELECT COALESCE(max(attempt_no),0)+1 FROM logistics_tasks WHERE booking_id=? AND type=?",
         [$b["id"], $type],
@@ -76,7 +77,7 @@ function flowPayment(array $b, array $user): never
         db()->commit();
         respond([
             "ok" => true,
-            "message" => "Đơn đã được xác nhận trong chế độ demo.",
+            "message" => "Đã ghi nhận tiền giữ chỗ và xác nhận đơn.",
         ]);
     }
     if ($b["status"] !== "pending" || strtotime($b["expires_at"]) <= time()) {
@@ -254,6 +255,13 @@ function flowAssessReturn(array $task, array $b, array $user, array $data): void
         strtotime($receipt),
         $info["feePolicy"],
     );
+    if(($info['feePolicy']['version'] ?? 1)>=2){
+        $fuelOut=query("SELECT i.fuel_percent FROM logistics_tasks t JOIN logistics_inspections i ON i.task_id=t.id WHERE t.booking_id=? AND t.type='DELIVERY' AND t.status='COMPLETED' ORDER BY t.id DESC LIMIT 1",[$b['id']])->fetchColumn();
+        $fuelIn=query('SELECT fuel_percent FROM logistics_inspections WHERE task_id=?',[$task['id']])->fetchColumn();
+        if($fuelOut===false || $fuelIn===false)fail('Thiếu mức nhiên liệu giao/nhận để đối chiếu.',409);
+        $fuel=fuelSurcharge((int)$fuelOut,(int)$fuelIn,$info['feePolicy']);
+        $fees=array_merge($fees,$fuel);$fees['total']+=$fuel['fuelFee'];
+    }
     $dirty = filter_var(
         $data["dirty"] ?? false,
         FILTER_VALIDATE_BOOLEAN,
@@ -304,6 +312,10 @@ function flowAssessReturn(array $task, array $b, array $user, array $data): void
 }
 function flowAssertTaskTime(array $task, array $b): void
 {
+    if((json_decode($b['data'],true)['feePolicy']['version'] ?? 1)>=2){
+        assertServiceHours($task['mode'],new DateTimeImmutable($task['scheduled_start']));
+        assertServiceHours($task['mode'],new DateTimeImmutable());
+    }
     $scheduled=strtotime($task['scheduled_start']);
     if ($task['type']==='DELIVERY') $scheduled=max($scheduled,strtotime($b['pickup_at']));
     if ($scheduled>time()) fail('Chưa đến lịch '.($task['type']==='DELIVERY'?'giao xe':'nhận xe trả').': '.date('H:i d/m/Y',$scheduled).'.',409);
@@ -615,6 +627,7 @@ function flowChangeReturn(array $user, array $data, bool $withdraw): void
         return;
     }
     [$start, $end] = logisticsSchedule($data);
+    assertServiceHours((string)($data['mode'] ?? ''),new DateTimeImmutable($start));
     $address = ($data['mode'] ?? '')==='AT_STORE' ? trim(json_decode($b['vehicle_data'],true)['address'] ?? '') : trim($data["address"] ?? "");
     $note = trim($data["note"] ?? "");
     if (

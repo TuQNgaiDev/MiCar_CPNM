@@ -4,7 +4,7 @@ Các bài tích hợp tạo dữ liệu kiểm thử: dùng PHP tại `127.0.0.1
 
 | Loại | Bài hiện hành | Phạm vi |
 |---|---|---|
-| Unit | `php backend/tests/unit.php` | 111 quy tắc giá, trạng thái, chứng cứ và ngưỡng phụ phí |
+| Unit | `php backend/tests/unit.php` | 128 quy tắc giá, trạng thái, chứng cứ và ngưỡng phụ phí |
 | API | `vr6.py` | Tính toàn vẹn nền VR6 và chứng cứ lịch sử |
 | API | `demo_flow.py`, `flow_exceptions.py` | Giao/nhận, hủy, đổi lịch, phân công, thao tác đồng thời |
 | API | `vehicle_types.py`, `rental_polish.py` | Xe máy/ô tô, ưu đãi, hết hạn, các khoản phụ phí và thu tiền |
@@ -28,3 +28,9 @@ Các test luồng cũ từng dùng ngày thuê rất xa trong tương lai. `prep
 ## Hoàn thiện các tính năng nền
 
 `basic_completeness.py` kiểm tra dữ liệu tài khoản, chuẩn hóa số di động Việt Nam (0/+84), lỗi chỉ rõ trường bằng tiếng Việt, lịch xe và tổng tiền từ ledger. `browser-basic-completeness.cjs` kiểm tra chuyển hướng ba vai trò, lỗi form, đổi lịch liên tục/mất mạng, tổng kết chi phí và in PDF có ảnh biên bản/quyền riêng tư. Trang `booking-summary.html?id=...` chỉ đọc dữ liệu đơn được cấp quyền; không phải hóa đơn điện tử.
+
+## Quy định phiên bản 2
+
+Một ngày là 24 giờ, tối thiểu một ngày; giờ tròn thêm 100.000đ/giờ, bỏ phút lẻ. Trả trễ tách ngày 24 giờ theo giá xe trước rồi tính giờ, không còn miễn 2 giờ cho đơn v2. Nhiên liệu hụt >30 điểm % tính toàn bộ phần hụt theo loại xe. Giao/nhận tận nơi chỉ 05:00–trước 22:00 theo giờ Việt Nam, kiểm tra cả lịch và thời điểm bắt đầu/gửi biên bản. Tại cửa hàng không giới hạn này.
+
+`policy_v2.py` kiểm tra đầy đủ cả ô tô/xe máy; `browser-policy-v2.cjs` kiểm tra thực tế báo giá 26 giờ, giờ cấm, nhiên liệu 80→40, khách xác nhận, tất toán và bản in. Các test luồng v1 dùng `prepare_historical_task`/`--historical` để tạo fixture tương thích cũ trên database kiểm thử riêng; không thay dữ liệu vận hành. Các ca v2 không dùng chế độ historical. Không có nút hoặc endpoint bỏ qua kiểm tra trong ứng dụng.

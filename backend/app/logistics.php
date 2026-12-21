@@ -268,7 +268,7 @@ function createRentalOrder(array $data, array $user, bool $multiple): never
                 $price["carId"],
                 $start,
                 $end,
-                json_encode(array_merge($safe, $price,["flowVersion"=>2,"feePolicy"=>rentalFeePolicy()])),
+                json_encode(array_merge($safe, $price,["flowVersion"=>2,"feePolicy"=>array_merge(rentalFeePolicy(),['pricePerDay'=>$price['pricePerDay'],'fuelRate'=>((json_decode(query('SELECT data FROM vehicles WHERE id=?',[$price['carId']])->fetchColumn(),true)['vehicleType'] ?? 'car')==='motorbike' ? 10000 : 20000)])])),
                 $orderId,
             ],
         )->fetch(PDO::FETCH_ASSOC);
@@ -523,6 +523,7 @@ function logisticsAction(array $data = []): never
         if (!in_array($data["mode"] ?? "", ["AT_STORE", "AT_ADDRESS"], true)) {
             fail("Hình thức trả xe không hợp lệ.");
         }
+        assertServiceHours($data['mode'],new DateTimeImmutable($start));
         required($data, ["address"]);
         if (
             mb_strlen($data["address"]) > 2000 ||

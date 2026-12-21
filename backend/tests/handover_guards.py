@@ -39,7 +39,7 @@ sql(f"UPDATE bookings SET pickup_at=now()+interval '10 minutes' WHERE id='{bid}'
 w.call('deliveryFlow',dict(operation='submit',taskId=tid),409)
 sql(f"UPDATE bookings SET pickup_at=now()-interval '5 minutes' WHERE id='{bid}'")
 op(w,'submit',taskId=tid);op(o,'customerConfirm',taskId=tid)
-early=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7)))+datetime.timedelta(minutes=15)
+early=(datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7)))+datetime.timedelta(days=1)).replace(hour=10,minute=0)
 o.call('logistics',dict(operation='requestReturn',bookingId=bid,mode='AT_ADDRESS',address='Early pickup',scheduledStart=early.strftime('%Y-%m-%dT%H:%M'),scheduledEnd=(early+datetime.timedelta(hours=1)).strftime('%Y-%m-%dT%H:%M')))
 early_request=get()['returnRequests'][0];op(o,'withdrawReturn',requestId=early_request['id'],requestUpdatedAt=early_request['updated_at'])
 assert get()['status']=='ongoing'
@@ -60,7 +60,7 @@ assert o.call('quote',p2)['quote']
 sql(f"UPDATE bookings SET data=data-'recoveryExpectedAt' WHERE id='{bid}'")
 
 now=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7)))
-start=now+datetime.timedelta(minutes=20);end=start+datetime.timedelta(hours=1)
+start=(now+datetime.timedelta(days=1)).replace(hour=10,minute=0);end=start+datetime.timedelta(hours=1)
 r=dict(operation='requestReturn',bookingId=bid,mode='AT_STORE',address='Forged store address',scheduledStart=start.strftime('%Y-%m-%dT%H:%M'),scheduledEnd=end.strftime('%Y-%m-%dT%H:%M'))
 o.call('logistics',r);req=get()['returnRequests'][0];assert req['address']==v['address']
 edit=dict(operation='editReturn',requestId=req['id'],requestUpdatedAt=req['updated_at'],mode='AT_ADDRESS',address='Customer pickup address',scheduledStart=r['scheduledStart'],scheduledEnd=r['scheduledEnd'])

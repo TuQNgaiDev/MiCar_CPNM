@@ -151,7 +151,7 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Local isolated tests only");
         pickupDate: year + "-01-01",
         returnDate: year + "-01-03",
         pickupTime: "08:00",
-        returnTime: "20:00",
+        returnTime: "08:00",
         renterName: "Test",
         renterPhone: customer.phone,
         renterEmail: customer.email,

@@ -79,7 +79,7 @@
       </div>
       <div id="summary-root" aria-live="polite">Đang tải tổng kết đơn…</div>
     </main>
-    <script src="js/store.js?v=2a25e1cd1118"></script>
+    <script src="js/store.js?v=65d9089c5608"></script>
     <script>
       (async () => {
         await MiCar.initialize();
@@ -138,6 +138,7 @@
           field("Trả theo đơn", b.returnDate + " " + b.returnTime) +
           '</div><h2>Đối chiếu thanh toán</h2><div class="flow-info">' +
           field("Tiền thuê xe trước giảm giá", money(f.baseRent)) +
+          field("Giờ thuê thêm", money(f.scheduledHourFee || 0)) +
           field("Phí giao nhận theo đơn", money(f.deliveryFee)) +
           field("Tổng tiền thuê đã chốt", money(f.rentalTotal)) +
           field("Giảm giá đã tính trong đơn", money(f.discount)) +
@@ -159,6 +160,10 @@
             '<section class="flow-panel"><h2>Chi tiết phụ phí</h2><div class="flow-info">' +
             field("Vượt km", money(a.kmFee)) +
             field("Trễ giờ trả", money(a.timeFee)) +
+            field(
+              "Nhiên liệu hụt",
+              (a.fuelLoss || 0) + " điểm % · " + money(a.fuelFee || 0),
+            ) +
             field("Vệ sinh xe", money(a.cleaningFee || 0)) +
             field("Thiệt hại", money(a.damageFee || 0)) +
             field("Mô tả thiệt hại", a.damageReason || "Không có") +

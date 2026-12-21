@@ -55,7 +55,7 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated server only");
           .getAttribute("data-task");
         require("node:child_process").execFileSync("python3", [
           "backend/tests/prepare_task_clock.py",
-          taskId,
+          taskId,'--historical',
         ]);
         await p.reload({ waitUntil: "domcontentloaded" });
         await p.waitForSelector("[data-flow-op=start]");

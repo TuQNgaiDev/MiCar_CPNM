@@ -69,8 +69,8 @@
 
     <div id="site-footer"></div>
 
-    <script src="js/store.js?v=2a25e1cd1118"></script>
-    <script src="js/components.js?v=4926ac25a572"></script>
+    <script src="js/store.js?v=65d9089c5608"></script>
+    <script src="js/components.js?v=6469eef6468f"></script>
     <script>
       (async () => {
         await MiCar.initialize();
@@ -110,9 +110,9 @@
 
         const bookingState = {
           pickupDate: params.get("pickup") || defaults.pickupDate,
-          pickupTime: "08:00",
+          pickupTime: params.get('pickupTime') || "08:00",
           returnDate: params.get("return") || defaults.returnDate,
-          returnTime: "20:00",
+          returnTime: params.get('returnTime') || "20:00",
           deliveryMode: "pickup",
           promoCode: "",
           promoDiscount: 0,
@@ -253,7 +253,7 @@
                   </tr>
                   <tr>
                     <th class="px-4 py-3 font-medium text-neutral-600 bg-neutral-50">Phí trả xe quá giờ</th>
-                    <td class="px-4 py-3 font-medium text-neutral-900">Quá 2 giờ: 100.000đ / giờ trễ tròn, bỏ phút lẻ</td>
+                    <td class="px-4 py-3 font-medium text-neutral-900">Tách ngày 24 giờ theo giá xe, rồi 100.000đ/giờ tròn còn lại</td>
                   </tr>
                   <tr>
                     <th class="px-4 py-3 font-medium text-neutral-600 bg-neutral-50">Phí vệ sinh / khử mùi</th>
@@ -284,6 +284,8 @@
               }
             </div>
 
+            <p class="text-xs text-neutral-500">1 ngày = 24 giờ, tối thiểu 1 ngày; giờ thêm 100.000đ/giờ tròn. Giao/nhận tận nơi chỉ từ 05:00 đến trước 22:00.</p>
+            <p class="text-xs text-neutral-500">Nhiên liệu hụt trên 30 điểm % tính toàn bộ mức hụt × ${MiCar.formatVND(car.vehicleType==='motorbike' ? 10000 : 20000)}/điểm %.</p>
             <!-- Date & Time -->
             <div class="grid grid-cols-2 border border-neutral-300 rounded-xl overflow-hidden">
               <div class="p-2.5 border-r border-neutral-200">
@@ -362,7 +364,7 @@
             </div>
 
             <button
-              id="proceed-booking-btn"
+              id="proceed-booking-btn" disabled
               type="button"
               class="w-full h-12 rounded-xl bg-[#10a352] hover:bg-[#0d8a44] text-white text-sm font-bold tracking-wide transition-colors"
             >
@@ -379,6 +381,9 @@
         const returnDateEl = document.getElementById("bk-return-date");
         const pickupTimeEl = document.getElementById("bk-pickup-time");
         const returnTimeEl = document.getElementById("bk-return-time");
+        for(const [element,value] of [[pickupTimeEl,bookingState.pickupTime],[returnTimeEl,bookingState.returnTime]]){
+          if(![...element.options].some(o=>o.value===value))element.add(new Option(value,value));element.value=value;
+        }
         pickupDateEl.value = bookingState.pickupDate;
         pickupDateEl.min = MiCar.toISODate(new Date());
         returnDateEl.value = bookingState.returnDate;
@@ -445,7 +450,7 @@
           const total=confirmedQuote.totalAmount,deposit=confirmedQuote.depositAmount;
 
           document.getElementById("calc-days-label").textContent =
-            `Đơn giá thuê × ${days} ngày`;
+            `Giá thuê ${confirmedQuote.days} ngày${confirmedQuote.rentalHours ? ' + '+confirmedQuote.rentalHours+' giờ' : ''}`;
           document.getElementById("calc-subtotal").textContent =
             MiCar.formatVND(confirmedQuote.subtotal);
           document.getElementById("calc-delivery").textContent =

@@ -13,13 +13,12 @@
       <a href="vehicles.html" class="text-[#10a352]">← Danh sách xe</a>
       <h1 class="text-2xl font-bold">Quy định thuê và giao nhận xe</h1>
       <p>
-        Áp dụng cho luồng demo MiCar. QR và các khoản thu/hoàn được ghi nhận mô
-        phỏng; không cần chuyển tiền thật.
+        Khách xác nhận đã chuyển khoản thì hệ thống ghi nhận đã nhận tiền giữ chỗ. Quên mật khẩu được Admin hỗ trợ đặt lại.
       </p>
       <section class="bg-white border rounded-xl p-5 space-y-2">
         <h2 class="text-lg font-bold">Đặt và nhận xe</h2>
         <p>
-          Giữ chỗ 15 phút. Xác nhận thanh toán demo ghi nhận 30% tiền thuê và
+          Giữ chỗ 15 phút. Xác nhận đã chuyển khoản ghi nhận 30% tiền thuê và
           xác nhận đơn. Lịch, địa điểm giao lấy từ đơn; admin chỉ định nhân
           viên, hệ thống thử tự phân công sau 60 phút nếu chưa có người phù hợp.
         </p>
@@ -40,10 +39,10 @@
           <strong>toàn bộ số km vượt × 20.000đ/km</strong>.
         </p>
         <p>
-          Trễ không quá 2 giờ chưa tính phí. Quá 2 giờ tính
-          <strong>100.000đ × số giờ trễ tròn</strong>, bỏ phần phút lẻ. Ví dụ:
-          trễ 2 giờ 10 phút tính 200.000đ; trễ 3 giờ tính 300.000đ.
+          Một ngày thuê bằng 24 giờ, tối thiểu 1 ngày. Tách đủ 24 giờ thành ngày trước, sau đó tính 100.000đ mỗi giờ tròn còn lại; bỏ phần phút lẻ. Thuê 26 giờ = 1 ngày theo giá xe + 200.000đ. Trả trễ tính tương tự: trễ 26 giờ = 1 ngày theo giá xe + 200.000đ, không miễn 2 giờ như quy định cũ.
         </p>
+        <p>Không hỗ trợ cả giao xe lẫn nhân viên đến nhận xe trả tận nơi từ 22:00 đến trước 05:00 (giờ Việt Nam). Giao/nhận tại cửa hàng không áp dụng giới hạn này.</p>
+        <p>Nhiên liệu giảm trên 30 điểm phần trăm so với lúc giao thì tính toàn bộ mức hụt: ô tô 20.000đ/điểm %, xe máy 10.000đ/điểm %. Ví dụ 80% xuống 40% tính 40 × đơn giá; giảm đúng 30 điểm % chưa tính phí.</p>
         <p>
           Xe bẩn cần vệ sinh: <strong>200.000đ</strong>. Thiệt hại như trầy xe
           được nhân viên ghi rõ nội dung, số tiền và ảnh đối chiếu; khách kiểm
@@ -95,8 +94,8 @@
       </section>
     </main>
     <div id="site-footer"></div>
-    <script src="js/store.js?v=2a25e1cd1118"></script>
-    <script src="js/components.js?v=4926ac25a572"></script>
+    <script src="js/store.js?v=65d9089c5608"></script>
+    <script src="js/components.js?v=6469eef6468f"></script>
     <script>
       MiCar.initialize()
         .then(() => {

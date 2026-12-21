@@ -1,15 +1,28 @@
 <?php
 declare(strict_types=1);
 
+function rentalDuration(DateTimeImmutable $pickup, DateTimeImmutable $return, int $price=0): array
+{
+    $seconds=$return->getTimestamp()-$pickup->getTimestamp();
+    if($seconds<=0)throw new DomainException('Giờ trả xe phải sau giờ nhận xe.');
+    $days=max(1,intdiv($seconds,86400));
+    $hours=$seconds>=86400 ? intdiv($seconds%86400,3600) : 0;
+    return ['days'=>$days,'rentalHours'=>$hours,'hourFee'=>$hours*100000,'subtotal'=>$days*$price+$hours*100000];
+}
 function rentalDays(DateTimeImmutable $pickup, DateTimeImmutable $return): int
 {
-    if ($return <= $pickup) {
-        throw new DomainException("Giờ trả xe phải sau giờ nhận xe.");
-    }
-    return max(
-        1,
-        (int) $pickup->setTime(0, 0)->diff($return->setTime(0, 0))->days,
-    );
+    return rentalDuration($pickup,$return)['days'];
+}
+function assertServiceHours(string $mode, DateTimeInterface $at): void
+{
+    $hour=(int)(new DateTimeImmutable($at->format(DATE_ATOM)))->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'))->format('G');
+    if(in_array($mode,['delivery','AT_ADDRESS'],true) && ($hour>=22 || $hour<5))throw new DomainException('Không hỗ trợ giao/nhận tận nơi từ 22:00 đến trước 05:00. Chọn giờ khác hoặc giao/nhận tại cửa hàng.');
+}
+function fuelSurcharge(int $out, int $in, array $policy): array
+{
+    if(min($out,$in)<0 || max($out,$in)>100)throw new DomainException('Nhiên liệu cần từ 0 đến 100%.');
+    $loss=max(0,$out-$in);$rate=(int)($policy['fuelRate'] ?? 0);
+    return ['fuelOut'=>$out,'fuelIn'=>$in,'fuelLoss'=>$loss,'fuelRate'=>$rate,'fuelFee'=>$loss>30 ? $loss*$rate : 0];
 }
 
 function promotionDiscount(
@@ -191,14 +204,16 @@ function holdIsActive(int $expiresAt, int $now): bool
 function rentalFeePolicy(): array
 {
     return [
-        "version" => 1,
+        "version" => 2,
         "dailyKm" => 500,
         "kmThreshold" => 10,
         "kmRate" => 20000,
-        "lateThresholdMinutes" => 120,
+        "lateThresholdMinutes" => 0,
         "hourRate" => 100000,
         "hourRounding" => "floor",
         "cleaningFee" => 200000,
+        'fuelThreshold'=>30,'fuelRateCar'=>20000,'fuelRateMotorbike'=>10000,
+        'billing'=>'24h-day-then-whole-hours','serviceHours'=>'05:00-22:00',
     ];
 }
 function rentalSurcharges(
@@ -230,13 +245,16 @@ function rentalSurcharges(
         $excess >= $policy["kmThreshold"]
             ? (int) round($excess * $policy["kmRate"])
             : 0;
-    $timeFee = $hours * $policy["hourRate"];
+    $lateDays=0;
+    if(($policy['version'] ?? 1)>=2){$lateDays=intdiv($hours,24);$hours=$hours%24;}
+    $timeFee = $lateDays*(int)($policy['pricePerDay'] ?? 0)+$hours * $policy["hourRate"];
     return [
         "distanceKm" => $distance,
         "includedKm" => $included,
         "excessKm" => $excess,
         "lateMinutes" => $lateMinutes,
         "chargedHours" => $hours,
+        'chargedDays'=>$lateDays,
         "kmFee" => $kmFee,
         "timeFee" => $timeFee,
         "total" => $kmFee + $timeFee,
@@ -278,7 +296,7 @@ function bookingFinancialSummary(array $booking, array $ledger): array
     $closed=in_array($booking['status'],['cancelled','expired'],true);
     $payable=$closed ? 0 : $contract+$approved;
     return [
-        'baseRent'=>(int)($booking['pricePerDay'] ?? 0)*(int)($booking['days'] ?? 0),'deliveryFee'=>(int)($booking['deliveryFee'] ?? 0),'insuranceFee'=>(int)($booking['insuranceFee'] ?? 0),'rentalTotal'=>$contract,'discount'=>(int)($booking['discountAmount'] ?? 0),
+        'baseRent'=>(int)($booking['pricePerDay'] ?? 0)*(int)($booking['days'] ?? 0),'scheduledHourFee'=>(int)($booking['hourFee'] ?? 0),'deliveryFee'=>(int)($booking['deliveryFee'] ?? 0),'insuranceFee'=>(int)($booking['insuranceFee'] ?? 0),'rentalTotal'=>$contract,'discount'=>(int)($booking['discountAmount'] ?? 0),
         'reservationDue'=>(int)($booking['depositAmount'] ?? 0),'approvedSurcharge'=>$approved,
         'pendingSurcharge'=>$extra-$approved,'grandTotal'=>$contract+$approved,'payableTotal'=>$payable,
         'depositPaid'=>(int)($ledger['deposit'] ?? 0),'rentalBalancePaid'=>(int)($ledger['balance'] ?? 0),

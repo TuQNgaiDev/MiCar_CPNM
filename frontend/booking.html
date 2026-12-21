@@ -248,9 +248,7 @@
             <p id="promo-feedback" role="status" class="text-sm mt-2"></p>
           </section>
           <p class="text-sm text-neutral-600">
-            Giới hạn 500 km/ngày tính phí. Vượt từ 10 km tính 20.000đ/km trên
-            toàn bộ phần vượt; trễ quá 2 giờ tính 100.000đ/giờ trễ tròn. Vệ sinh
-            nếu bẩn: 200.000đ; thiệt hại được đối chiếu trong biên bản trả.
+            Một ngày thuê là 24 giờ, tối thiểu 1 ngày; phần giờ thêm tính 100.000đ/giờ tròn. Trả trễ tách đủ 24 giờ thành ngày theo giá thuê rồi tính giờ còn lại. Vệ sinh xe bẩn 200.000đ. Nhiên liệu hụt trên 30 điểm % tính toàn bộ mức hụt: ô tô 20.000đ/điểm %, xe máy 10.000đ/điểm %. Không giao/nhận tận nơi từ 22:00 đến trước 05:00.
             <a
               href="policies.html"
               target="_blank"
@@ -267,8 +265,7 @@
               Phương thức thanh toán tiền giữ chỗ (30%)
             </h2>
             <p class="text-sm text-neutral-500">
-              Đơn được giữ trong 15 phút. Đây là demo giao nhận: không cần
-              chuyển tiền thật. Bấm xác nhận để mô phỏng giữ chỗ.
+              Đơn được giữ trong 15 phút. Khi bạn xác nhận đã chuyển khoản, hệ thống ghi nhận đã nhận tiền giữ chỗ và xác nhận đơn.
             </p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label
@@ -340,8 +337,8 @@
 
     <div id="site-footer"></div>
 
-    <script src="js/store.js?v=2a25e1cd1118"></script>
-    <script src="js/components.js?v=4926ac25a572"></script>
+    <script src="js/store.js?v=65d9089c5608"></script>
+    <script src="js/components.js?v=6469eef6468f"></script>
     <script>
       (async () => {
         await MiCar.initialize();
@@ -487,6 +484,7 @@
             const quote = state.serverQuote;
             return {
               days: quote.days,
+              rentalHours:quote.rentalHours || 0,hourFee:quote.hourFee || 0,
               subtotal: quote.subtotal,
               deliveryFee: quote.deliveryFee,
               insuranceFee: quote.insuranceFee,
@@ -495,8 +493,8 @@
               deposit: quote.depositAmount,
             };
           }
-          const days = MiCar.calcRentalDays(state.pickupDate, state.returnDate);
-          const subtotal = car.pricePerDay * days;
+          const duration=MiCar.rentalDuration(state.pickupDate,state.returnDate,state.pickupTime,state.returnTime,car.pricePerDay);
+          const {days,rentalHours,hourFee,subtotal}=duration;
           const deliveryFee =
             state.deliveryMode === "delivery" && car.delivery
               ? car.deliveryFee
@@ -515,7 +513,7 @@
           );
           const deposit = Math.round(total * 0.3);
           return {
-            days,
+            days,rentalHours,hourFee,
             subtotal,
             deliveryFee,
             insuranceFee,
@@ -555,13 +553,13 @@
           </div>
           <div class="flex justify-between">
             <span class="text-neutral-500">Thời gian thuê</span>
-            <span class="font-semibold text-neutral-900">${t.days} ngày</span>
+            <span class="font-semibold text-neutral-900">${t.days} ngày${t.rentalHours ? ' + '+t.rentalHours+' giờ' : ''}</span>
           </div>
         </div>
 
         <div class="space-y-2 text-sm pt-2 border-t border-neutral-100">
           <div class="flex justify-between text-neutral-600">
-            <span>Giá thuê (${t.days} ngày)</span>
+            <span>Giá thuê (${t.days} ngày${t.rentalHours ? ' + '+t.rentalHours+' giờ' : ''})</span>
             <span class="font-medium text-neutral-900">${MiCar.formatVND(t.subtotal)}</span>
           </div>
           <div class="flex justify-between text-neutral-600">
@@ -709,7 +707,7 @@
         <div class="mt-6 p-4 rounded-xl bg-neutral-50 border border-neutral-200 text-left text-sm space-y-2">
           <div class="flex justify-between"><span class="text-neutral-500">Mã đơn thuê</span><span class="font-bold text-neutral-900">${esc(booking.id)}</span></div>
           <div class="flex justify-between"><span class="text-neutral-500">Xe đặt</span><span class="font-semibold text-neutral-900">${esc(car.name)}</span></div>
-          <div class="flex justify-between"><span class="text-neutral-500">Thời gian</span><span class="font-medium text-neutral-900">${MiCar.formatDateVN(booking.pickupDate)} → ${MiCar.formatDateVN(booking.returnDate)} (${booking.days} ngày)</span></div>
+          <div class="flex justify-between"><span class="text-neutral-500">Thời gian</span><span class="font-medium text-neutral-900">${MiCar.formatDateVN(booking.pickupDate)} → ${MiCar.formatDateVN(booking.returnDate)} (${booking.days} ngày${booking.rentalHours ? ' + '+booking.rentalHours+' giờ' : ''})</span></div>
           <div class="flex justify-between"><span class="text-neutral-500">Thanh toán giữ chỗ (30%)</span><span class="font-bold text-[#10a352]">${MiCar.formatVND(booking.depositAmount)} (${esc(booking.paymentMethod)})</span></div>
           <div class="flex justify-between"><span class="text-neutral-500">Tổng giá trị đơn</span><span class="font-bold text-neutral-900">${MiCar.formatVND(booking.totalAmount)}</span></div>
         </div>

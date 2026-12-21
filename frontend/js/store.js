@@ -55,14 +55,44 @@
     return { pickupDate: toISODate(start), returnDate: toISODate(end) };
   }
 
-  function calcRentalDays(pickupDate, returnDate) {
-    if (!pickupDate || !returnDate) return 1;
-    const d1 = new Date(pickupDate + "T00:00:00");
-    const d2 = new Date(returnDate + "T00:00:00");
-    const diff = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
-    return diff >= 1 ? diff : 1;
+  function rentalDuration(
+    pickupDate,
+    returnDate,
+    pickupTime = "08:00",
+    returnTime = "20:00",
+    price = 0,
+  ) {
+    const seconds =
+      (Date.parse(returnDate + "T" + returnTime + ":00+07:00") -
+        Date.parse(pickupDate + "T" + pickupTime + ":00+07:00")) /
+      1000;
+    const days = Math.max(1, Math.floor(seconds / 86400)),
+      rentalHours = seconds >= 86400 ? Math.floor((seconds % 86400) / 3600) : 0;
+    return {
+      days,
+      rentalHours,
+      hourFee: rentalHours * 100000,
+      subtotal: days * price + rentalHours * 100000,
+    };
   }
-
+  function calcRentalDays(
+    pickupDate,
+    returnDate,
+    pickupTime = "08:00",
+    returnTime = "20:00",
+  ) {
+    return rentalDuration(pickupDate, returnDate, pickupTime, returnTime).days;
+  }
+  function serviceOpen(value) {
+    const h = Number(
+      new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Ho_Chi_Minh",
+        hour: "2-digit",
+        hourCycle: "h23",
+      }).format(new Date(value)),
+    );
+    return h >= 5 && h < 22;
+  }
   function validatePromo(code, subtotal, days) {
     const clean = String(code || "")
       .trim()
@@ -501,6 +531,8 @@
     formatDateVN,
     toISODate,
     getDefaultDates,
+    rentalDuration,
+    serviceOpen,
     calcRentalDays,
     validatePromo,
     showToast,

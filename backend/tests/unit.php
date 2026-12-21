@@ -84,7 +84,7 @@ test('UT-VR6-20 partial delivery',fn()=>same(logisticsProgressLabel(array_merge(
 test('UT-VR6-21 full delivery',fn()=>same(logisticsProgressLabel(array_merge($progress,['delivered_vehicles'=>2])),'Đã giao đủ'));
 test('UT-VR6-22 received not at depot',fn()=>same(logisticsProgressLabel(array_merge($progress,['delivered_vehicles'=>2,'received_not_at_depot'=>1])),'Đang thu hồi từng phần'));
 test('UT-VR6-23 all at depot',fn()=>same(logisticsProgressLabel(array_merge($progress,['delivered_vehicles'=>2,'returned_vehicles'=>2])),'Đã thu hồi đủ'));
-$feePolicy=rentalFeePolicy();
+$feePolicy=array_merge(rentalFeePolicy(),['version'=>1,'lateThresholdMinutes'=>120]); // Historical policy must remain verifiable.
 foreach([[500,0],[509.9,0],[510,200000],[512,240000]] as [$distance,$fee])test('UT-FEE-KM-'.$distance,fn()=>same(rentalSurcharges(1,100,100+$distance,0,0,$feePolicy)['kmFee'],$fee));
 foreach([[120,0],[121,200000],[130,200000],[179,200000],[180,300000]] as [$minutes,$fee])test('UT-FEE-TIME-'.$minutes,fn()=>same(rentalSurcharges(1,0,0,0,$minutes*60,$feePolicy)['timeFee'],$fee));
 test('UT-FEE-total-512km-3h',fn()=>same(rentalSurcharges(1,100,612,0,10800,$feePolicy)['total'],540000));
@@ -110,5 +110,13 @@ test('UT-SUMMARY-settled',fn()=>same(bookingFinancialSummary($approved,['deposit
 test('UT-SUMMARY-cancelled-no-collect',fn()=>same(bookingFinancialSummary(array_merge($approved,['status'=>'cancelled','refundAmount'=>300000]),['deposit'=>300000,'refund'=>100000])['remaining'],0));
 test('UT-SUMMARY-refund-due',fn()=>same(bookingFinancialSummary(array_merge($approved,['status'=>'cancelled','refundAmount'=>300000]),['deposit'=>300000,'refund'=>100000])['refundRemaining'],200000));
 test('UT-SUMMARY-expired-no-collect',fn()=>same(bookingFinancialSummary(array_merge($approved,['status'=>'expired']),[])['remaining'],0));
+
+foreach([[24,1,0],[26,1,2],[48,2,0],[50,2,2],[12,1,0]] as [$hours,$days,$extra])test('UT-24H-'.$hours,function()use($hours,$days,$extra,$at){$p=$at('2027-01-01 08:00');$d=rentalDuration($p,$p->modify('+'.$hours.' hours'),500000);same($d['days'],$days);same($d['rentalHours'],$extra);same($d['subtotal'],$days*500000+$extra*100000);});
+foreach([[30,0],[31,620000],[40,800000],[0,0]] as [$loss,$fee])test('UT-FUEL-car-'.$loss,fn()=>same(fuelSurcharge(80,80-$loss,['fuelRate'=>20000])['fuelFee'],$fee));
+test('UT-FUEL-motorbike',fn()=>same(fuelSurcharge(80,40,['fuelRate'=>10000])['fuelFee'],400000));
+foreach(['21:59'=>true,'22:00'=>false,'04:59'=>false,'05:00'=>true] as $time=>$open)test('UT-SERVICE-'.$time,function()use($time,$open,$at){if($open)assertServiceHours('AT_ADDRESS',$at('2027-01-01 '.$time));else rejects(fn()=>assertServiceHours('AT_ADDRESS',$at('2027-01-01 '.$time)));});
+test('UT-SERVICE-store-night',fn()=>assertServiceHours('AT_STORE',$at('2027-01-01 23:00')));
+test('UT-LATE-26h',function(){ $f=rentalSurcharges(1,0,0,0,26*3600,array_merge(rentalFeePolicy(),['pricePerDay'=>500000]));same($f['chargedDays'],1);same($f['chargedHours'],2);same($f['timeFee'],700000);});
+test('UT-LATE-2h-no-old-grace',fn()=>same(rentalSurcharges(1,0,0,0,2*3600,rentalFeePolicy())['timeFee'],200000));
 echo "RESULT passed=$passed failed=$failed\n";
 exit($failed?1:0);

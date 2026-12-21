@@ -134,7 +134,9 @@ function quote(array $data): array
     if (!in_array($insurance, ["basic", "standard"], true)) {
         fail("Bảo hiểm không hợp lệ.");
     }
-    $subtotal = $days * $car["pricePerDay"];
+    if($delivery==='delivery') {assertServiceHours($delivery,$pickup);assertServiceHours($delivery,$return);}
+    $duration=rentalDuration($pickup,$return,(int)$car['pricePerDay']);
+    $subtotal = $duration['subtotal'];
     $discount = 0;
     $code = strtoupper(trim($data["promoCode"] ?? ""));
     if ($code !== "") {
@@ -148,6 +150,10 @@ function quote(array $data): array
     $deliveryFee = $delivery === "delivery" ? $car["deliveryFee"] : 0;
     $insuranceFee = $insurance === "standard" ? 65000 * $days : 0;
     $amounts=rentalAmounts((int)$car["pricePerDay"],$days,(int)$deliveryFee,$insuranceFee,$discount);
+    $amounts['subtotal']=$subtotal;
+    $amounts['discountAmount']=min($discount,$subtotal);
+    $amounts['totalAmount']=$subtotal+$deliveryFee+$insuranceFee-$amounts['discountAmount'];
+    $amounts['depositAmount']=(int)round($amounts['totalAmount']*.3);
     $total=$amounts["totalAmount"];
     return [
         "carId" => $car["id"],
@@ -156,6 +162,7 @@ function quote(array $data): array
         "pickupTime" => $pickup->format("H:i"),
         "returnTime" => $return->format("H:i"),
         "days" => $days,
+        'rentalHours'=>$duration['rentalHours'],'hourFee'=>$duration['hourFee'],
         "pricePerDay" => $car["pricePerDay"],
         "subtotal" => $subtotal,
         "deliveryMode" => $delivery,
