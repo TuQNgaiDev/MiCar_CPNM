@@ -1560,6 +1560,8 @@
     if (
       ![
         "accept",
+        "start",
+        "delivery",
         "confirm",
         "cancel",
         "refund",
