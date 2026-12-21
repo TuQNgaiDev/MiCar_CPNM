@@ -83,7 +83,7 @@
           </label>
 
           <button
-            type="submit"
+            type="submit" disabled
             class="w-full h-11 rounded-lg bg-[#10a352] hover:bg-[#0d8a44] text-white text-sm font-semibold transition-colors"
           >
             Đăng nhập
@@ -139,6 +139,8 @@
         window.location.href = redirectTo;
       }, 450);
     });
+    document.querySelector('#login-form [type=submit]').disabled=false;
+    document.getElementById('login-form').dataset.ready='true';
     })().catch(error => MiCar.showToast(error.message, "error"));
   </script>
 </body>

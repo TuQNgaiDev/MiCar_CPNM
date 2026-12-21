@@ -69,7 +69,7 @@
             <span>Tôi đồng ý với <a href="contact.html#faq" class="text-[#10a352] font-medium hover:underline">Điều khoản sử dụng</a> và chính sách bảo mật thông tin của MiCar.</span>
           </label>
 
-          <button type="submit" class="w-full h-11 rounded-lg bg-[#10a352] hover:bg-[#0d8a44] text-white text-sm font-semibold transition-colors">
+          <button type="submit" disabled class="w-full h-11 rounded-lg bg-[#10a352] hover:bg-[#0d8a44] text-white text-sm font-semibold transition-colors">
             Tạo tài khoản
           </button>
         </form>
@@ -121,6 +121,8 @@
         window.location.href = 'profile.html';
       }, 500);
     });
+    document.querySelector('#register-form [type=submit]').disabled=false;
+    document.getElementById('register-form').dataset.ready='true';
     })().catch(error => MiCar.showToast(error.message, "error"));
   </script>
 </body>

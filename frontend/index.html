@@ -1,164 +1,353 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="vi">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>MiCar — Thuê xe & giao nhận rõ ràng</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="css/style.css?v=3db409d3d502" />
-  </head>
-  <body class="customer bg-white">
-    <div id="site-header"></div>
-    <main>
-      <section class="bg-[#f1f8f3] border-b border-emerald-100">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-          <p class="text-xs font-bold tracking-widest text-[#10a352]">
-            MICAR · THUÊ XE VÀ GIAO NHẬN
-          </p>
-          <h1
-            class="text-3xl sm:text-5xl font-bold text-neutral-900 mt-4 max-w-3xl leading-tight"
-          >
-            Đặt xe đơn giản.<br />Giao nhận rõ ràng.
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MiCar — Thuê xe tự lái minh bạch, nhanh gọn</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/style.css?v=3db409d3d502" />
+</head>
+<body class="customer bg-white text-neutral-900">
+  <div id="site-header"></div>
+
+  <main>
+    <!-- Hero Banner + Search Box -->
+    <section>
+      <div class="relative h-[360px] sm:h-[430px] bg-neutral-900 overflow-hidden">
+        <img
+          src="https://upload.wikimedia.org/wikipedia/commons/f/f1/Hai_Van_Pass_ocean_view.jpg"
+          alt="Cung đường biển Đèo Hải Vân Việt Nam"
+          class="absolute inset-0 w-full h-full object-cover object-center opacity-80"
+        />
+        <div class="absolute inset-0 bg-gradient-to-b from-black/50 via-black/35 to-black/55"></div>
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex flex-col items-center justify-center text-center">
+          <h1 class="text-3xl sm:text-5xl font-bold text-white tracking-tight max-w-2xl leading-tight">
+            MiCar — Cùng bạn đến mọi hành trình
           </h1>
-          <p class="text-neutral-600 mt-5 max-w-xl leading-relaxed">
-            Chọn xe, theo dõi từng bước giao nhận và xác nhận tình trạng xe ngay
-            trong đơn của bạn.
+          <p class="mt-3 text-base sm:text-lg text-white/90 max-w-xl">
+            Thuê xe tại Hà Nội, Đà Nẵng và TP.HCM. Giá rõ ràng, hành trình linh hoạt.
           </p>
-          <form
-            id="hero-search-form"
-            class="mt-8 grid grid-cols-1 sm:grid-cols-4 gap-3 max-w-4xl bg-white p-4 rounded-xl border border-emerald-100"
-          >
-            <label class="text-xs text-neutral-600"
-              >Khu vực<select
+        </div>
+      </div>
+
+      <!-- Search Card (placed below hero banner) -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 sm:mt-8">
+        <div class="bg-white border border-neutral-200 rounded-2xl shadow-sm overflow-hidden">
+          <!-- Tabs -->
+          <div class="border-b border-neutral-200 bg-neutral-50/70 px-4 py-3.5">
+            <h2 class="text-sm font-semibold text-[#10a352]">Thuê xe tự lái</h2>
+          </div>
+
+          <form id="hero-search-form" class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 sm:gap-4 items-end">
+            <div class="lg:col-span-4">
+              <label for="search-city" class="block text-xs font-medium text-neutral-500 mb-1.5">Địa điểm nhận xe</label>
+              <select
                 id="search-city"
-                class="block w-full mt-2 border rounded-lg p-2.5"
-              ></select></label
-            ><label class="text-xs text-neutral-600"
-              >Ngày nhận<input
+                name="city"
+                class="w-full h-11 px-3 rounded-lg border border-neutral-300 bg-white text-sm font-medium text-neutral-900 focus:border-[#10a352] focus:ring-2 focus:ring-[#10a352]/20 outline-none"
+              >
+                <option value="">Tất cả khu vực</option>
+                <option value="hn">Hà Nội</option>
+                <option value="dn">Đà Nẵng</option>
+                <option value="hcm">TP. Hồ Chí Minh</option>
+              </select>
+            </div>
+
+            <div class="lg:col-span-3">
+              <label for="search-pickup" class="block text-xs font-medium text-neutral-500 mb-1.5">Ngày nhận xe</label>
+              <input
                 id="search-pickup"
+                name="pickup"
                 type="date"
-                required
-                class="block w-full mt-2 border rounded-lg p-2.5" /></label
-            ><label class="text-xs text-neutral-600"
-              >Ngày trả<input
+                class="w-full h-11 px-3 rounded-lg border border-neutral-300 bg-white text-sm font-medium text-neutral-900 focus:border-[#10a352] focus:ring-2 focus:ring-[#10a352]/20 outline-none"
+              />
+            </div>
+
+            <div class="lg:col-span-3">
+              <label for="search-return" class="block text-xs font-medium text-neutral-500 mb-1.5">Ngày trả xe</label>
+              <input
                 id="search-return"
+                name="return"
                 type="date"
-                required
-                class="block w-full mt-2 border rounded-lg p-2.5" /></label
-            ><button
-              class="self-end bg-[#10a352] text-white font-semibold rounded-lg px-5 py-3 text-sm"
-            >
-              Tìm xe
-            </button>
+                class="w-full h-11 px-3 rounded-lg border border-neutral-300 bg-white text-sm font-medium text-neutral-900 focus:border-[#10a352] focus:ring-2 focus:ring-[#10a352]/20 outline-none"
+              />
+            </div>
+
+            <div class="lg:col-span-2">
+              <button
+                type="submit"
+                class="w-full h-11 px-5 rounded-lg bg-[#10a352] hover:bg-[#0d8a44] text-white text-sm font-semibold transition-colors"
+              >
+                Tìm xe
+              </button>
+            </div>
           </form>
+
         </div>
-      </section>
-      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div class="flex justify-between items-center gap-4 mb-6">
-          <div>
-            <h2 class="text-xl font-bold">Xe đang sẵn sàng</h2>
-            <p class="text-sm text-neutral-600 mt-1">
-              Chọn xe và lịch phù hợp với chuyến đi.
-            </p>
+      </div>
+    </section>
+
+    <!-- Khuyến mãi -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14">
+      <div class="flex items-end justify-between gap-4 mb-5">
+        <div>
+          <h2 class="text-2xl font-bold text-neutral-900">Chương trình khuyến mãi</h2>
+          <p class="text-sm text-neutral-600 mt-1">Bấm vào mã để sao chép và áp dụng khi đặt xe.</p>
+        </div>
+      </div>
+      <div id="promo-list" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- Xe dành cho bạn -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14">
+      <div class="flex items-end justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-2xl font-bold text-neutral-900">Xe dành cho bạn</h2>
+          <p class="text-sm text-neutral-600 mt-1">Danh sách xe hiện đang mở nhận đơn.</p>
+        </div>
+        <a href="vehicles.html" class="text-sm font-semibold text-[#10a352] hover:underline whitespace-nowrap">
+          Xem tất cả →
+        </a>
+      </div>
+      <div id="featured-cars" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+    </section>
+
+
+    <!-- Địa điểm nổi bật -->
+    <section class="bg-[#f6f7f8] py-14 mt-16 border-y border-neutral-200/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-6">
+          <h2 class="text-2xl font-bold text-neutral-900">Địa điểm nổi bật</h2>
+          <p class="text-sm text-neutral-600 mt-1">Chọn thành phố bạn sắp khởi hành.</p>
+        </div>
+        <div id="city-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- Ưu điểm của MiCar -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16">
+      <div class="mb-8">
+        <h2 class="text-2xl font-bold text-neutral-900">Lý do chọn MiCar</h2>
+        <p class="text-sm text-neutral-600 mt-1">Tập trung vào trải nghiệm thuê xe thực tế, chi phí minh bạch và an tâm.</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-7">
+        <div class="flex gap-3.5">
+          <div class="w-10 h-10 rounded-lg bg-emerald-50 text-[#10a352] flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3 4 7v5c0 5 3.4 8.7 8 10 4.6-1.3 8-5 8-10V7l-8-4Z"/><path stroke-linecap="round" stroke-linejoin="round" d="m9 12 2 2 4-4"/></svg>
           </div>
-          <a class="text-sm text-[#10a352] font-semibold" href="vehicles.html"
-            >Xem tất cả →</a
+          <div>
+            <h3 class="font-semibold text-neutral-900 mb-1">Bảo hiểm chuyến đi rõ ràng</h3>
+            <p class="text-sm text-neutral-600 leading-relaxed">Hỗ trợ gói bảo hiểm mở rộng tùy chọn, hạn chế rủi ro khi va quẹt ngoài ý muốn.</p>
+          </div>
+        </div>
+
+        <div class="flex gap-3.5">
+          <div class="w-10 h-10 rounded-lg bg-emerald-50 text-[#10a352] flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6M7 4h10a2 2 0 0 1 2 2v14l-3-2-3 2-3-2-3 2V6a2 2 0 0 1 2-2Z"/></svg>
+          </div>
+          <div>
+            <h3 class="font-semibold text-neutral-900 mb-1">Giá niêm yết, không phụ phí ẩn</h3>
+            <p class="text-sm text-neutral-600 leading-relaxed">Hiển thị đầy đủ đơn giá ngày, phí giao xe, giới hạn km và phí quá giờ trước khi đặt.</p>
+          </div>
+        </div>
+
+        <div class="flex gap-3.5">
+          <div class="w-10 h-10 rounded-lg bg-emerald-50 text-[#10a352] flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l2.5 2.5"/><circle cx="12" cy="12" r="9"/></svg>
+          </div>
+          <div>
+            <h3 class="font-semibold text-neutral-900 mb-1">Thủ tục nhanh trong 5 phút</h3>
+            <p class="text-sm text-neutral-600 leading-relaxed">Chỉ cần CCCD và GPLX B1/B2 hợp lệ. Nhiều dòng xe hỗ trợ miễn thế chấp tài sản.</p>
+          </div>
+        </div>
+
+        <div class="flex gap-3.5">
+          <div class="w-10 h-10 rounded-lg bg-emerald-50 text-[#10a352] flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13h18M5 13l2-5h10l2 5M6 17h.01M18 17h.01"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 13v6h2v-2h10v2h2v-6"/></svg>
+          </div>
+          <div>
+            <h3 class="font-semibold text-neutral-900 mb-1">Giao xe tận nơi & sân bay</h3>
+            <p class="text-sm text-neutral-600 leading-relaxed">Hỗ trợ nhận xe tại nhà, khách sạn hoặc ngay khi bạn vừa hạ cánh tại sân bay.</p>
+          </div>
+        </div>
+
+        <div class="flex gap-3.5">
+          <div class="w-10 h-10 rounded-lg bg-emerald-50 text-[#10a352] flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 1 0 16 0 8 8 0 0 0-16 0Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/></svg>
+          </div>
+          <div>
+            <h3 class="font-semibold text-neutral-900 mb-1">Xe sạch sẽ, bảo dưỡng định kỳ</h3>
+            <p class="text-sm text-neutral-600 leading-relaxed">Kiểm tra lốp, phanh, dầu máy và vệ sinh khử mùi trước mỗi lần bàn giao cho khách.</p>
+          </div>
+        </div>
+
+        <div class="flex gap-3.5">
+          <div class="w-10 h-10 rounded-lg bg-emerald-50 text-[#10a352] flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 5.2 2 2 0 0 1 5.1 3h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.6a2 2 0 0 1-.5 2.1L9 10.7a16 16 0 0 0 4.3 4.3l1.3-1.3a2 2 0 0 1 2.1-.5c.8.3 1.7.6 2.6.7a2 2 0 0 1 1.7 2Z"/></svg>
+          </div>
+          <div>
+            <h3 class="font-semibold text-neutral-900 mb-1">Liên hệ hỗ trợ khách hàng</h3>
+            <p class="text-sm text-neutral-600 leading-relaxed">Gửi yêu cầu hỗ trợ và cung cấp mã đơn để nhân viên kiểm tra.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hướng dẫn thuê xe 4 bước -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16">
+      <div class="mb-7">
+        <h2 class="text-2xl font-bold text-neutral-900">Hướng dẫn thuê xe</h2>
+        <p class="text-sm text-neutral-600 mt-1">Chỉ 4 bước đơn giản để bắt đầu chuyến đi của bạn.</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="border border-neutral-200 rounded-xl p-5 bg-white">
+          <span class="text-xs font-bold text-[#10a352] tracking-wider">BƯỚC 01</span>
+          <h3 class="font-bold text-neutral-900 mt-1.5 mb-1">Tìm & chọn xe</h3>
+          <p class="text-sm text-neutral-600">Lọc theo địa điểm, số chỗ, hộp số và mức giá phù hợp nhu cầu.</p>
+        </div>
+        <div class="border border-neutral-200 rounded-xl p-5 bg-white">
+          <span class="text-xs font-bold text-[#10a352] tracking-wider">BƯỚC 02</span>
+          <h3 class="font-bold text-neutral-900 mt-1.5 mb-1">Gửi yêu cầu đặt xe</h3>
+          <p class="text-sm text-neutral-600">Chọn lịch nhận trả, nhập thông tin và đặt cọc giữ chỗ 30%.</p>
+        </div>
+        <div class="border border-neutral-200 rounded-xl p-5 bg-white">
+          <span class="text-xs font-bold text-[#10a352] tracking-wider">BƯỚC 03</span>
+          <h3 class="font-bold text-neutral-900 mt-1.5 mb-1">Kiểm tra & nhận xe</h3>
+          <p class="text-sm text-neutral-600">Đối chiếu giấy tờ, chụp ảnh tình trạng xe và thanh toán phần còn lại.</p>
+        </div>
+        <div class="border border-neutral-200 rounded-xl p-5 bg-white">
+          <span class="text-xs font-bold text-[#10a352] tracking-wider">BƯỚC 04</span>
+          <h3 class="font-bold text-neutral-900 mt-1.5 mb-1">Trả xe & đánh giá</h3>
+          <p class="text-sm text-neutral-600">Bàn giao xe đúng hẹn và để lại nhận xét cho chủ xe.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Banner hợp tác chủ xe -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16">
+      <div class="bg-[#f0fdf4] border border-emerald-200 rounded-2xl p-6 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="max-w-xl">
+          <h2 class="text-2xl font-bold text-neutral-900">Bạn có xe nhàn rỗi muốn cho thuê?</h2>
+          <p class="text-sm sm:text-base text-neutral-700 mt-2 leading-relaxed">
+            Đăng ký làm đối tác chủ xe cùng MiCar để quản lý các chuyến thuê xe. Chủ động chọn lịch và khách thuê phù hợp.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3 shrink-0">
+          <a href="contact.html?topic=partner" class="px-5 py-3 rounded-lg bg-[#10a352] hover:bg-[#0d8a44] text-white text-sm font-semibold transition-colors">
+            Đăng ký ký gửi xe
+          </a>
+          <a href="vehicles.html" class="px-5 py-3 rounded-lg bg-white border border-neutral-300 hover:border-neutral-400 text-neutral-800 text-sm font-semibold transition-colors">
+            Xem danh sách xe
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/store.js?v=370da4073e3b"></script>
+  <script src="js/components.js?v=06eb94107257"></script>
+  <script>
+    (async () => {
+    await MiCar.initialize();
+    window.addEventListener("unhandledrejection", event => { event.preventDefault(); MiCar.showToast(event.reason?.message || "Không thể xử lý yêu cầu.", "error"); });
+    MiCarUI.renderHeader('home');
+    MiCarUI.renderFooter();
+
+    // Default dates in hero search
+    const defaults = MiCar.getDefaultDates();
+    const pickupInput = document.getElementById('search-pickup');
+    const returnInput = document.getElementById('search-return');
+    pickupInput.value = defaults.pickupDate;
+    pickupInput.min = MiCar.toISODate(new Date());
+    returnInput.value = defaults.returnDate;
+    returnInput.min = defaults.pickupDate;
+
+    pickupInput.addEventListener('change', async () => {
+      if (returnInput.value < pickupInput.value) {
+        returnInput.value = pickupInput.value;
+      }
+      returnInput.min = pickupInput.value;
+    });
+
+    const rentForm = document.getElementById('hero-search-form');
+    rentForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const params = new URLSearchParams();
+      const city = document.getElementById('search-city').value;
+      if (city) params.set('city', city);
+      if (pickupInput.value) params.set('pickup', pickupInput.value);
+      if (returnInput.value) params.set('return', returnInput.value);
+      window.location.href = 'vehicles.html?' + params.toString();
+    });
+
+
+    // Render promo cards
+    const promoWrap = document.getElementById('promo-list');
+    promoWrap.innerHTML = MICAR_DATA.promos
+      .map(
+        (p) => `
+        <div class="border border-neutral-200 rounded-xl p-4 bg-white flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="px-2.5 py-0.5 rounded bg-emerald-50 text-[#0d8a44] text-xs font-bold tracking-wide">${MiCar.escapeHTML(p.code)}</span>
+              <span class="text-xs text-neutral-500">HSD: ${MiCar.escapeHTML(p.validUntil)}</span>
+            </div>
+            <h3 class="font-bold text-neutral-900 text-[15px]">${MiCar.escapeHTML(p.title)}</h3>
+            ${p.desc ? `<p class="text-xs text-neutral-600 mt-1 leading-relaxed whitespace-pre-line break-words">${MiCar.escapeHTML(p.desc)}</p>` : ''}
+          </div>
+          <button
+            type="button"
+            data-copy-code="${MiCar.escapeHTML(p.code)}"
+            class="self-start text-xs font-semibold text-[#10a352] hover:underline"
           >
+            Sao chép mã
+          </button>
         </div>
-        <div
-          id="featured-cars"
-          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
-        ></div>
-      </section>
-      <section class="bg-[#f7f9f8] border-y border-neutral-100 py-10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 class="text-xl font-bold mb-5">Khu vực phục vụ</h2>
-          <div
-            id="city-grid"
-            class="grid grid-cols-1 sm:grid-cols-3 gap-4"
-          ></div>
-        </div>
-      </section>
-      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12" id="guide">
-        <h2 class="text-xl font-bold mb-6">Một chuyến xe, mọi bước rõ ràng</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-8">
-          <div>
-            <p class="text-[#10a352] font-bold">01 · Đặt xe</p>
-            <p class="text-sm text-neutral-600 mt-2 leading-relaxed">
-              Chọn lịch và địa chỉ. Xác nhận chuyển khoản demo để xác nhận đơn,
-              không cần chuyển tiền thật.
-            </p>
+      `
+      )
+      .join('');
+
+    promoWrap.querySelectorAll('[data-copy-code]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const code = btn.dataset.copyCode;
+        try {
+          await navigator.clipboard.writeText(code);
+        } catch {}
+        MiCar.showToast(`Đã sao chép mã ${code}`);
+      });
+    });
+
+    // Render 8 featured cars
+    const carsGrid = document.getElementById('featured-cars');
+    carsGrid.innerHTML = MICAR_DATA.vehicles
+      .slice(0, 8)
+      .map((car) => MiCarUI.renderCarCard(car))
+      .join('') || '<p class="col-span-full py-8 text-neutral-500">Chưa có xe đang mở cho thuê. Vui lòng quay lại sau hoặc gửi yêu cầu liên hệ.</p>';
+
+    // Render cities
+    const cityGrid = document.getElementById('city-grid');
+    cityGrid.innerHTML = MICAR_DATA.cities
+      .map(
+        (c) => `
+        <a href="vehicles.html?city=${encodeURIComponent(c.id)}" class="group relative aspect-[4/3] rounded-xl overflow-hidden bg-neutral-200 block">
+          <img
+            src="${MiCar.escapeHTML(c.image)}"
+            alt="${MiCar.escapeHTML(c.name)}"
+            loading="lazy"
+            class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent"></div>
+          <div class="absolute bottom-3 left-3 right-3 text-white">
+            <h3 class="font-bold text-base sm:text-lg leading-tight">${MiCar.escapeHTML(c.name)}</h3>
+            <p class="text-xs text-white/85 mt-0.5">${c.carCount.toLocaleString('vi-VN')} xe đang cho thuê</p>
           </div>
-          <div>
-            <p class="text-[#10a352] font-bold">02 · Nhận xe</p>
-            <p class="text-sm text-neutral-600 mt-2 leading-relaxed">
-              Nhân viên giao xe theo lịch. Kiểm tra biên bản và ảnh rồi xác nhận
-              nhận xe.
-            </p>
-          </div>
-          <div>
-            <p class="text-[#10a352] font-bold">03 · Trả xe</p>
-            <p class="text-sm text-neutral-600 mt-2 leading-relaxed">
-              Đề nghị trả xe trong Chi tiết trạng thái. Đối chiếu lúc giao và
-              lúc trả trước khi hoàn thành.
-            </p>
-          </div>
-        </div>
-      </section>
-    </main>
-    <div id="site-footer"></div>
-    <script src="js/store.js?v=370da4073e3b"></script>
-    <script src="js/components.js?v=06eb94107257"></script>
-    <script>
-      (async () => {
-        await MiCar.initialize();
-        MiCarUI.renderHeader("home");
-        MiCarUI.renderFooter();
-        const esc = MiCar.escapeHTML;
-        const dates = MiCar.getDefaultDates();
-        document.getElementById("search-pickup").value = dates.pickupDate;
-        document.getElementById("search-return").value = dates.returnDate;
-        document.getElementById("search-city").innerHTML =
-          '<option value="">Tất cả khu vực</option>' +
-          MICAR_DATA.cities
-            .map(
-              (c) =>
-                '<option value="' +
-                esc(c.id) +
-                '">' +
-                esc(c.name) +
-                "</option>",
-            )
-            .join("");
-        document.getElementById("featured-cars").innerHTML =
-          MICAR_DATA.vehicles
-            .slice(0, 4)
-            .map((c) => MiCarUI.renderCarCard(c))
-            .join("") ||
-          '<p class="text-sm text-neutral-500">Chưa có xe sẵn sàng.</p>';
-        document.getElementById("city-grid").innerHTML = MICAR_DATA.cities
-          .map(
-            (c) =>
-              '<a class="block rounded-xl border border-neutral-200 bg-white p-5 hover:border-emerald-300" href="vehicles.html?city=' +
-              encodeURIComponent(c.id) +
-              '"><h3 class="font-semibold">' +
-              esc(c.name) +
-              '</h3><p class="text-sm text-neutral-500 mt-1">' +
-              c.carCount +
-              " xe sẵn sàng</p></a>",
-          )
-          .join("");
-        document.getElementById("hero-search-form").onsubmit = (e) => {
-          e.preventDefault();
-          location.href =
-            "vehicles.html?" +
-            new URLSearchParams({
-              city: document.getElementById("search-city").value,
-              pickup: document.getElementById("search-pickup").value,
-              return: document.getElementById("search-return").value,
-            });
-        };
-      })().catch((e) => MiCar.showToast(e.message, "error"));
-    </script>
-  </body>
+        </a>
+      `
+      )
+      .join('');
+    })().catch(error => MiCar.showToast(error.message, "error"));
+  </script>
+</body>
 </html>

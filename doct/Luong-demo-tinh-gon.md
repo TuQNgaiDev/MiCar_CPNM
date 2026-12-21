@@ -11,7 +11,7 @@ Chốt theo trao đổi ngày 21/12/2026. Tên hệ thống giữ **MiCar**. Kh�
 - **Khách:** Trang chủ → Thuê xe → Đặt xe → QR demo → Đơn của tôi → **Chi tiết trạng thái**. Không có menu Giao nhận riêng. Tiến độ, nhân viên, lịch/địa chỉ, biên bản, ảnh và đề nghị trả xe ở cùng trang trạng thái.
 - **Nhân viên:** Trang làm việc riêng → công việc được phân công → chỉ các thao tác của bước tiếp theo. Không phải đi qua trang giao nhận của khách.
 - **Admin:** Trang làm việc riêng → chọn nhân viên trống từ danh sách theo lịch của đơn. Mục Xe & tài khoản tách khỏi công việc thường ngày; giữ để bổ sung xe/nhân sự. Không còn điều phối thủ công hợp đồng, sẵn sàng, thời gian, địa chỉ qua nhiều form.
-- Bỏ khỏi hành trình chính: menu liên hệ/hỗ trợ, khuyến mãi/FAQ/quảng bá nhiều khối trên trang chủ, form đánh giá xe, lựa chọn bảo hiểm nâng cấp/mã giảm giá và thống kê chủ xe, yêu cầu CCCD/GPLX khi đặt demo, tab giấy tờ cá nhân, các mục quản trị khuyến mãi/đánh giá/nội dung/hỗ trợ và menu Giao nhận cũ.
+- Bỏ khỏi hành trình chính: menu liên hệ/hỗ trợ, form đánh giá xe, lựa chọn bảo hiểm nâng cấp/mã giảm giá và thống kê chủ xe, yêu cầu CCCD/GPLX khi đặt demo, tab giấy tờ cá nhân, các mục quản trị khuyến mãi/đánh giá/nội dung/hỗ trợ và menu Giao nhận cũ.
 - API/dữ liệu lịch sử được giữ để tránh mất thông tin. logistics.html/delivery-tracking.html là đường chuyển hướng tương thích, không còn UI điều phối thứ hai. Bản ghi trước nâng cấp giữ đọc được; các đơn cũ đang thuê có thao tác kết thúc tương thích và bổ sung ảnh trong khu vực riêng, không tự chế biên bản hay xác nhận hồi tố.
 
 ## 3. Quy trình chính
@@ -51,3 +51,7 @@ vr6.py tiếp tục kiểm tra tính toàn vẹn của nền VR6 gốc trên fix
 Giới hạn: thanh toán/hợp đồng là mô phỏng theo phạm vi được chốt; không xác thực tiền/người ký thực tế. Tự phân công dựa lịch và trạng thái, không dựa GPS/tối ưu tuyến đường. Chứng cứ ảnh có thời gian tải lên, không chứng thực thời điểm chụp. Không tạo dữ liệu mẫu hay xóa dữ liệu vận hành trên VPS.
 
 Các vòng kiểm tra bổ sung: giao diện khách/trang làm việc/biểu mẫu một nút gửi, xem trước ảnh, chặn ảnh quá lớn trước upload, sửa biên bản giữ snapshot cũ, màn hình kết thúc thu gọn biên bản đã xác nhận. Bộ browser-demo-shells và browser-demo-legacy kiểm tra các trang phụ/đường chuyển hướng và kết thúc đơn trước nâng cấp. Dữ liệu cũ không bị xóa.
+
+## Điều chỉnh trang chủ theo phản hồi mới nhất
+
+Khôi phục bố cục trang chủ từ main 87c0426: ảnh hero, khung tìm xe, danh sách xe, địa điểm, các khối giới thiệu và FAQ như bản cũ. Không dùng layout landing mới. Điều hướng vẫn giữ menu khách tinh gọn, không có menu Giao nhận; các luồng trạng thái/trang làm việc không đổi. Tối ưu nhẹ tính ổn định khi tải: nút login/register chỉ sẵn sàng sau khi phiên API đã khởi tạo.
