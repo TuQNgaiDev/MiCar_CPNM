@@ -3,7 +3,9 @@ from integration import Client,b,staff,data,pg_port,pg_database,base,suffix
 import subprocess,json
 a=Client()
 a.call('register',dict(fullName='Test',email='pay'+suffix+'@example.com',phone='04'+suffix[-8:],password='Paymenttest123'),201)
-payload=dict(data,pickupDate='2034-06-01',returnDate='2034-06-03')
+car_id='payment-'+suffix
+subprocess.run(['psql','-w','-h','/tmp','-p',pg_port,pg_database,'-v','ON_ERROR_STOP=1','-c',"INSERT INTO vehicles(id,data) SELECT '"+car_id+"',jsonb_set(data,'{id}','\""+car_id+"\"'::jsonb) FROM vehicles WHERE id='vios-2023'"],check=True,stdout=subprocess.DEVNULL)
+payload=dict(data,carId=car_id,pickupDate='2034-06-01',returnDate='2034-06-03')
 booking=a.call('createBooking',payload,201)['booking']
 bank=booking['paymentInstructions']
 assert bank['account']=='07999999991' and bank['bankBin']=='970422' and bank['accountName']=='TRAN VAN TU'

@@ -1,6 +1,6 @@
 # MiCar — Requirement & Design
 
-Phiên bản yêu cầu và thiết kế 1.0, cập nhật ngày 20/12/2026. Tài liệu mô tả bản cài đặt hiện tại, dùng làm cơ sở kiểm thử và trình bày môn Công nghệ phần mềm.
+Phiên bản nền 1.0 ngày 20/12/2026; bổ sung VR6 ngày 21/12/2026. Quy trình giao/thu hồi cho đơn mới được đặc tả tại [VR6-Giao-nhan.md](VR6-Giao-nhan.md); các trạng thái giao nhận đơn giản bên dưới chỉ áp dụng dữ liệu lịch sử. Tài liệu mô tả bản cài đặt hiện tại, dùng làm cơ sở kiểm thử và trình bày môn Công nghệ phần mềm.
 
 ## 1. Mục tiêu và phạm vi
 
@@ -42,7 +42,7 @@ Tài khoản đăng ký công khai có vai trò customer. Backend đọc quyền
 | FR-04 | Báo giá và khuyến mãi | Tính giá theo BR-01/02. Mã ưu đãi có thời hạn, mức giảm, giới hạn và điều kiện số ngày. Khách xác nhận lại khi báo giá thay đổi. |
 | FR-05 | Tạo đơn và giữ chỗ | Ghi chủ đơn theo session. Giữ lịch đúng 15 phút, lưu chi tiết giá tại lúc đặt. Hết hạn giải phóng lịch. |
 | FR-06 | Tiếp nhận và phân công | Một đơn chỉ một nhân viên tiếp nhận. Admin phân công lại, quyền xử lý của người cũ kết thúc theo phân công hiện tại. |
-| FR-07 | Giao nhận và hoàn tất | Đơn giao tận nơi hoàn tất giao xe trước bàn giao. Khách xác nhận nhận xe. Nhân viên ghi nhận đủ phần còn lại và xác nhận trả xe để hoàn tất. |
+| FR-07 | Giao nhận và hoàn tất | Đơn mới dùng công việc giao/thu hồi, biên bản và xác nhận hai bên theo VR6-Giao-nhan.md. Xe về kho tách biệt tất toán; đơn lịch sử giữ quy trình cũ. |
 | FR-08 | Hủy và hoàn tiền | Khách hủy đơn chờ hoặc gửi yêu cầu hủy đơn xác nhận. Admin quyết định. Hoàn tiền tính theo thời điểm yêu cầu và toàn bộ khoản đã thu thuộc phạm vi BR-05. |
 | FR-09 | Xác minh giấy tờ | Hồ sơ có số CCCD/GPLX và hai ảnh tương ứng trước khi Admin duyệt. Thay giấy tờ đưa hồ sơ về chờ xác minh. |
 | FR-10 | Đánh giá | Mỗi đơn hoàn thành được đánh giá một lần. Điểm và số chuyến tính từ dữ liệu thực. Admin có thể ẩn/hiện đánh giá. |

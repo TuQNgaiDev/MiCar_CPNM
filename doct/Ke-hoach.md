@@ -26,3 +26,7 @@ Báo cáo tiến độ và rà soát cũ được giữ để theo dõi lịch s
 ## Phần để sau theo yêu cầu
 
 Thông tin thành viên, phần việc và tỷ lệ đóng góp chưa điền. Link GitHub, form và hạn nộp 24 giờ chưa thực hiện. Chưa kết nối cổng thanh toán, email hay GPS; đây là giới hạn phạm vi đã ghi trong Release Notes.
+
+## Trọng tâm VR6 từ 21/12/2026
+
+Đặc tả giao/thu hồi cho đơn mới, biên bản, xác nhận, điều phối và đơn nhiều xe ở [VR6-Giao-nhan.md](VR6-Giao-nhan.md). Phần này thay quy trình giao nhận đơn giản của kế hoạch nền; giữ nguyên thanh toán thủ công/giữ chỗ 15 phút.

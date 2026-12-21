@@ -1,0 +1,13 @@
+PASS VR6-01 atomic multi-vehicle order, same-owner scope and idempotent replay/mismatch
+PASS VR6-02 schedule collisions, interval boundary, assignment, signed contract/readiness, no skipped state or legacy bypass
+PASS VR6-03 inspection/photo prerequisites, private files, two identities, immutable first-confirmation snapshot and terminal audit history
+PASS VR6-04 failure with reason, separate retry, preserved attempts and partial/delivered progress
+PASS VR6-11 customer can select all vehicles for a return request; rejection retains reasons/history
+PASS VR6-05 early partial return, odometer comparison, RECEIVED/depot separation, condition and independent financial settlement
+PASS VR6-06 repeatable authorized result API and evidence retained after settlement
+PASS VR6-07 depot inspection/maintenance blocks new rentals until cleared
+PASS VR6-08 concurrent overlapping assignments: one accepted, one rejected
+PASS VR6-09 atomic rollback on conflicting reservation, no partial group
+PASS VR6-10 busy employee cannot be disabled/demoted
+PASS VR6-12 DB guards: wrong signer/employee, fuel, timestamps, photo cap, frozen evidence and terminal tasks
+PASS VR6-13 overdue excludes a vehicle already received from customer, even before depot completion

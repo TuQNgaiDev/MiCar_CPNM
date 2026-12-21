@@ -2,9 +2,12 @@ No syntax errors detected in backend/database/setup.php
 No syntax errors detected in backend/app/support.php
 No syntax errors detected in backend/app/rules.php
 No syntax errors detected in backend/app/auth.php
+No syntax errors detected in backend/app/logistics.php
 No syntax errors detected in backend/app/vehicles.php
 No syntax errors detected in backend/app/content.php
 No syntax errors detected in backend/app/documents.php
+No syntax errors detected in backend/app/condition-photos.php
+No syntax errors detected in backend/app/logistics-rules.php
 No syntax errors detected in backend/app/bookings.php
 No syntax errors detected in backend/app/admin.php
 No syntax errors detected in backend/tests/unit.php

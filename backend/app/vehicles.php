@@ -3,9 +3,9 @@ function catalog(): array
 {
     $catalog = siteContent();
     $catalog["vehicles"] = array_map(
-        fn($row) => json_decode($row["data"], true),
+        fn($row) => array_merge(json_decode($row["data"], true),["availabilityState"=>$row["availability_state"]]),
         query(
-            "SELECT data FROM vehicles WHERE data->>'cityId' <> 'dl' ORDER BY id",
+            "SELECT data,availability_state FROM vehicles WHERE data->>'cityId' <> 'dl' ORDER BY id",
         )->fetchAll(PDO::FETCH_ASSOC),
     );
     $catalog["promos"] = array_map(
@@ -38,7 +38,7 @@ function catalog(): array
             array_filter(
                 $catalog["vehicles"],
                 fn($car) => $car["cityId"] === $city["id"] &&
-                    ($car["active"] ?? true) !== false,
+                    ($car["active"] ?? true) !== false && ($car["availabilityState"]??"READY")==="READY",
             ),
         );
     }
@@ -54,6 +54,7 @@ function quote(array $data): array
         fail("Không tìm thấy xe.", 404);
     }
     $car = json_decode($raw, true);
+    if(query("SELECT availability_state FROM vehicles WHERE id=?",[$data["carId"]])->fetchColumn()!=="READY")fail("Xe đang cần kiểm tra/bảo dưỡng, chưa nhận đơn mới.",409);
     if (($car["cityId"] ?? "") === "dl") {
         fail("Khu vực này đã ngừng phục vụ.", 409);
     }

@@ -56,3 +56,9 @@ Hiển thị QR giữ chỗ 30% qua Quick Link VietQR tại trang đặt xe thà
 Admin và nhân viên đang phụ trách đơn được thêm ảnh ở chi tiết đơn: “Lúc giao xe” khi đã xác nhận/đang thuê; “Lúc nhận xe trả” khi đang thuê, trước hoàn tất. Mỗi mốc tối đa 10 ảnh JPG/PNG/WebP, tối đa 5 MB/ảnh. Mỗi ảnh ghi thời điểm upload, người upload và ghi chú; thời điểm upload không được coi là thời điểm chụp. Ảnh chỉ bổ sung, không sửa/xóa qua giao diện. Không bắt buộc ảnh để chuyển trạng thái trong bản này.
 
 Chủ đơn xem hai nhóm ảnh trong Đơn thuê → Chi tiết; Admin xem toàn bộ, nhân viên chỉ đơn đang phụ trách. Ảnh riêng ngoài web root tại backend/storage/condition-photos, metadata trong JSONB đơn và lịch sử sự kiện. Không đổi schema; deployment giữ ảnh trong shared/storage. Sao lưu thư mục storage cùng database.
+
+## MiCar VR6 — 21/12/2026
+
+Bổ sung đơn nhóm 1–5 xe, công việc giao/thu hồi và từng lần thử; điều phối lịch có chống trùng nhân viên; tham chiếu hợp đồng SIGNED và sẵn sàng xuất giao; biên bản km/nhiên liệu/tình trạng/phụ kiện/hư hỏng, ảnh và xác nhận hai bên có khóa; yêu cầu trả sớm/từng phần/toàn bộ, RECEIVED khác xe về kho, tình trạng kiểm tra/bảo dưỡng và quá hạn. Tất toán tách khỏi thu hồi. Các nút giao nhận cũ không vượt qua VR6 cho đơn mới; dữ liệu lịch sử giữ nguyên.
+
+Nâng cấp bằng setup.php, sao lưu DB và ảnh trước khi chạy; SQL mới additive trong logistics.sql. CI hiện chạy PHP lint, 75 unit test, JS và VR6 API/DB trên PostgreSQL 16 riêng trước deploy. Chi tiết [VR6-Giao-nhan.md](VR6-Giao-nhan.md). Không có chữ ký điện tử; hợp đồng là tham chiếu do điều phối ghi nhận; chưa nối webhook/queue với hệ thống ngoài.

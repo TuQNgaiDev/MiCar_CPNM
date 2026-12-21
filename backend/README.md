@@ -4,7 +4,7 @@ PHP thuần, PostgreSQL, PDO và PHP session. Web root là frontend/. Mã nghi�
 
 ## Chạy local
 
-Cần PHP có pdo_pgsql và fileinfo, cùng PostgreSQL. Tạo database riêng, sao chép .env.example thành .env và điền kết nối trước khi setup.
+Cần PHP có pdo_pgsql, mbstring và fileinfo, cùng PostgreSQL. Tạo database riêng, sao chép .env.example thành .env và điền kết nối trước khi setup.
 
 ```sh
 php backend/database/setup.php
@@ -82,3 +82,9 @@ createBooking yêu cầu báo giá khách đã xem, gồm totalAmount và deposi
 Hủy trước bàn giao hoàn toàn bộ phần còn lại đã thu; giữ chỗ theo mức 100%/70%/0% tại mốc 7 ngày/48 giờ. Dùng thời điểm khách yêu cầu hủy khi có yêu cầu đang chờ. booking_events.data lưu lý do các lần xử lý; chạy lại setup khi nâng cấp schema. Hoàn tất cần balancePaid, receivedAt và đã giao đối với giao tận nơi. Xác minh cần số CCCD/GPLX và đủ ảnh; ảnh mới đưa hồ sơ về chờ xác minh.
 
 Xem doct/Requirement-Design.md, doct/Unit-Test.md và doct/Release-Notes.md để đối chiếu hồ sơ học phần.
+
+## VR6 — giao/thu hồi riêng với thanh toán
+
+Chạy lại setup.php để thêm schema logistics.sql (transaction, không xóa dữ liệu cũ). Đơn mới dùng VR6; đơn trước nâng cấp giữ xử lý lịch sử. returnedAt là lúc xe về kho, settledAt là lúc tất toán. Sao lưu storage/logistics-photos cùng DB. Xem doct/VR6-Giao-nhan.md để biết API, quy tắc và cách demo. PHP cần thêm mbstring.
+
+Chạy `python3 backend/tests/vr6.py` trên test 8098/55439. Script từ chối URL/port của production; có thể đặt MICAR_TEST_PG_HOST=127.0.0.1, PGUSER/PGPASSWORD khi CI dùng PostgreSQL service. Test này kiểm tra luồng mới. Các test tích hợp cũ dùng fixture dữ liệu lịch sử để kiểm tra tương thích, không phải đường bỏ qua VR6 cho đơn mới.

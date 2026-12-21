@@ -56,3 +56,9 @@ Không xóa database, user, code, chứng chỉ của SieuSubMxh; không uninsta
 GitHub Actions run 50646450326 thành công ở lần chạy 2. Lần đầu tài khoản SSH bị khóa và đã được sửa bằng cách chỉ cho micar xác thực khóa công khai. HTTPS được cấp bằng Certbot, có lịch gia hạn tự động. Đăng nhập Admin/Nhân viên trên website thật đạt; trang chủ không tràn ngang ở 390px và 1440px. API bootstrap trả ok; website tuqngaidev.site trả HTTP 200 và các dịch vụ SieuSubMxh vẫn active sau triển khai. Các kiểm tra này không thay thế kiểm thử hồi quy khi nhóm bổ sung tính năng.
 
 Frontend assets được thêm query phiên bản theo nội dung JS/CSS khi đóng gói. HTML được yêu cầu kiểm tra lại cache để các trang tải đúng phiên bản asset sau cập nhật.
+
+## Nâng cấp VR6 21/12/2026
+
+setup.php áp dụng cả schema.sql và logistics.sql trong một transaction. Thêm bảng/cột/trigger/view, không xóa dữ liệu hay tạo biên bản hồi tố. Pipeline kiểm tra VR6 trên PostgreSQL 16 riêng trước khi chuyển release. Các giao dịch giao nhận ngắn được tuần tự hóa bằng advisory lock để bảo vệ lịch và chứng cứ. Ảnh VR6 nằm trong shared/storage/logistics-photos và tiếp tục tồn tại qua release.
+
+Trước khi rollback về code trước VR6, không phục vụ tiếp các đơn mới bằng quy trình cũ: bản cũ không hiểu biên bản và xác nhận VR6. Dừng nhận thao tác giao nhận, kiểm tra tương thích schema rồi ưu tiên sửa tiến lên. Chỉ phục hồi DB từ dump khi có kế hoạch bảo toàn giao dịch mới; không tự động rollback schema.

@@ -73,3 +73,7 @@ URL trang, tên action API và vị trí ảnh giấy tờ tiếp tục dùng đ
 ## Website kiểm thử và triển khai
 
 Website nhóm: https://micar.tuqngaidev.site . Merge/push vào main sẽ chạy kiểm thử rồi triển khai bằng GitHub Actions. Xem [quy trình nhóm, cấu hình tách riêng, rollback và cách gỡ](deploy/README.md). Dữ liệu trên VPS độc lập với local; cập nhật code không ghi đè database và ảnh.
+
+## Module trọng tâm: giao và thu hồi xe (VR6)
+
+Vào [Giao nhận xe](https://micar.tuqngaidev.site/logistics.html) để điều phối, lập biên bản và xác nhận; khách có thể đặt nhiều xe qua rent-multiple.html. Đặc tả, ma trận US01–US14 và hướng dẫn demo ở [VR6-Giao-nhan.md](doct/VR6-Giao-nhan.md). Schema bổ sung ở backend/database/logistics.sql; nghiệp vụ ở backend/app/logistics.php; giao diện ở frontend/js/logistics.js. Không thêm framework.

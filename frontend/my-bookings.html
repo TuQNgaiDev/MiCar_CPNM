@@ -28,6 +28,7 @@
               <p class="text-sm text-neutral-600">Theo dõi các đơn thuê xe tự lái của bạn.</p>
             </div>
             <div class="flex flex-wrap gap-2">
+              <a href="rent-multiple.html" class="px-3.5 py-2 rounded-lg border border-emerald-200 text-[#10a352] text-xs font-semibold">Thuê nhiều xe</a>
               <a href="vehicles.html" class="px-3.5 py-2 rounded-lg bg-[#10a352] hover:bg-[#0d8a44] text-white text-xs font-semibold">
                 + Thuê xe mới
               </a>
@@ -65,8 +66,8 @@
 
   <div id="site-footer"></div>
 
-  <script src="js/store.js?v=d914cea0e211"></script>
-  <script src="js/components.js?v=94f934e5ef36"></script>
+  <script src="js/store.js?v=775a81fad27b"></script>
+  <script src="js/components.js?v=ebce8b17ea51"></script>
   <script>
     (async () => {
     await MiCar.initialize();
@@ -188,7 +189,8 @@
                       <span class="text-xs text-neutral-500 ml-1">(Cọc 30%: ${MiCar.formatVND(b.depositAmount)})</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                      ${b.status === 'ongoing' && !b.receivedAt ? `<button type="button" data-receive-id="${esc(b.id)}" class="px-3.5 py-1.5 rounded-lg bg-[#10a352] text-white text-xs font-semibold">Xác nhận đã nhận xe</button>` : ''}
+                      ${b.logisticsEnabled?`<a href="logistics.html?order=${encodeURIComponent(b.rentalOrderId)}" class="px-3.5 py-1.5 rounded-lg bg-emerald-50 text-[#10a352] text-xs font-semibold">Giao nhận xe</a>`:""}
+                      ${!b.logisticsEnabled && b.status === 'ongoing' && !b.receivedAt ? `<button type="button" data-receive-id="${esc(b.id)}" class="px-3.5 py-1.5 rounded-lg bg-[#10a352] text-white text-xs font-semibold">Xác nhận đã nhận xe</button>` : ''}
                       ${b.status==='pending' && b.paymentReportedAt ? '<span class="text-xs text-amber-700">Chờ xác nhận thanh toán</span>' : ''}
                       ${b.receivedAt ? '<span class="text-xs text-emerald-700">Đã xác nhận nhận xe</span>' : ''}
                       ${b.deliveryMode === 'delivery' ? `<a href="delivery-tracking.html?id=${encodeURIComponent(b.id)}" class="px-3.5 py-1.5 rounded-lg bg-emerald-50 text-[#0d8a44] hover:bg-emerald-100 text-xs font-semibold">Theo dõi giao xe</a>` : ''}
@@ -260,7 +262,7 @@
           ${b.discountAmount ? `<div class="flex justify-between text-[#10a352]"><span>Giảm giá (${esc(b.promoCode)})</span><span>-${MiCar.formatVND(b.discountAmount)}</span></div>` : ''}
           <div class="flex justify-between pt-2 border-t border-neutral-200 font-bold text-base"><span>Tổng cộng</span><span>${MiCar.formatVND(b.totalAmount)}</span></div>
           <div class="flex justify-between text-xs text-neutral-600"><span>Thanh toán giữ chỗ (${esc(b.paymentMethod)})</span><span class="font-semibold">${MiCar.formatVND(b.depositAmount)}</span></div>
-          ${MiCarUI.renderConditionPhotos(b)}
+          ${b.logisticsEnabled?`<a href="logistics.html?order=${encodeURIComponent(b.rentalOrderId)}" class="inline-block mt-4 px-4 py-2 rounded-lg bg-[#10a352] text-white text-sm font-semibold">Xem giao nhận / biên bản của đơn</a>`:MiCarUI.renderConditionPhotos(b)}
           ${MiCarUI.renderPayment(b)}
           ${b.note ? `<div class="pt-2 text-xs text-neutral-600"><strong>Ghi chú:</strong> ${esc(b.note)}</div>` : ''}
           ${b.status==='cancelled' && b.refundAmount!==undefined ? `<div class="mt-3 p-3 rounded-lg bg-neutral-50 text-sm"><p>Khoản hoàn theo chính sách: <strong>${MiCar.formatVND(b.refundAmount)}</strong></p><p>Phần giữ chỗ: ${MiCar.formatVND(b.depositRefund??b.refundAmount)} · Phần còn lại: ${MiCar.formatVND(b.balanceRefund??0)}</p><p>${b.paymentStatus==='refunded'?'Đã ghi nhận hoàn tiền':'Chờ Admin chốt xử lý khoản hoàn'}</p></div>` : ''}

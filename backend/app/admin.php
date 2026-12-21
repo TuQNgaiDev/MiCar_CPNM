@@ -31,6 +31,7 @@ function adminAction(string $action, array $data): void
     }
     if ($action === "adminRole") {
         $admin = requireAdmin();
+        logisticsTransaction($admin);
         required($data, ["id", "role"]);
         if (!in_array($data["role"], ["admin", "staff", "customer"], true)) {
             fail("Vai trò không hợp lệ.");
@@ -40,6 +41,7 @@ function adminAction(string $action, array $data): void
                 "Bạn cần dùng quản trị viên khác để thay đổi quyền của chính mình.",
             );
         }
+        if(!in_array($data['role'],['staff','admin'],true) && query("SELECT id FROM logistics_tasks WHERE employee_id=? AND status IN ('ASSIGNED','IN_PROGRESS','RECEIVED') LIMIT 1",[$data['id']])->fetchColumn())fail('Nhân viên còn công việc giao nhận đang mở.',409);
         $target = query("UPDATE users SET role=? WHERE id=? RETURNING id", [
             $data["role"],
             $data["id"],
@@ -47,6 +49,7 @@ function adminAction(string $action, array $data): void
         if (!$target) {
             fail("Không tìm thấy tài khoản.", 404);
         }
+        db()->commit();
         respond(["ok" => true]);
     }
     if ($action === "adminContent") {

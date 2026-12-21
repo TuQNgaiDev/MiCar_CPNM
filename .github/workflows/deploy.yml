@@ -11,8 +11,27 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: micar
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: micar-ci-test-only
+        ports:
+          - 55439:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d micar"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_pgsql, mbstring, fileinfo
+          coverage: none
       - name: Check PHP syntax and business rules
         run: |
           find backend frontend/api -name '*.php' -print0 | xargs -0 -n1 php -l
@@ -20,6 +39,22 @@ jobs:
       - name: Check JavaScript
         run: |
           for file in frontend/js/*.js backend/tests/*.cjs; do node --check "$file"; done
+      - name: Verify VR6 with isolated PostgreSQL
+        env:
+          MICAR_DSN: "pgsql:host=127.0.0.1;port=55439;dbname=micar"
+          MICAR_DB_USER: postgres
+          MICAR_DB_PASSWORD: micar-ci-test-only
+          MICAR_TEST_PG_HOST: 127.0.0.1
+          PGUSER: postgres
+          PGPASSWORD: micar-ci-test-only
+        run: |
+          php backend/database/setup.php
+          PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8098 -t frontend > /tmp/micar-ci.log 2>&1 &
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent 'http://127.0.0.1:8098/api/index.php?action=bootstrap' > /dev/null; then break; fi
+            sleep 1
+          done
+          python3 backend/tests/vr6.py
       - name: Version local frontend assets
         run: python3 deploy/version-assets.py
       - name: Deploy isolated MiCar release

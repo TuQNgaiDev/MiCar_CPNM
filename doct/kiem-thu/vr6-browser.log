@@ -1,0 +1,3 @@
+PASS browser multi-vehicle quote, consent, atomic order and QR instructions.
+PASS browser coordinator scheduling, worker inspection/photo, both confirmations and two deliveries.
+PASS browser early/partial return, before/after condition comparison, received/depot separation and responsive views.

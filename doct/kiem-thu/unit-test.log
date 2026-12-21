@@ -50,4 +50,27 @@ PASS UT-VERIFY-03 complete manual review inputs
 PASS UT-HOLD-01 14m59s active
 PASS UT-HOLD-02 exactly fifteen minutes expired
 PASS UT-HOLD-03 15m01s expired
-RESULT passed=52 failed=0
+PASS UT-VR6-01 valid inspection
+PASS UT-VR6-02 zero odometer
+PASS UT-VR6-03 negative odometer
+PASS UT-VR6-04 excessive precision
+PASS UT-VR6-05 fuel zero
+PASS UT-VR6-06 fuel hundred
+PASS UT-VR6-07 fuel above hundred
+PASS UT-VR6-08 fractional fuel
+PASS UT-VR6-09 blank condition
+PASS UT-VR6-10 missing accessories
+PASS UT-VR6-11 missing damage note
+PASS UT-VR6-12 excessive note
+PASS UT-VR6-13 valid schedule timezone
+PASS UT-VR6-14 reversed schedule
+PASS UT-VR6-15 equal schedule
+PASS UT-VR6-16 invalid calendar date
+PASS UT-VR6-17 schedule missing
+PASS UT-VR6-18 no vehicles
+PASS UT-VR6-19 not delivered
+PASS UT-VR6-20 partial delivery
+PASS UT-VR6-21 full delivery
+PASS UT-VR6-22 received not at depot
+PASS UT-VR6-23 all at depot
+RESULT passed=75 failed=0

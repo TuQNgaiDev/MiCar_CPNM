@@ -32,76 +32,7 @@ function bookingsAction(string $action, array $data): void
         )->fetchAll(PDO::FETCH_ASSOC);
         respond(["ok" => true, "bookings" => array_map("bookingView", $rows)]);
     }
-    if ($action === "createBooking") {
-        $price = quote($data);
-        required($data, ["renterName", "renterPhone", "renterEmail"]);
-        if (!filter_var($data["renterEmail"], FILTER_VALIDATE_EMAIL)) {
-            fail("Email không hợp lệ.");
-        }
-        if ($price["deliveryMode"] === "delivery") {
-            required($data, ["deliveryAddress"]);
-        }
-        if (
-            !in_array(
-                $data["paymentMethod"] ?? "",
-                ["VietQR", "MoMo", "VNPAY", "Thẻ ATM nội địa"],
-                true,
-            )
-        ) {
-            fail("Phương thức thanh toán không hợp lệ.");
-        }
-        db()->beginTransaction();
-        query("SELECT id FROM vehicles WHERE id=? FOR UPDATE", [
-            $price["carId"],
-        ]);
-        $price = quote($data);
-        if(!quoteMatches($price,$data)) {
-            db()->rollBack();
-            respond(['ok'=>false,'code'=>'QUOTE_CHANGED','quote'=>$price,'message'=>'Báo giá đã thay đổi. Hãy kiểm tra số tiền mới và xác nhận lại.'],409);
-        }
-        $start = $price["pickupDate"] . " " . $price["pickupTime"] . "+07";
-        $end = $price["returnDate"] . " " . $price["returnTime"] . "+07";
-        $busy = query(
-            "SELECT id FROM bookings WHERE car_id=? AND (status IN ('confirmed','ongoing') OR (status='pending' AND expires_at>now())) AND pickup_at<? AND return_at>? LIMIT 1",
-            [$price["carId"], $end, $start],
-        )->fetchColumn();
-        if ($busy) {
-            db()->rollBack();
-            fail("Xe đã được giữ hoặc đặt trong thời gian này.", 409);
-        }
-        $safe = array_intersect_key(
-            $data,
-            array_flip([
-                "renterName",
-                "renterPhone",
-                "renterEmail",
-                "renterCccd",
-                "renterGplx",
-                "deliveryAddress",
-                "paymentMethod",
-                "note",
-            ]),
-        );
-        $payload = array_merge($safe, $price);
-        $id = "MC-" . date("ymd") . "-" . bin2hex(random_bytes(5));
-        $row = query(
-            "INSERT INTO bookings(id,user_id,car_id,pickup_at,return_at,data) VALUES(?,?,?,?,?,?::jsonb) RETURNING *",
-            [
-                $id,
-                $user["id"],
-                $price["carId"],
-                $start,
-                $end,
-                json_encode($payload),
-            ],
-        )->fetch(PDO::FETCH_ASSOC);
-        query(
-            "INSERT INTO booking_events(booking_id,actor_id,action) VALUES(?,?,?)",
-            [$id, $user["id"], "created"],
-        );
-        db()->commit();
-        respond(["ok" => true, "booking" => bookingView($row)], 201);
-    }
+    if ($action === "createBooking") createRentalOrder($data,$user,false);
     if ($action === "staffBookings") {
         $rows =
             $user["role"] === "admin"
@@ -114,7 +45,7 @@ function bookingsAction(string $action, array $data): void
                 )->fetchAll(PDO::FETCH_ASSOC);
         respond(["ok" => true, "bookings" => array_map("bookingView", $rows)]);
     }
-    db()->beginTransaction();
+    logisticsTransaction($user);
     $row = query("SELECT * FROM bookings WHERE id=? FOR UPDATE", [
         $data["id"] ?? "",
     ])->fetch(PDO::FETCH_ASSOC);
@@ -139,6 +70,7 @@ function bookingsAction(string $action, array $data): void
         db()->commit();respond(['ok'=>true,'message'=>'Đã thông báo. Chờ nhân viên kiểm tra tiền vào; lịch giữ xe vẫn hết hạn sau 15 phút.']);
     }
     if ($action === "receiveBooking") {
+        if($row["logistics_enabled"])fail("Mở Giao nhận xe để kiểm tra và xác nhận biên bản.",409);
         if ($status !== "ongoing") {
             db()->rollBack();
             fail(
@@ -191,6 +123,7 @@ function bookingsAction(string $action, array $data): void
         }
     } elseif ($action === "staffUpdate") {
         $operation = $data["operation"] ?? "";
+        if($row['logistics_enabled'] && in_array($operation,['start','delivery'],true))fail('Thực hiện công việc và xác nhận biên bản trong Giao nhận xe.',409);
         if ($user["role"] === "staff") {
             if (
                 !in_array(
@@ -330,7 +263,7 @@ function bookingsAction(string $action, array $data): void
                 $transitions[$operation][1],
                 $row["id"],
             ]);
-            if($operation==='complete')query('UPDATE bookings SET data=data || ?::jsonb WHERE id=?',[json_encode(['returnedAt'=>date(DATE_ATOM),'returnedBy'=>$user['id']]),$row['id']]);
+            if($operation==='complete')query('UPDATE bookings SET data=data || ?::jsonb WHERE id=?',[json_encode($row['logistics_enabled']?['settledAt'=>date(DATE_ATOM),'settledBy'=>$user['id']]:['returnedAt'=>date(DATE_ATOM),'returnedBy'=>$user['id']]),$row['id']]);
             if ($operation === "confirm") {
                 $booking = bookingView($row);
                 query(

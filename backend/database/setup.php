@@ -3,7 +3,10 @@ if (PHP_SAPI !== "cli") {
     exit();
 }
 require __DIR__ . "/../bootstrap.php";
+db()->beginTransaction();
 db()->exec(file_get_contents(__DIR__ . "/schema.sql"));
+db()->exec(file_get_contents(__DIR__ . "/logistics.sql"));
+db()->commit();
 $initialContent = json_decode(
     file_get_contents(__DIR__ . "/content.json"),
     true,

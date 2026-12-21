@@ -9,9 +9,11 @@ require __DIR__ . "/app/support.php";
 require __DIR__ . "/app/admin.php";
 require __DIR__ . "/app/documents.php";
 require __DIR__ . "/app/condition-photos.php";
+require __DIR__ . "/app/logistics.php";
 try {
     $_SESSION["csrf"] ??= bin2hex(random_bytes(24));
     $action = $_GET["action"] ?? "bootstrap";
+    if ($action === "logisticsPhoto") logisticsPhotoAction();
     if ($action === "conditionPhotos") conditionPhotosAction();
     if ($action === "vehiclePhoto") {
         uploadVehiclePhoto();
@@ -20,6 +22,7 @@ try {
         documentsAction();
     }
     if ($_SERVER["REQUEST_METHOD"] === "GET") {
+        if ($action === "logistics") logisticsAction();
         if ($action === "contacts") {
             supportAction($action, []);
         }
@@ -59,7 +62,7 @@ try {
             $catalog["vehicles"] = array_values(
                 array_filter(
                     $catalog["vehicles"],
-                    fn($car) => ($car["active"] ?? true) !== false,
+                    fn($car) => ($car["active"] ?? true) !== false && ($car["availabilityState"]??"READY")==="READY",
                 ),
             );
             $catalog["promos"] = array_values(
@@ -108,10 +111,14 @@ try {
         if (
             !is_scalar($value) &&
             $value !== null &&
-            !in_array($field, ["images", "site", "faqs"], true)
+            !in_array($field, ["images", "site", "faqs", "items", "bookingIds"], true)
         ) {
             fail("Định dạng trường " . $field . " không hợp lệ.");
         }
+    }
+    if (in_array($action,["logistics","createRentalOrder"],true)) {
+        if ($action === "logistics") logisticsAction($data);
+        createRentalOrder($data,requireUser(),true);
     }
     if (str_starts_with($action, "admin")) {
         adminAction($action, $data);
@@ -152,6 +159,10 @@ try {
     }
     if ($error instanceof PDOException && $error->getCode() === "23505") {
         fail("Dữ liệu đã tồn tại hoặc thao tác đã được xử lý.", 409);
+    }
+    if ($error instanceof PDOException && str_contains($error->getMessage(),'VR6:')) {
+        preg_match('/VR6: ([^\n]+)/u',$error->getMessage(),$match);
+        fail($match[1]??'Quy tắc giao nhận chưa thỏa mãn.',409);
     }
     error_log((string) $error);
     fail("Không thể xử lý yêu cầu. Vui lòng thử lại.", 500);

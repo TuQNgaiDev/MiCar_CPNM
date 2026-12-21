@@ -112,6 +112,8 @@ function bookingView(array $row): array
 {
     return array_merge(json_decode($row["data"], true), [
         "id" => $row["id"],
+        "rentalOrderId" => $row["rental_order_id"] ?? null,
+        "logisticsEnabled" => (bool)($row["logistics_enabled"]??false),
         "userId" => (string) $row["user_id"],
         "status" => $row["status"],
         "expiresAt" => $row["expires_at"],

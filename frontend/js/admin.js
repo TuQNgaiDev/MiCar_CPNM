@@ -722,7 +722,7 @@
         "Xác nhận đã nhận " + money(row.depositAmount),
         true,
       );
-    if (row.status === "confirmed" && (row.deliveryMode!=="delivery" || row.deliveryStatus==="delivered"))
+    if (!row.logisticsEnabled && row.status === "confirmed" && (row.deliveryMode!=="delivery" || row.deliveryStatus==="delivered"))
       actions += button("start", id, "Bàn giao xe", true);
     if (["confirmed", "ongoing"].includes(row.status) && !row.balancePaid)
       actions += button(
@@ -732,8 +732,8 @@
           money(row.totalAmount - row.depositAmount) +
           " còn lại",
       );
-    if (row.status === "ongoing" && row.balancePaid && row.receivedAt && (row.deliveryMode!=="delivery" || row.deliveryStatus==="delivered"))
-      actions += button("complete", id, "Xác nhận trả xe và hoàn tất", true);
+    if (row.status === "ongoing" && (!row.logisticsEnabled || row.returnedAt) && row.balancePaid && row.receivedAt && (row.deliveryMode!=="delivery" || row.deliveryStatus==="delivered"))
+      actions += button("complete", id, row.logisticsEnabled?"Tất toán đơn sau thu hồi":"Xác nhận trả xe và hoàn tất", true);
     if (isAdmin && ["pending", "confirmed"].includes(row.status))
       actions += button(
         "cancel",
@@ -749,7 +749,7 @@
         "Ghi nhận đã hoàn " + money(row.refundAmount || 0),
       );
     if (
-      ["confirmed", "ongoing"].includes(row.status) &&
+      !row.logisticsEnabled && ["confirmed", "ongoing"].includes(row.status) &&
       row.deliveryMode === "delivery"
     ) {
       if (row.deliveryStatus === "waiting")
@@ -845,8 +845,9 @@
         (actions || '<span class="muted">Đơn này đã kết thúc xử lý.</span>') +
         "</div>",
     );
-    dialogContent.insertAdjacentHTML('beforeend', MiCarUI.renderConditionPhotos(row));
-    if ((isAdmin || row.assignedTo === MiCar.getCurrentUser().id) && ['confirmed','ongoing'].includes(row.status)) {
+    if(row.logisticsEnabled)dialogContent.insertAdjacentHTML('beforeend','<p class="muted">Giao nhận và biên bản được quản lý riêng; hoàn tất đơn chỉ là tất toán sau khi xe về kho.</p><a class="button primary" href="logistics.html?order='+encodeURIComponent(row.rentalOrderId)+'">Mở giao nhận / biên bản</a>');
+    else dialogContent.insertAdjacentHTML('beforeend', MiCarUI.renderConditionPhotos(row));
+    if (!row.logisticsEnabled && (isAdmin || row.assignedTo === MiCar.getCurrentUser().id) && ['confirmed','ongoing'].includes(row.status)) {
       dialogContent.insertAdjacentHTML('beforeend', `<form id="condition-upload" class="condition-upload"><h3>Thêm ảnh tình trạng xe</h3><label>Mốc đối chiếu<select name="stage"><option value="handover">Lúc giao xe</option>${row.status==='ongoing'?'<option value="return">Lúc nhận xe trả</option>':''}</select></label><label>Ảnh JPG/PNG/WebP, tối đa 5 MB mỗi ảnh · 10 ảnh mỗi mốc<input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple required></label><label>Ghi chú tình trạng<textarea name="note" maxlength="1000" placeholder="Ví dụ: vết xước cản trước, mức nhiên liệu…"></textarea></label><button type="submit" class="primary">Tải ảnh lên</button><p role="status" id="condition-feedback"></p></form>`);
       const form=dialogContent.querySelector('#condition-upload');
       form.addEventListener('submit',async event=>{
@@ -1353,7 +1354,7 @@
           title +
           "</span></a>",
       )
-      .join("");
+      .join("") + '<a href="logistics.html"><span class="nav-icon">⇄</span><span class="nav-label">Giao nhận xe</span></a>';
     await load();
   } catch (error) {
     content.innerHTML =

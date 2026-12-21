@@ -299,7 +299,14 @@
     if (!response.ok) throw new Error(result.message);
     return result;
   }
+  async function uploadLogisticsPhoto(form) {
+    const response=await fetch('api/index.php?action=logisticsPhoto',{method:'POST',headers:{'X-CSRF-Token':csrf},credentials:'same-origin',body:form});
+    const result=await response.json().catch(()=>({message:'Không tải được ảnh; mỗi ảnh tối đa 5 MB.'}));
+    if(!response.ok)throw new Error(result.message);
+    return result;
+  }
   window.MiCar = {
+    uploadLogisticsPhoto,
     uploadConditionPhoto,
     uploadVehiclePhoto,
     uploadDocument,

@@ -15,6 +15,13 @@ class Client:
   except urllib.error.HTTPError as e:r=e
   out=json.load(r)
   assert r.status==expected,(action,r.status,out)
+  if action=='createBooking' and r.status==201:
+   # Historic-data compatibility fixture only. VR6 is tested independently in vr6.py.
+   # This emulates pre-migration rows, not a public API option to bypass VR6.
+   assert ':8098/' in base and pg_port!='5432','Legacy fixtures require isolated test services.'
+   legacy_id=out['booking']['id']
+   subprocess.run(['psql','-w','-h','/tmp','-p',pg_port,pg_database,'-v','ON_ERROR_STOP=1','-c',"SET session_replication_role=replica; UPDATE bookings SET logistics_enabled=false WHERE id='"+legacy_id+"'; SET session_replication_role=origin;"],check=True,stdout=subprocess.DEVNULL)
+   out['booking']['logisticsEnabled']=False
   return out
 # Fixture lives in tests and is never imported by application setup.
 from pathlib import Path

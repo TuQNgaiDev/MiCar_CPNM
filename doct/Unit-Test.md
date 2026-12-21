@@ -71,3 +71,9 @@ Chạy `python3 backend/tests/payment_report.py` trên database kiểm thử ri�
 ## Ảnh đối chiếu giao/nhận xe
 
 `python3 backend/tests/condition_photos.py` chạy trên DB kiểm thử, kiểm tra quyền khách/nhân viên khác, trạng thái cho phép, định dạng ảnh, giới hạn 10 ảnh/mốc, metadata, xem ảnh sau hoàn tất và chặn bổ sung sau kết thúc. Log tại kiem-thu/condition-photos.log. Giới hạn dung lượng 5 MB được kiểm tra ở cả FE và BE.
+
+## Bổ sung VR6 21/12/2026 — kết quả hiện hành
+
+Tổng unit test hiện tại **75** (52 ca nền + 23 ca VR6). Quy tắc unit mới ở logistics-rules.php: biên bản/km/nhiên liệu/ghi chú, lịch có timezone Việt Nam và tiến độ từng phần.
+
+`vr6.py` kiểm tra 13 nhóm API/DB/đồng thời; `browser-vr6.cjs` là E2E hiện hành cho đơn mới. Xem [đặc tả và ma trận](VR6-Giao-nhan.md). Log tại [vr6-api.log](kiem-thu/vr6-api.log), [vr6-browser.log](kiem-thu/vr6-browser.log). Các bài browser-flow/browser-condition-photos cũ mô tả quy trình lịch sử, không dùng để xác nhận đơn VR6 mới.

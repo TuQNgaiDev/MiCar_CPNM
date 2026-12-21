@@ -164,8 +164,8 @@
 
   <div id="site-footer"></div>
 
-  <script src="js/store.js?v=d914cea0e211"></script>
-  <script src="js/components.js?v=94f934e5ef36"></script>
+  <script src="js/store.js?v=775a81fad27b"></script>
+  <script src="js/components.js?v=ebce8b17ea51"></script>
   <script>
     (async () => {
     await MiCar.initialize();
@@ -447,7 +447,7 @@
           <a href="index.html" class="px-5 py-2.5 rounded-lg border border-neutral-300 hover:border-neutral-400 text-neutral-800 text-sm font-semibold">Về trang chủ</a>
         </div>
       `;
-      success.insertAdjacentHTML('beforeend', MiCarUI.renderPayment(booking));
+      success.insertAdjacentHTML('beforeend', MiCarUI.renderPayment(booking) + '<a class="inline-block mt-4 text-[#10a352] font-semibold" href="logistics.html?order='+encodeURIComponent(booking.rentalOrderId)+'">Theo dõi giao nhận và xác nhận biên bản</a>');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       MiCar.showToast(`Đã tạo đơn thuê ${booking.id}`);
       }catch(error){

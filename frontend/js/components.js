@@ -87,6 +87,7 @@
             ${navItem("vehicles.html", "Thuê xe", "vehicles")}
             ${navItem("my-bookings.html", "Đơn của tôi", "bookings")}
             ${navItem("contact.html", "Liên hệ", "contact")}
+            ${user?navItem("logistics.html", "Giao nhận", "logistics"):""}
           </nav>
 
           <div class="site-header-account hidden lg:flex items-center gap-2 shrink-0">
@@ -105,6 +106,7 @@
             <a href="my-bookings.html" class="px-3 py-2.5 text-sm font-medium rounded-lg ${activePage === "bookings" ? "bg-emerald-50 text-[#10a352]" : "text-neutral-800 hover:bg-neutral-100"}">Đơn của tôi</a>
             <a href="contact.html" class="px-3 py-2.5 text-sm font-medium rounded-lg ${activePage === "contact" ? "bg-emerald-50 text-[#10a352]" : "text-neutral-800 hover:bg-neutral-100"}">Liên hệ</a>
           </nav>
+          ${user?'<a href="logistics.html" class="block px-3 py-2.5 text-sm font-semibold text-[#10a352]">Giao nhận xe</a>':""}
           ${authMobile}
         </div>
       </header>
