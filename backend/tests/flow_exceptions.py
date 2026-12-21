@@ -1,5 +1,5 @@
 """Exception paths on isolated PostgreSQL; never target the operating database."""
-import os,json,time,subprocess,urllib.request,urllib.error,http.cookiejar,base64,concurrent.futures
+import os,json,time,subprocess,urllib.request,urllib.error,http.cookiejar,base64,concurrent.futures,datetime
 from pathlib import Path
 BASE=os.getenv('MICAR_TEST_URL','http://127.0.0.1:8098')
 HOST=os.getenv('MICAR_TEST_PG_HOST','/tmp');PORT=os.getenv('MICAR_TEST_PG_PORT','55439');DB=os.getenv('MICAR_TEST_DATABASE','micar')
@@ -71,7 +71,7 @@ request(bid);pending=get(bid)['returnRequests'][0];w.call('deliveryFlow',dict(op
 op(o,'withdrawReturn',requestId=pending['id']);assert get(bid)['tasks'][-1]['id']==pt['id']
 # New request changes an assigned pickup only after admin approval.
 request(bid);pending=get(bid)['returnRequests'][0];edited={**data,'requestId':pending['id'],'address':'Approved replacement address','scheduledStart':'2060-06-02T14:00','scheduledEnd':'2060-06-02T15:00'};o.call('deliveryFlow',edited);op(a,'planReturn',bookingId=bid)
-b=get(bid);pt=b['tasks'][-1];assert b['tasks'][-2]['status']=='CANCELLED' and pt['address']=='Approved replacement address' and '06-02 14:00' in pt['scheduled_start'];o.call('deliveryFlow',edited,409)
+b=get(bid);pt=b['tasks'][-1];assert b['tasks'][-2]['status']=='CANCELLED' and pt['address']=='Approved replacement address' and datetime.datetime.fromisoformat(pt['scheduled_start'])==datetime.datetime.fromisoformat('2060-06-02T14:00:00+07:00');o.call('deliveryFlow',edited,409)
 print('PASS EX-04 owner edit/withdraw, immutable processed requests, assigned-return change approval and start blocked while awaiting decision.',flush=True)
 # Failure retry preserves approved return, including store/depot and contact details.
 op(a,'assign',taskId=pt['id'],employeeId=wid);op(w,'start',taskId=pt['id']);op(w,'failed',taskId=pt['id'],reason='Customer temporarily unavailable');a.call('deliveryFlow',dict(operation='retry',taskId=get(bid)['tasks'][-2]['id']),409);op(a,'retry',taskId=pt['id']);new=get(bid)['tasks'][-1]
