@@ -12,6 +12,7 @@
 | Bấm liên tục | Một số form có thể gửi nhiều lần | Khóa khi đang gửi ở đăng nhập, đăng ký, hồ sơ, đổi mật khẩu; giữ khóa sẵn có của đặt xe/giao nhận. Không tự gửi lại yêu cầu ghi dữ liệu khi mất mạng |
 | Kết nối | Hiện Failed to fetch hoặc lỗi phân tích JSON | Thông báo tiếng Việt, hướng dẫn tải lại kiểm tra trạng thái nếu phản hồi máy chủ không hợp lệ |
 | Giao nhận | Phản hồi làm mới chậm có thể xóa nội dung vừa nhập | Không render phản hồi cũ hoặc khi đã có nội dung chưa gửi/đang lưu; chặn làm mới liên tiếp. Giữ cảnh báo rời biên bản, không thêm lưu nháp |
+| Khởi tạo trang | Có thể bấm Hiện mật khẩu/Quên mật khẩu trước khi gắn sự kiện | Chỉ bật các nút khi giao diện sẵn sàng, đồng nhất nút Đăng nhập |
 | Điều hướng | Quên mật khẩu về trang chủ; điều khoản đăng ký về FAQ không liên quan | Hướng dẫn đúng luồng Admin đặt lại mật khẩu; liên kết điều khoản sang policies.html |
 
 ## Kiểm thử

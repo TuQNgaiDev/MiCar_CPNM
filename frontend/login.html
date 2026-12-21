@@ -65,7 +65,7 @@
                 class="w-full h-11 pl-3.5 pr-16 rounded-lg border border-neutral-300 text-sm focus:border-[#10a352] focus:ring-2 focus:ring-[#10a352]/20 outline-none"
               />
               <button
-                id="toggle-pw-btn"
+                id="toggle-pw-btn" disabled
                 type="button"
                 class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-neutral-500 hover:text-neutral-800"
               >
@@ -73,7 +73,7 @@
               </button>
             </div>
             <div class="mt-1.5 text-right">
-              <button id="forgot-btn" type="button" class="text-xs font-medium text-[#10a352] hover:underline">Quên mật khẩu?</button>
+              <button id="forgot-btn" type="button" disabled class="text-xs font-medium text-[#10a352] hover:underline">Quên mật khẩu?</button>
             </div>
           </div>
 
@@ -145,6 +145,8 @@
         window.location.href = redirectTo;
       }, 450);
     });
+    togglePwBtn.disabled = false;
+    document.getElementById('forgot-btn').disabled = false;
     document.querySelector('#login-form [type=submit]').disabled=false;
     document.getElementById('login-form').dataset.ready='true';
     })().catch(error => MiCar.showToast(error.message, "error"));
