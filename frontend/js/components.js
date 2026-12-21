@@ -162,51 +162,47 @@
     mount.innerHTML = `
       <footer class="bg-white border-t border-neutral-200 mt-16">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            <div>
-              <a href="index.html" class="flex items-center gap-2 mb-3">
+          <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-12 gap-8 lg:gap-10">
+            <div class="md:col-span-3 lg:col-span-5">
+              <a href="index.html" class="inline-flex items-center gap-2 mb-3.5">
                 <span class="micar-brand"><svg class="micar-brand-car" aria-hidden="true" viewBox="0 0 32 24" fill="currentColor"><path d="M9 2h14a3 3 0 0 1 3 2.5l1 4.5h1a3 3 0 0 1 3 3v6a2 2 0 0 1-2 2v1a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-1H8v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1a2 2 0 0 1-2-2v-6a3 3 0 0 1 3-3h1l1-4.5A3 3 0 0 1 9 2Zm.1 3L8.3 9h15.4l-.8-4H9.1ZM6 12v4h5v-4H6Zm15 0v4h5v-4h-5Z"/></svg>Mi<span>Car</span></span>
               </a>
-              <p class="text-sm text-neutral-600 leading-relaxed mb-4">
-                Nền tảng thuê xe tự lái minh bạch, nhanh gọn tại Hà Nội, Đà Nẵng và TP.HCM.
+              <p class="text-sm text-neutral-600 leading-relaxed max-w-md">
+                Nền tảng thuê xe tự lái minh bạch, nhanh gọn tại Hà Nội, Đà Nẵng và TP.HCM. Giá niêm yết rõ ràng, thủ tục đơn giản cùng đa dạng dòng xe được bảo dưỡng định kỳ và hỗ trợ giao nhận linh hoạt cho mọi hành trình.
               </p>
-              <div class="text-sm text-neutral-700 space-y-1">
-                <p><span class="font-semibold">Tổng đài:</span> ${esc(site.phone || "Chưa cập nhật")} ${esc(site.hours || "")}</p>
-                <p><span class="font-semibold">Email:</span> ${esc(site.email || "Chưa cập nhật")}</p>
-              </div>
             </div>
 
-            <div>
-              <h3 class="text-sm font-semibold text-neutral-900 mb-3">Dịch vụ xe</h3>
+            <div class="lg:col-span-2">
+              <h3 class="text-sm font-semibold text-neutral-900 mb-3.5">Dịch vụ xe</h3>
               <ul class="space-y-2.5 text-sm text-neutral-600">
-                <li><a href="vehicles.html" class="hover:text-[#10a352]">Thuê xe tự lái</a></li>
-                <li><a href="my-bookings.html" class="hover:text-[#10a352]">Quản lý đơn thuê</a></li>
+                <li><a href="vehicles.html" class="hover:text-[#10a352] transition-colors">Thuê xe tự lái</a></li>
+                <li><a href="my-bookings.html" class="hover:text-[#10a352] transition-colors">Quản lý đơn thuê</a></li>
               </ul>
             </div>
 
-            <div>
-              <h3 class="text-sm font-semibold text-neutral-900 mb-3">Chính sách & hỗ trợ</h3>
+            <div class="lg:col-span-3">
+              <h3 class="text-sm font-semibold text-neutral-900 mb-3.5">Chính sách & hỗ trợ</h3>
               <ul class="space-y-2.5 text-sm text-neutral-600">
-                <li><a href="contact.html#faq" class="hover:text-[#10a352]">Câu hỏi thường gặp</a></li>
-                <li><a href="contact.html#faq" class="hover:text-[#10a352]">Thủ tục thuê xe</a></li>
-                <li><a href="contact.html#faq" class="hover:text-[#10a352]">Chính sách hủy chuyến</a></li>
-                <li><a href="contact.html" class="hover:text-[#10a352]">Liên hệ hỗ trợ</a></li>
+                <li><a href="contact.html#faq" class="hover:text-[#10a352] transition-colors">Câu hỏi thường gặp</a></li>
+                <li><a href="contact.html#faq" class="hover:text-[#10a352] transition-colors">Thủ tục thuê xe</a></li>
+                <li><a href="contact.html#faq" class="hover:text-[#10a352] transition-colors">Chính sách hủy chuyến</a></li>
+                <li><a href="contact.html" class="hover:text-[#10a352] transition-colors">Liên hệ hỗ trợ</a></li>
               </ul>
             </div>
 
-            <div>
-              <h3 class="text-sm font-semibold text-neutral-900 mb-3">Khu vực hoạt động</h3>
+            <div class="lg:col-span-2">
+              <h3 class="text-sm font-semibold text-neutral-900 mb-3.5">Khu vực hoạt động</h3>
               <ul class="space-y-2.5 text-sm text-neutral-600">
-                <li><a href="vehicles.html?city=hn" class="hover:text-[#10a352]">Thuê xe Hà Nội</a></li>
-                <li><a href="vehicles.html?city=dn" class="hover:text-[#10a352]">Thuê xe Đà Nẵng</a></li>
-                <li><a href="vehicles.html?city=hcm" class="hover:text-[#10a352]">Thuê xe TP. Hồ Chí Minh</a></li>
+                <li><a href="vehicles.html?city=hn" class="hover:text-[#10a352] transition-colors">Thuê xe Hà Nội</a></li>
+                <li><a href="vehicles.html?city=dn" class="hover:text-[#10a352] transition-colors">Thuê xe Đà Nẵng</a></li>
+                <li><a href="vehicles.html?city=hcm" class="hover:text-[#10a352] transition-colors">Thuê xe TP. Hồ Chí Minh</a></li>
               </ul>
             </div>
           </div>
 
-          <div class="mt-10 pt-6 border-t border-neutral-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-neutral-500">
+          <div class="mt-10 pt-6 border-t border-neutral-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-neutral-500">
             <p>© ${new Date().getFullYear()} ${esc(site.companyName || "MiCar")}${site.registration ? " · ĐKKD: " + esc(site.registration) : ""}</p>
-            <p>${esc(site.address || "")}</p>
+            <p>${esc(site.address || "Thuê xe tự lái · Hà Nội · Đà Nẵng · TP.HCM")}</p>
           </div>
         </div>
       </footer>
