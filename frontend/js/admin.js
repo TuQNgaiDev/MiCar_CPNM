@@ -79,6 +79,7 @@
   let isAdmin = false;
   let tab = "overview";
   let keyword = "";
+  let vehicleKind = "";
   let filter = "";
   let busy = false;
   const date = (value) =>
@@ -244,6 +245,7 @@
         .filter(
           (row) =>
             matches([row.name, row.id, row.city]) &&
+            (!vehicleKind || (row.vehicleType || "car") === vehicleKind) &&
             (!filter || (row.active === false ? "off" : "on") === filter),
         )
         .map(
@@ -253,6 +255,8 @@
             '" alt="" loading="lazy"><div><strong>' +
             esc(row.name) +
             "</strong><small>" +
+            MiCar.vehicleTypeLabel(row) +
+            " · " +
             esc(row.brand) +
             " · " +
             esc(row.seats) +
@@ -625,11 +629,20 @@
         tab === "promotions"
           ? button("promotion", "", "+ Thêm mã", true)
           : tab === "vehicles"
-            ? button("createVehicle", "", "+ Thêm xe", true)
+            ? '<select id="vehicle-kind" aria-label="Phân loại xe"><option value="">Tất cả loại xe</option><option value="car">Ô tô</option><option value="motorbike">Xe máy</option></select>' +
+              button("createVehicle", "", "+ Thêm xe", true)
             : "",
       ) +
       "</section>";
     renderResults();
+    const kind = document.getElementById("vehicle-kind");
+    if (kind) {
+      kind.value = vehicleKind;
+      kind.onchange = () => {
+        vehicleKind = kind.value;
+        renderResults();
+      };
+    }
     document.getElementById("search").addEventListener("input", (event) => {
       keyword = event.target.value;
       renderResults();
@@ -722,7 +735,11 @@
         "Xác nhận đã nhận " + money(row.depositAmount),
         true,
       );
-    if (!row.logisticsEnabled && row.status === "confirmed" && (row.deliveryMode!=="delivery" || row.deliveryStatus==="delivered"))
+    if (
+      !row.logisticsEnabled &&
+      row.status === "confirmed" &&
+      (row.deliveryMode !== "delivery" || row.deliveryStatus === "delivered")
+    )
       actions += button("start", id, "Bàn giao xe", true);
     if (["confirmed", "ongoing"].includes(row.status) && !row.balancePaid)
       actions += button(
@@ -732,8 +749,21 @@
           money(row.totalAmount - row.depositAmount) +
           " còn lại",
       );
-    if (row.status === "ongoing" && (!row.logisticsEnabled || row.returnedAt) && row.balancePaid && row.receivedAt && (row.deliveryMode!=="delivery" || row.deliveryStatus==="delivered"))
-      actions += button("complete", id, row.logisticsEnabled?"Tất toán đơn sau thu hồi":"Xác nhận trả xe và hoàn tất", true);
+    if (
+      row.status === "ongoing" &&
+      (!row.logisticsEnabled || row.returnedAt) &&
+      row.balancePaid &&
+      row.receivedAt &&
+      (row.deliveryMode !== "delivery" || row.deliveryStatus === "delivered")
+    )
+      actions += button(
+        "complete",
+        id,
+        row.logisticsEnabled
+          ? "Tất toán đơn sau thu hồi"
+          : "Xác nhận trả xe và hoàn tất",
+        true,
+      );
     if (isAdmin && ["pending", "confirmed"].includes(row.status))
       actions += button(
         "cancel",
@@ -749,7 +779,8 @@
         "Ghi nhận đã hoàn " + money(row.refundAmount || 0),
       );
     if (
-      !row.logisticsEnabled && ["confirmed", "ongoing"].includes(row.status) &&
+      !row.logisticsEnabled &&
+      ["confirmed", "ongoing"].includes(row.status) &&
       row.deliveryMode === "delivery"
     ) {
       if (row.deliveryStatus === "waiting")
@@ -816,7 +847,9 @@
             ? "Đã nhận tiền giữ chỗ"
             : row.paymentStatus === "refunded"
               ? "Đã ghi nhận hoàn theo chính sách"
-              : row.paymentReportedAt ? "Khách báo đã chuyển — chờ đối soát" : "Chưa xác nhận",
+              : row.paymentReportedAt
+                ? "Khách báo đã chuyển — chờ đối soát"
+                : "Chưa xác nhận",
         ) +
         field(
           "Khoản còn lại",
@@ -824,7 +857,18 @@
             ? "Đã thu " + money(row.totalAmount - row.depositAmount)
             : "Chưa thu " + money(row.totalAmount - row.depositAmount),
         ) +
-        (row.status==='cancelled'?field('Phần giữ chỗ được hoàn',money(row.depositRefund??row.refundAmount??0))+field('Phần còn lại được hoàn',money(row.balanceRefund??0))+field('Tiền giữ lại theo chính sách',money(row.retainedAmount??0))+field('Tổng cần hoàn',money(row.refundAmount??0)):'')+
+        (row.status === "cancelled"
+          ? field(
+              "Phần giữ chỗ được hoàn",
+              money(row.depositRefund ?? row.refundAmount ?? 0),
+            ) +
+            field("Phần còn lại được hoàn", money(row.balanceRefund ?? 0)) +
+            field(
+              "Tiền giữ lại theo chính sách",
+              money(row.retainedAmount ?? 0),
+            ) +
+            field("Tổng cần hoàn", money(row.refundAmount ?? 0))
+          : "") +
         field("Ghi chú", row.note || "—") +
         field(
           "Yêu cầu hủy",
@@ -845,24 +889,76 @@
         (actions || '<span class="muted">Đơn này đã kết thúc xử lý.</span>') +
         "</div>",
     );
-    if(row.logisticsEnabled)dialogContent.insertAdjacentHTML('beforeend','<p class="muted">Giao nhận và biên bản được quản lý riêng; hoàn tất đơn chỉ là tất toán sau khi xe về kho.</p><a class="button primary" href="manage.html?id='+encodeURIComponent(row.id)+'">Mở giao nhận / biên bản</a>');
-    else dialogContent.insertAdjacentHTML('beforeend', MiCarUI.renderConditionPhotos(row));
-    if (!row.logisticsEnabled && (isAdmin || row.assignedTo === MiCar.getCurrentUser().id) && ['confirmed','ongoing'].includes(row.status)) {
-      dialogContent.insertAdjacentHTML('beforeend', `<form id="condition-upload" class="condition-upload"><h3>Thêm ảnh tình trạng xe</h3><label>Mốc đối chiếu<select name="stage"><option value="handover">Lúc giao xe</option>${row.status==='ongoing'?'<option value="return">Lúc nhận xe trả</option>':''}</select></label><label>Ảnh JPG/PNG/WebP, tối đa 5 MB mỗi ảnh · 10 ảnh mỗi mốc<input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple required></label><label>Ghi chú tình trạng<textarea name="note" maxlength="1000" placeholder="Ví dụ: vết xước cản trước, mức nhiên liệu…"></textarea></label><button type="submit" class="primary">Tải ảnh lên</button><p role="status" id="condition-feedback"></p></form>`);
-      const form=dialogContent.querySelector('#condition-upload');
-      form.addEventListener('submit',async event=>{
-        event.preventDefault();const button=form.querySelector('button');if(button.disabled)return;
-        const feedback=form.querySelector('#condition-feedback');const files=[...form.elements.photos.files];
-        const stage=form.elements.stage.value;let saved=0;button.disabled=true;feedback.textContent='Đang tải ảnh…';
+    if (row.logisticsEnabled)
+      dialogContent.insertAdjacentHTML(
+        "beforeend",
+        '<p class="muted">Giao nhận và biên bản được quản lý riêng; hoàn tất đơn chỉ là tất toán sau khi xe về kho.</p><a class="button primary" href="manage.html?id=' +
+          encodeURIComponent(row.id) +
+          '">Mở giao nhận / biên bản</a>',
+      );
+    else
+      dialogContent.insertAdjacentHTML(
+        "beforeend",
+        MiCarUI.renderConditionPhotos(row),
+      );
+    if (
+      !row.logisticsEnabled &&
+      (isAdmin || row.assignedTo === MiCar.getCurrentUser().id) &&
+      ["confirmed", "ongoing"].includes(row.status)
+    ) {
+      dialogContent.insertAdjacentHTML(
+        "beforeend",
+        `<form id="condition-upload" class="condition-upload"><h3>Thêm ảnh tình trạng xe</h3><label>Mốc đối chiếu<select name="stage"><option value="handover">Lúc giao xe</option>${row.status === "ongoing" ? '<option value="return">Lúc nhận xe trả</option>' : ""}</select></label><label>Ảnh JPG/PNG/WebP, tối đa 5 MB mỗi ảnh · 10 ảnh mỗi mốc<input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple required></label><label>Ghi chú tình trạng<textarea name="note" maxlength="1000" placeholder="Ví dụ: vết xước cản trước, mức nhiên liệu…"></textarea></label><button type="submit" class="primary">Tải ảnh lên</button><p role="status" id="condition-feedback"></p></form>`,
+      );
+      const form = dialogContent.querySelector("#condition-upload");
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const button = form.querySelector("button");
+        if (button.disabled) return;
+        const feedback = form.querySelector("#condition-feedback");
+        const files = [...form.elements.photos.files];
+        const stage = form.elements.stage.value;
+        let saved = 0;
+        button.disabled = true;
+        feedback.textContent = "Đang tải ảnh…";
         try {
-          if(files.some(f=>!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>5*1024*1024))throw new Error('Mỗi ảnh phải là JPG/PNG/WebP tối đa 5 MB.');
-          const existing=(row.conditionPhotos||[]).filter(p=>p.stage===stage).length;
-          if(existing+files.length>10)throw new Error('Tối đa 10 ảnh mỗi mốc. Hiện có '+existing+' ảnh.');
-          for(const file of files){const result=await MiCar.uploadConditionPhoto(id,stage,file,form.elements.note.value);row.conditionPhotos=result.photos;saved++;}
-          dialogContent.querySelector('.condition-evidence').outerHTML=MiCarUI.renderConditionPhotos(row);
-          form.reset();feedback.textContent='Đã lưu '+saved+' ảnh.';
-        }catch(error){feedback.textContent=(saved?'Đã lưu '+saved+' ảnh. ':'')+error.message;dialogContent.querySelector('.condition-evidence').outerHTML=MiCarUI.renderConditionPhotos(row);}
-        finally{button.disabled=false;}
+          if (
+            files.some(
+              (f) =>
+                !["image/jpeg", "image/png", "image/webp"].includes(f.type) ||
+                f.size > 5 * 1024 * 1024,
+            )
+          )
+            throw new Error("Mỗi ảnh phải là JPG/PNG/WebP tối đa 5 MB.");
+          const existing = (row.conditionPhotos || []).filter(
+            (p) => p.stage === stage,
+          ).length;
+          if (existing + files.length > 10)
+            throw new Error(
+              "Tối đa 10 ảnh mỗi mốc. Hiện có " + existing + " ảnh.",
+            );
+          for (const file of files) {
+            const result = await MiCar.uploadConditionPhoto(
+              id,
+              stage,
+              file,
+              form.elements.note.value,
+            );
+            row.conditionPhotos = result.photos;
+            saved++;
+          }
+          dialogContent.querySelector(".condition-evidence").outerHTML =
+            MiCarUI.renderConditionPhotos(row);
+          form.reset();
+          feedback.textContent = "Đã lưu " + saved + " ảnh.";
+        } catch (error) {
+          feedback.textContent =
+            (saved ? "Đã lưu " + saved + " ảnh. " : "") + error.message;
+          dialogContent.querySelector(".condition-evidence").outerHTML =
+            MiCarUI.renderConditionPhotos(row);
+        } finally {
+          button.disabled = false;
+        }
       });
     }
   }
@@ -896,6 +992,10 @@
           '<h3 class="wide form-section">Thông tin xe</h3>' +
           formInput("name", "Tên xe") +
           formInput("id", "Mã xe duy nhất (vd. toyota-vios-2025)") +
+          select("vehicleType", "Phân loại", [
+            ["car", "Ô tô"],
+            ["motorbike", "Xe máy"],
+          ]) +
           formInput("brand", "Hãng xe") +
           formInput(
             "year",
@@ -996,6 +1096,40 @@
         vehicleForm.elements.id.dataset.manual = "true";
         vehicleForm.querySelector("[type=submit]").textContent = "Lưu thay đổi";
       }
+
+      const syncVehicleType = (keep = false) => {
+        const motor = vehicleForm.elements.vehicleType.value === "motorbike";
+        const setOptions = (key, values) => {
+          const field = vehicleForm.elements[key],
+            previous = field.value;
+          field.innerHTML = values
+            .map((value) => "<option>" + esc(value) + "</option>")
+            .join("");
+          if (keep && values.includes(previous)) field.value = previous;
+        };
+        setOptions(
+          "bodyType",
+          motor
+            ? ["Xe tay ga", "Xe số", "Xe côn tay"]
+            : ["Sedan", "SUV/CUV", "SUV", "Hatchback", "MPV", "Pickup"],
+        );
+        setOptions(
+          "transmission",
+          motor ? ["Tay ga", "Số", "Côn tay"] : ["Tự động", "Số sàn"],
+        );
+        vehicleForm.elements.seats.min = "2";
+        vehicleForm.elements.seats.max = motor ? "2" : "50";
+        if (!keep) vehicleForm.elements.seats.value = motor ? "2" : "5";
+      };
+      // Populate valid options before restoring an existing motorcycle's values.
+      if (existing) {
+        vehicleForm.elements.vehicleType.value = existing.vehicleType || "car";
+        syncVehicleType();
+        vehicleForm.elements.bodyType.value = existing.bodyType;
+        vehicleForm.elements.transmission.value = existing.transmission;
+        vehicleForm.elements.seats.value = existing.seats;
+      } else syncVehicleType();
+      vehicleForm.elements.vehicleType.onchange = () => syncVehicleType();
 
       vehicleForm
         .querySelector("[name=name]")
@@ -1316,8 +1450,16 @@
       return;
     }
     isAdmin = user.role === "admin";
-    if(!isAdmin){location.replace("manage.html#bookings");return;}
-    if(isAdmin){for(const key of Object.keys(pages))if(!['vehicles','customers'].includes(key))delete pages[key];if(!pages[location.hash.slice(1)])history.replaceState(null,'','#vehicles');}
+    if (!isAdmin) {
+      location.replace("manage.html#bookings");
+      return;
+    }
+    if (isAdmin) {
+      for (const key of Object.keys(pages))
+        if (!["vehicles", "customers"].includes(key)) delete pages[key];
+      if (!pages[location.hash.slice(1)])
+        history.replaceState(null, "", "#vehicles");
+    }
     if (!isAdmin) {
       for (const key of Object.keys(pages))
         if (key !== "bookings") delete pages[key];

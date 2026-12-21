@@ -84,8 +84,15 @@
         </div>
 
         <div>
-          <p class="text-xs font-semibold text-neutral-700 mb-2">Loại xe</p>
+          <label for="filter-vehicle-type" class="block text-xs font-semibold text-neutral-700 mb-1.5">Phân loại xe</label>
+          <select id="filter-vehicle-type" class="w-full h-9 px-2.5 rounded-lg border border-neutral-300 bg-white text-sm"><option value="">Tất cả</option><option value="car">Ô tô</option><option value="motorbike">Xe máy</option></select>
+        </div>
+        <div>
+          <p class="text-xs font-semibold text-neutral-700 mb-2">Kiểu dáng xe</p>
           <div class="flex flex-wrap gap-1.5" id="filter-body-chips">
+            <button type="button" data-body="Xe tay ga" class="chip-btn px-3 py-1.5 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700">Xe tay ga</button>
+            <button type="button" data-body="Xe số" class="chip-btn px-3 py-1.5 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700">Xe số</button>
+            <button type="button" data-body="Xe côn tay" class="chip-btn px-3 py-1.5 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700">Xe côn tay</button>
             <button type="button" data-body="Sedan" class="chip-btn px-3 py-1.5 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700 hover:border-neutral-400">Sedan</button>
             <button type="button" data-body="Hatchback" class="chip-btn px-3 py-1.5 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700 hover:border-neutral-400">Hatchback</button>
             <button type="button" data-body="SUV/CUV" class="chip-btn px-3 py-1.5 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700 hover:border-neutral-400">SUV/CUV</button>
@@ -96,6 +103,7 @@
         <div>
           <p class="text-xs font-semibold text-neutral-700 mb-2">Số chỗ ngồi</p>
           <div class="grid grid-cols-3 gap-1.5" id="filter-seat-chips">
+            <button type="button" data-seat="2" class="chip-btn py-1.5 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700">2 chỗ</button>
             <button type="button" data-seat="4" class="chip-btn py-1.5 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700 hover:border-neutral-400">4 chỗ</button>
             <button type="button" data-seat="5" class="chip-btn py-1.5 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700 hover:border-neutral-400">5 chỗ</button>
             <button type="button" data-seat="7" class="chip-btn py-1.5 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700 hover:border-neutral-400">7 chỗ</button>
@@ -107,7 +115,7 @@
           <select id="filter-transmission" class="w-full h-9 px-2.5 rounded-lg border border-neutral-300 bg-white text-sm">
             <option value="">Tất cả</option>
             <option value="Tự động">Số tự động</option>
-            <option value="Số sàn">Số sàn</option>
+            <option value="Số sàn">Số sàn</option><option value="Tay ga">Tay ga</option><option value="Số">Số</option><option value="Côn tay">Côn tay</option>
           </select>
         </div>
 
@@ -180,8 +188,8 @@
 
   <div id="site-footer"></div>
 
-  <script src="js/store.js?v=370da4073e3b"></script>
-  <script src="js/components.js?v=88757224792c"></script>
+  <script src="js/store.js?v=2e64e9d97602"></script>
+  <script src="js/components.js?v=edb00dd39882"></script>
   <script>
     (async () => {
     await MiCar.initialize();
@@ -194,6 +202,7 @@
 
     const maximumPrice=Math.max(100000,...MICAR_DATA.vehicles.map(car=>Math.ceil(car.pricePerDay/10000)*10000));
     const state = {
+      vehicleType: ["car","motorbike"].includes(params.get("vehicleType")) ? params.get("vehicleType") : "",
       city: params.get('city') || '',
       pickup: params.get('pickup') || defaults.pickupDate,
       returnDate: params.get('return') || defaults.returnDate,
@@ -252,12 +261,33 @@
     priceDisplay.textContent=MiCar.formatVND(maximumPrice);
     document.getElementById('price-range-max').textContent=MiCar.formatShortPrice(maximumPrice);
     priceEl.disabled=!MICAR_DATA.vehicles.length;
+    const typeEl = document.getElementById('filter-vehicle-type');
+    typeEl.value = state.vehicleType;
+    typeEl.onchange = () => {
+      state.vehicleType = typeEl.value; state.page = 1;
+      state.bodyTypes.clear(); state.seats.clear(); state.transmission = '';
+      transEl.value = '';
+      document.querySelectorAll('#filter-body-chips .chip-btn,#filter-seat-chips .chip-btn').forEach(btn => toggleChipStyle(btn,false));
+      syncTypeOptions();
+      applyFilters();
+    };
     const transEl = document.getElementById('filter-transmission');
     const fuelEl = document.getElementById('filter-fuel');
     const noDepositEl = document.getElementById('filter-nodeposit');
     const deliveryEl = document.getElementById('filter-delivery');
     const instantEl = document.getElementById('filter-instant');
     const sortEl = document.getElementById('sort-select');
+    function syncTypeOptions() {
+      const matching = MICAR_DATA.vehicles.filter(car => !state.vehicleType || (car.vehicleType || 'car') === state.vehicleType);
+      for(const [attribute,field] of [['body','bodyType'],['seat','seats']]) {
+        const allowed = new Set(matching.map(car => String(car[field])));
+        document.querySelectorAll('[data-'+attribute+']').forEach(button => button.classList.toggle('hidden', !allowed.has(button.dataset[attribute])));
+      }
+      const allowed = new Set(matching.map(car => car.transmission));
+      [...transEl.options].forEach(option => option.hidden = !!option.value && !allowed.has(option.value));
+    }
+    syncTypeOptions();
+
 
     keywordEl.value = state.keyword;
     fuelEl.value = state.fuel;
@@ -291,6 +321,7 @@
             c.city.toLowerCase().includes(kw)
         );
       }
+      if(state.vehicleType)list = list.filter(c => (c.vehicleType || "car") === state.vehicleType);
       list = list.filter((c) => c.pricePerDay <= state.maxPrice);
       if (state.bodyTypes.size) list = list.filter((c) => state.bodyTypes.has(c.bodyType));
       if (state.seats.size) list = list.filter((c) => state.seats.has(String(c.seats)));
@@ -356,6 +387,8 @@
     }
 
     function resetAll() {
+      state.vehicleType = "";
+      typeEl.value = "";
       state.city = '';
       state.keyword = '';
       state.maxPrice = maximumPrice;
@@ -382,6 +415,7 @@
       sortEl.value = 'popular';
       document.querySelectorAll('.brand-cb').forEach((cb) => (cb.checked = false));
       document.querySelectorAll('.chip-btn').forEach((btn) => toggleChipStyle(btn, false));
+      syncTypeOptions();
       applyFilters();
     }
 

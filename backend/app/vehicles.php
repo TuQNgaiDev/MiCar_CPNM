@@ -3,7 +3,7 @@ function catalog(): array
 {
     $catalog = siteContent();
     $catalog["vehicles"] = array_map(
-        fn($row) => array_merge(json_decode($row["data"], true),["availabilityState"=>$row["availability_state"]]),
+        fn($row) => array_merge(["vehicleType"=>"car"],json_decode($row["data"], true),["availabilityState"=>$row["availability_state"]]),
         query(
             "SELECT data,availability_state FROM vehicles WHERE data->>'cityId' <> 'dl' ORDER BY id",
         )->fetchAll(PDO::FETCH_ASSOC),
@@ -131,6 +131,10 @@ function quote(array $data): array
 function createVehicle(array $data, bool $update = false): void
 {
     requireAdmin();
+    $previousType = $update ? query("SELECT data->>'vehicleType' FROM vehicles WHERE id=?", [$data['id'] ?? ''])->fetchColumn() : null;
+    $data['vehicleType'] = $data['vehicleType'] ?? ($previousType ?: 'car');
+    if (!in_array($data['vehicleType'], ['car', 'motorbike'], true)) fail('Phân loại xe không hợp lệ.');
+    $motorbike = $data['vehicleType'] === 'motorbike';
     required($data, [
         "id",
         "name",
@@ -160,7 +164,7 @@ function createVehicle(array $data, bool $update = false): void
             "pricePerDay" => [1, 100000000],
             "deliveryFee" => [0, 100000000],
             "year" => [1900, (int) date("Y") + 2],
-            "seats" => [2, 50],
+            "seats" => [2, $motorbike ? 2 : 50],
             "kmLimit" => [0, 100000],
             "overKmFee" => [0, 100000000],
             "overTimeFee" => [0, 100000000],
@@ -179,7 +183,7 @@ function createVehicle(array $data, bool $update = false): void
         $data[$key] = (int) $value;
     }
     if (
-        !in_array($data["transmission"], ["Tự động", "Số sàn"], true) ||
+        !in_array($data["transmission"], ($motorbike ? ["Tay ga", "Số", "Côn tay"] : ["Tự động", "Số sàn"]), true) ||
         !in_array(
             $data["fuel"],
             ["Xăng", "Dầu", "Dầu diesel", "Điện", "Hybrid"],
@@ -187,7 +191,7 @@ function createVehicle(array $data, bool $update = false): void
         ) ||
         !in_array(
             $data["bodyType"],
-            ["Sedan", "SUV", "SUV/CUV", "Hatchback", "MPV", "Pickup"],
+            ($motorbike ? ["Xe tay ga", "Xe số", "Xe côn tay"] : ["Sedan", "SUV", "SUV/CUV", "Hatchback", "MPV", "Pickup"]),
             true,
         )
     ) {
@@ -234,6 +238,7 @@ function createVehicle(array $data, bool $update = false): void
     $car = array_intersect_key(
         $data,
         array_flip([
+            "vehicleType",
             "id",
             "name",
             "brand",

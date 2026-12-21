@@ -24,8 +24,8 @@
       <div id="my-orders">Đang tải đơn…</div>
     </main>
     <div id="site-footer"></div>
-    <script src="js/store.js?v=370da4073e3b"></script>
-    <script src="js/components.js?v=88757224792c"></script>
+    <script src="js/store.js?v=2e64e9d97602"></script>
+    <script src="js/components.js?v=edb00dd39882"></script>
     <script>
       (async () => {
         await MiCar.initialize();
@@ -79,6 +79,8 @@
                   "<div><h2>" +
                   esc(car?.name || b.carId) +
                   '</h2><p class="flow-muted">' +
+                  MiCar.vehicleTypeLabel(car) +
+                  " · " +
                   esc(b.id) +
                   " · " +
                   MiCar.formatDateVN(b.pickupDate) +

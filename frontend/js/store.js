@@ -159,8 +159,10 @@
     );
     const result = await response.json();
     if (!response.ok) {
-      const error=new Error(result.message || 'Không thể xử lý yêu cầu.');
-      error.status=response.status;error.data=result;throw error;
+      const error = new Error(result.message || "Không thể xử lý yêu cầu.");
+      error.status = response.status;
+      error.data = result;
+      throw error;
     }
     return result;
   }
@@ -222,8 +224,9 @@
     return bookings;
   }
   async function createBooking(data) {
-    if(data.totalAmount===undefined || data.depositAmount===undefined) {
-      const result=await api('quote',data);data={...data,...result.quote};
+    if (data.totalAmount === undefined || data.depositAmount === undefined) {
+      const result = await api("quote", data);
+      data = { ...data, ...result.quote };
     }
     const result = await api("createBooking", data);
     bookings.unshift(result.booking);
@@ -259,8 +262,10 @@
   }
 
   function prepareDocumentFile(file) {
-    if (!['image/jpeg', 'image/png'].includes(file.type)) throw new Error('Chọn ảnh JPG hoặc PNG.');
-    if (file.size > 5 * 1024 * 1024) throw new Error('Mỗi ảnh tối đa 5 MB. Hãy chọn ảnh nhỏ hơn.');
+    if (!["image/jpeg", "image/png"].includes(file.type))
+      throw new Error("Chọn ảnh JPG hoặc PNG.");
+    if (file.size > 5 * 1024 * 1024)
+      throw new Error("Mỗi ảnh tối đa 5 MB. Hãy chọn ảnh nhỏ hơn.");
     return file;
   }
 
@@ -274,7 +279,14 @@
       body: form,
       credentials: "same-origin",
     });
-    const result = await response.json().catch(() => ({message: response.status === 413 ? "Ảnh quá lớn. Hãy chọn ảnh tối đa 5 MB." : "Không tải được ảnh. Hãy thử lại."}));
+    const result = await response
+      .json()
+      .catch(() => ({
+        message:
+          response.status === 413
+            ? "Ảnh quá lớn. Hãy chọn ảnh tối đa 5 MB."
+            : "Không tải được ảnh. Hãy thử lại.",
+      }));
     if (!response.ok) throw new Error(result.message);
     return result;
   }
@@ -292,18 +304,41 @@
     return result.url;
   }
   async function uploadConditionPhoto(bookingId, stage, file, note) {
-    if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) throw new Error('Chọn ảnh JPG/PNG/WebP tối đa 5 MB.');
+    if (
+      !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+      file.size > 5 * 1024 * 1024
+    )
+      throw new Error("Chọn ảnh JPG/PNG/WebP tối đa 5 MB.");
     const form = new FormData();
-    form.append('bookingId', bookingId); form.append('stage', stage); form.append('photo', file); form.append('note', note);
-    const response = await fetch('api/index.php?action=conditionPhotos', {method:'POST', headers:{'X-CSRF-Token':csrf},credentials:'same-origin',body:form});
-    const result = await response.json().catch(()=>({message:'Không tải được ảnh. Kiểm tra ảnh tối đa 5 MB rồi thử lại.'}));
+    form.append("bookingId", bookingId);
+    form.append("stage", stage);
+    form.append("photo", file);
+    form.append("note", note);
+    const response = await fetch("api/index.php?action=conditionPhotos", {
+      method: "POST",
+      headers: { "X-CSRF-Token": csrf },
+      credentials: "same-origin",
+      body: form,
+    });
+    const result = await response
+      .json()
+      .catch(() => ({
+        message: "Không tải được ảnh. Kiểm tra ảnh tối đa 5 MB rồi thử lại.",
+      }));
     if (!response.ok) throw new Error(result.message);
     return result;
   }
   async function uploadLogisticsPhoto(form) {
-    const response=await fetch('api/index.php?action=logisticsPhoto',{method:'POST',headers:{'X-CSRF-Token':csrf},credentials:'same-origin',body:form});
-    const result=await response.json().catch(()=>({message:'Không tải được ảnh; mỗi ảnh tối đa 5 MB.'}));
-    if(!response.ok)throw new Error(result.message);
+    const response = await fetch("api/index.php?action=logisticsPhoto", {
+      method: "POST",
+      headers: { "X-CSRF-Token": csrf },
+      credentials: "same-origin",
+      body: form,
+    });
+    const result = await response
+      .json()
+      .catch(() => ({ message: "Không tải được ảnh; mỗi ảnh tối đa 5 MB." }));
+    if (!response.ok) throw new Error(result.message);
     return result;
   }
   window.MiCar = {
@@ -312,6 +347,8 @@
     uploadVehiclePhoto,
     uploadDocument,
     prepareDocumentFile,
+    vehicleTypeLabel: (car) =>
+      car?.vehicleType === "motorbike" ? "Xe máy" : "Ô tô",
     initialize,
     api,
     escapeHTML,

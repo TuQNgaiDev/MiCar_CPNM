@@ -59,3 +59,7 @@ Khôi phục bố cục trang chủ từ main 87c0426: ảnh hero, khung tìm xe
 ## Đồng bộ dashboard và đơn lịch sử
 
 Không còn trang điều phối độc lập. Nhân viên chỉ thấy Công việc; Admin thấy thêm Xe cho thuê/Tài khoản, API vẫn kiểm tra quyền. Đơn cũ cũng có thanh 7 bước, suy từ trạng thái và mốc lịch sử thực đã lưu; không bù thời gian giả. Danh sách đơn khách và dashboard đều có ảnh xe, ảnh thay thế khi thiếu/hỏng. Kiểm chứng bằng browser-legacy-progress.cjs và chạy lại browser-demo-flow.cjs trên PostgreSQL riêng.
+
+## Phân loại phương tiện
+
+Xe có `vehicleType`: `car` (Ô tô) hoặc `motorbike` (Xe máy), lưu trong dữ liệu JSONB hiện tại. Xe cũ thiếu trường này được đọc là Ô tô; không sửa lịch sử đơn. Dashboard Xe cho thuê có bộ lọc và trường phân loại khi thêm/sửa. Xe máy có kiểu Xe tay ga/Xe số/Xe côn tay, lựa chọn truyền động Tay ga/Số/Côn tay và 2 chỗ; backend kiểm tra theo nhóm. Trang thuê xe lọc theo phân loại (hỗ trợ URL `vehicles.html?vehicleType=motorbike`), thẻ/chi tiết xe và danh sách đơn hiển thị nhóm xe. Luồng đặt thuê, phân công, ảnh, biên bản giao trả dùng chung. Không tự thêm xe mẫu trên VPS.

@@ -223,6 +223,7 @@
 
         <a href="${detailHref}" class="p-3.5 flex flex-col flex-1">
           <div class="flex flex-wrap items-center gap-1.5 mb-2">
+            <span class="px-2 py-0.5 rounded bg-neutral-100 text-neutral-700 text-[11px] font-medium">${MiCar.vehicleTypeLabel(car)}</span>
             <span class="px-2 py-0.5 rounded bg-emerald-50 text-[#0d8a44] text-[11px] font-medium">${esc(car.transmission)}</span>
             <span class="px-2 py-0.5 rounded bg-neutral-100 text-neutral-700 text-[11px] font-medium">${car.seats} chỗ</span>
             ${car.delivery ? `<span class="px-2 py-0.5 rounded bg-sky-50 text-sky-700 text-[11px] font-medium">Giao tận nơi</span>` : ""}
