@@ -173,7 +173,14 @@ worker.call('logistics',{**inspect,'taskId':test_task,'odometerKm':1200})
 for _ in range(10):worker.photo(test_task)
 worker.photo(test_task,status=409)
 sql(f"INSERT INTO logistics_confirmations(task_id,role,user_id,actor_name) VALUES({test_task},'CUSTOMER',{xid},'Sai khách')",False)
-worker.call('logistics',{'operation':'confirm','taskId':test_task,'role':'EMPLOYEE'})
+# The confirmation request starts while an inspection update holds the lock.
+# Its evidence timestamp must be real execution time, not transaction-start time.
+with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+ future=pool.submit(sql,f"BEGIN; SELECT pg_advisory_xact_lock(7246001); SELECT pg_sleep(0.3); UPDATE logistics_inspections SET inspected_at=clock_timestamp() WHERE task_id={test_task}; SELECT pg_sleep(0.3); COMMIT;")
+ time.sleep(0.15)
+ worker.call('logistics',{'operation':'confirm','taskId':test_task,'role':'EMPLOYEE'})
+ future.result()
+
 sql(f"UPDATE logistics_inspections SET condition_note='Đổi chứng cứ' WHERE task_id={test_task}",False)
 sql(f"DELETE FROM logistics_photos WHERE task_id={test_task}",False)
 owner.call('logistics',{'operation':'confirm','taskId':test_task,'role':'CUSTOMER'})

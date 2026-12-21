@@ -39,3 +39,5 @@ Phạm vi thống nhất trong bản triển khai: giữ danh mục ô tô của
 5. Kiểm tra CI khác môi trường: sửa timezone fixture và xác nhận PostgreSQL 16 trước deploy.
 
 Giới hạn: chưa kết nối hệ thống hợp đồng/đặt hàng bên ngoài bằng webhook/queue; hợp đồng là tham chiếu được điều phối ghi nhận. Ảnh lưu thời điểm tải, không chứng thực thời điểm chụp. Chưa đánh giá tải production lớn; advisory lock ưu tiên tính đúng đắn cho nhóm demo nhỏ.
+
+Rà soát đồng thời bổ sung: khi xác nhận phải chờ giao dịch cập nhật biên bản, thời điểm xác nhận lấy clock_timestamp() tại lúc thực thi, tránh bị coi sớm hơn biên bản vì timestamp bắt đầu transaction. Ca chờ khóa/cập nhật/xác nhận đã được bổ sung vào nhóm VR6-12 và đạt dưới TZ=UTC.

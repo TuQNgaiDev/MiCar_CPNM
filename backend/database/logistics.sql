@@ -1,7 +1,7 @@
 -- Additive VR6 schema. Existing bookings stay on the historic workflow.
 CREATE TABLE IF NOT EXISTS rental_orders (
  id text PRIMARY KEY, user_id bigint NOT NULL REFERENCES users(id), request_key text,
- created_at timestamptz NOT NULL DEFAULT now(), UNIQUE(user_id,request_key)
+ created_at timestamptz NOT NULL DEFAULT clock_timestamp(), UNIQUE(user_id,request_key)
 );
 ALTER TABLE bookings ADD COLUMN IF NOT EXISTS rental_order_id text REFERENCES rental_orders(id);
 ALTER TABLE bookings ADD COLUMN IF NOT EXISTS logistics_enabled boolean NOT NULL DEFAULT false;
@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS logistics_tasks (
  employee_id bigint REFERENCES users(id), status text NOT NULL DEFAULT 'PLANNED' CHECK(status IN ('PLANNED','ASSIGNED','IN_PROGRESS','RECEIVED','COMPLETED','FAILED','CANCELLED')),
  started_at timestamptz, handover_at timestamptz, completed_at timestamptz,
  depot_condition text CHECK(depot_condition IN ('READY','NEEDS_INSPECTION','NEEDS_MAINTENANCE')),
- reason text, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
+ reason text, created_at timestamptz NOT NULL DEFAULT clock_timestamp(), updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  UNIQUE(booking_id,type,attempt_no), CHECK(type<>'PICKUP' OR length(trim(COALESCE(depot_address,'')))>0),
  CHECK(status NOT IN ('ASSIGNED','IN_PROGRESS','RECEIVED','COMPLETED') OR employee_id IS NOT NULL),
  CHECK(status NOT IN ('FAILED','CANCELLED') OR length(trim(COALESCE(reason,'')))>0),
@@ -36,28 +36,28 @@ CREATE TABLE IF NOT EXISTS logistics_inspections (
  task_id bigint PRIMARY KEY REFERENCES logistics_tasks(id), odometer_km numeric(10,1) NOT NULL CHECK(odometer_km>=0),
  fuel_percent integer NOT NULL CHECK(fuel_percent BETWEEN 0 AND 100),
  condition_note text NOT NULL CHECK(length(trim(condition_note))>0), accessories_note text NOT NULL CHECK(length(trim(accessories_note))>0),
- damage_note text NOT NULL DEFAULT 'Không ghi nhận hư hỏng', inspected_at timestamptz NOT NULL DEFAULT now()
+ damage_note text NOT NULL DEFAULT 'Không ghi nhận hư hỏng', inspected_at timestamptz NOT NULL DEFAULT clock_timestamp()
 );
 CREATE TABLE IF NOT EXISTS logistics_photos (
  id text PRIMARY KEY CHECK(id ~ '^[a-f0-9]{32}$'), task_id bigint NOT NULL REFERENCES logistics_inspections(task_id),
  mime text NOT NULL CHECK(mime IN ('image/jpeg','image/png','image/webp')), caption text NOT NULL DEFAULT '',
- actor_id bigint NOT NULL REFERENCES users(id), created_at timestamptz NOT NULL DEFAULT now()
+ actor_id bigint NOT NULL REFERENCES users(id), created_at timestamptz NOT NULL DEFAULT clock_timestamp()
 );
 CREATE TABLE IF NOT EXISTS logistics_confirmations (
  task_id bigint NOT NULL REFERENCES logistics_tasks(id), role text NOT NULL CHECK(role IN ('CUSTOMER','EMPLOYEE')),
- user_id bigint NOT NULL REFERENCES users(id), actor_name text NOT NULL, confirmed_at timestamptz NOT NULL DEFAULT now(),
+ user_id bigint NOT NULL REFERENCES users(id), actor_name text NOT NULL, confirmed_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  PRIMARY KEY(task_id,role)
 );
 CREATE TABLE IF NOT EXISTS logistics_history (
  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, task_id bigint NOT NULL REFERENCES logistics_tasks(id),
- old_status text, new_status text NOT NULL, actor_id bigint REFERENCES users(id), reason text, changed_at timestamptz NOT NULL DEFAULT now()
+ old_status text, new_status text NOT NULL, actor_id bigint REFERENCES users(id), reason text, changed_at timestamptz NOT NULL DEFAULT clock_timestamp()
 );
 CREATE TABLE IF NOT EXISTS logistics_return_requests (
  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, booking_id text NOT NULL REFERENCES bookings(id),
  scheduled_start timestamptz NOT NULL, scheduled_end timestamptz NOT NULL CHECK(scheduled_end>scheduled_start),
  mode text NOT NULL CHECK(mode IN ('AT_STORE','AT_ADDRESS')), address text NOT NULL CHECK(length(trim(address))>0),
  note text NOT NULL DEFAULT '', status text NOT NULL DEFAULT 'PENDING' CHECK(status IN ('PENDING','APPROVED','REJECTED')),
- resolution text, task_id bigint UNIQUE REFERENCES logistics_tasks(id), created_at timestamptz NOT NULL DEFAULT now(), resolved_at timestamptz,
+ resolution text, task_id bigint UNIQUE REFERENCES logistics_tasks(id), created_at timestamptz NOT NULL DEFAULT clock_timestamp(), resolved_at timestamptz,
  CHECK(status<>'APPROVED' OR task_id IS NOT NULL), CHECK(status<>'REJECTED' OR length(trim(COALESCE(resolution,'')))>0)
 );
 CREATE UNIQUE INDEX IF NOT EXISTS logistics_pending_return ON logistics_return_requests(booking_id) WHERE status='PENDING';
@@ -223,3 +223,9 @@ DROP TRIGGER IF EXISTS vr6_booking_cancel ON bookings;
 CREATE TRIGGER vr6_booking_cancel AFTER UPDATE ON bookings FOR EACH ROW EXECUTE FUNCTION vr6_cancel_plans();
 -- Physical vehicle readiness is independent of rental settlement.
 ALTER TABLE vehicles ADD COLUMN IF NOT EXISTS availability_state text NOT NULL DEFAULT 'READY' CHECK(availability_state IN ('READY','NEEDS_INSPECTION','NEEDS_MAINTENANCE'));
+
+-- Apply clock defaults to installations created by earlier VR6 revisions too.
+ALTER TABLE logistics_inspections ALTER COLUMN inspected_at SET DEFAULT clock_timestamp();
+ALTER TABLE logistics_confirmations ALTER COLUMN confirmed_at SET DEFAULT clock_timestamp();
+ALTER TABLE logistics_history ALTER COLUMN changed_at SET DEFAULT clock_timestamp();
+ALTER TABLE logistics_photos ALTER COLUMN created_at SET DEFAULT clock_timestamp();
