@@ -66,7 +66,7 @@
 
           <label class="flex items-start gap-2.5 pt-1 text-sm text-neutral-700 cursor-pointer">
             <input id="reg-terms" type="checkbox" required class="mt-0.5 w-4 h-4 accent-[#10a352] rounded" />
-            <span>Tôi đồng ý với <a href="contact.html#faq" class="text-[#10a352] font-medium hover:underline">Điều khoản sử dụng</a> và chính sách bảo mật thông tin của MiCar.</span>
+            <span>Tôi đồng ý với <a href="policies.html" target="_blank" rel="noopener" class="text-[#10a352] font-medium hover:underline">Điều khoản sử dụng</a> và chính sách bảo mật thông tin của MiCar.</span>
           </label>
 
           <button type="submit" disabled class="w-full h-11 rounded-lg bg-[#10a352] hover:bg-[#0d8a44] text-white text-sm font-semibold transition-colors">
@@ -79,7 +79,7 @@
 
   <div id="site-footer"></div>
 
-  <script src="js/store.js?v=2024dd9df47e"></script>
+  <script src="js/store.js?v=2ead656054f6"></script>
   <script src="js/components.js?v=48df891a6cda"></script>
   <script>
     (async () => {
@@ -109,8 +109,12 @@
         return;
       }
 
+      const submit = e.currentTarget.querySelector('[type=submit]');
+      if (submit.disabled) return;
+      submit.disabled = true;
       const res = await MiCar.register({ fullName, phone, email, password });
       if (!res.ok) {
+        submit.disabled = false;
         errEl.textContent = res.message;
         errEl.classList.remove('hidden');
         return;

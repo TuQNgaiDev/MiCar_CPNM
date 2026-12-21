@@ -233,7 +233,29 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated server only");
         "Gặp khách ở cổng B",
       ),
     );
+    let releaseRefresh;
+    const waitForEdit = new Promise((resolve) => (releaseRefresh = resolve));
+    await worker.route(
+      "**/api/index.php?action=deliveryFlow",
+      async (route) => {
+        const response = await route.fetch();
+        await waitForEdit;
+        await route.fulfill({ response });
+      },
+    );
+    const refreshResponse = worker.waitForResponse(
+      "**/api/index.php?action=deliveryFlow",
+    );
+    await worker.locator("[data-refresh]").click();
     await worker.locator("[name=conditionNote]").fill("Thông tin đang nhập");
+    releaseRefresh();
+    await refreshResponse;
+    await worker.waitForFunction(() => !document.querySelector('[data-refresh]').disabled);
+    await worker.unroute("**/api/index.php?action=deliveryFlow");
+    assert.equal(
+      await worker.locator("[name=conditionNote]").inputValue(),
+      "Thông tin đang nhập",
+    );
     worker.removeAllListeners("dialog");
     worker.once("dialog", (d) => d.dismiss());
     await worker.locator("[data-back]").click();

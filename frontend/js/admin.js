@@ -117,19 +117,20 @@
     document.getElementById("dialog-title").textContent = title;
     dialogContent.innerHTML = html;
     dialog.showModal();
+    dialog.scrollTop = 0;
   }
   function field(label, value) {
     return (
       '<div><span class="field-label">' +
       esc(label) +
       '</span><span class="field-value">' +
-      esc(value ?? "—") +
+      esc(value === "" ? "—" : (value ?? "—")) +
       "</span></div>"
     );
   }
   function button(action, id, text, primary = false) {
     return (
-      '<button class="button small ' +
+      '<button type="button" class="button small ' +
       (primary ? "primary" : "") +
       '" data-action="' +
       action +
@@ -304,9 +305,13 @@
             "</td><td>" +
             esc(row.phone) +
             "</td><td>" +
-            badge(
-              profile(row).licenseVerified ? "Đã xác minh" : "Chưa xác minh",
-            ) +
+            (row.role === "customer"
+              ? badge(
+                  profile(row).licenseVerified
+                    ? "Đã xác minh"
+                    : "Chưa xác minh",
+                )
+              : '<span class="muted">Không áp dụng giấy tờ thuê</span>') +
             (row.role === "staff"
               ? "<small>" +
                 (row.logistics_active === false
@@ -673,35 +678,48 @@
         };
     render();
   }
-  async function mutate(action, payload) {
+  async function mutate(action, payload, form = null) {
     if (busy) return;
     busy = true;
-    dialogContent
-      .querySelectorAll("button")
-      .forEach((button) => (button.disabled = true));
+    const disabled = [
+      ...dialogContent.querySelectorAll("button"),
+      document.getElementById("close-dialog"),
+    ].map((button) => [button, button.disabled]);
+    disabled.forEach(([button]) => (button.disabled = true));
+    const errorHost = form || dialogContent;
+    errorHost
+      .querySelectorAll("[data-dialog-error]")
+      .forEach((element) => element.remove());
     try {
       await MiCar.api(action, payload);
-      dialog.close();
-      message("Đã lưu thay đổi.");
-      await load();
     } catch (error) {
       message(error.message, true);
-      let inlineError = dialogContent.querySelector("[data-dialog-error]");
-      if (!inlineError) {
-        inlineError = document.createElement("p");
-        inlineError.dataset.dialogError = "true";
-        inlineError.setAttribute("role", "alert");
-        inlineError.style.color = "#a53c2c";
-        dialogContent.prepend(inlineError);
-      }
+      const inlineError = document.createElement("p");
+      inlineError.dataset.dialogError = "true";
+      inlineError.className = "wide action-error";
+      inlineError.setAttribute("role", "alert");
       inlineError.textContent = error.message;
+      errorHost.append(inlineError);
+      inlineError.scrollIntoView({ block: "nearest" });
+      return;
     } finally {
       busy = false;
-      dialogContent
-        .querySelectorAll("button")
-        .forEach((button) => (button.disabled = false));
+      disabled.forEach(
+        ([button, wasDisabled]) => (button.disabled = wasDisabled),
+      );
+    }
+    dialog.close();
+    message("Đã lưu thay đổi.");
+    try {
+      await load();
+    } catch (error) {
+      message(
+        "Đã lưu thay đổi nhưng chưa tải lại được danh sách. Bấm Làm mới để cập nhật.",
+        true,
+      );
     }
   }
+
   function formInput(name, label, value = "", type = "text", wide = false) {
     return (
       '<label class="' +
@@ -1218,63 +1236,102 @@
     }
     if (action === "customer") {
       const row = data.users.find((row) => String(row.id) === id);
+      if (!row) return;
       const p = profile(row);
+      const self = String(row.id) === String(MiCar.getCurrentUser().id);
+      const documentLink = (available, kind, label) =>
+        available
+          ? `<a class="button" target="_blank" rel="noopener" href="api/index.php?action=documents&kind=${kind}&userId=${encodeURIComponent(id)}">${label} ↗</a>`
+          : `<span class="muted">Chưa có ảnh ${label.replace("Xem ", "")}</span>`;
+      const verificationReady = !!(
+        p.cccd &&
+        p.licenseNumber &&
+        row.hasIdentityDocument &&
+        row.hasLicenseDocument
+      );
       open(
-        "Hồ sơ " + p.fullName,
+        "Hồ sơ " + (p.fullName || row.email),
         '<div class="detail-grid">' +
           field("Họ tên", p.fullName) +
           field("Email", row.email) +
           field("Số điện thoại", row.phone) +
           field("Địa chỉ", p.address) +
-          field("CCCD", p.cccd) +
-          field("GPLX", p.licenseNumber) +
-          field("Hạng bằng", p.licenseClass) +
-          field("Ngày cấp", p.licenseDate) +
-          field(
-            "Trạng thái",
-            p.licenseVerified
-              ? "Đã xác minh"
-              : p.verificationStatus === "rejected"
-                ? "Đã từ chối"
-                : "Chưa xác minh",
-          ) +
-          '</div><div class="document-links"><a class="button" target="_blank" rel="noopener" href="api/index.php?action=documents&kind=identity&userId=' +
-          id +
-          '">Xem CCCD ↗</a><a class="button" target="_blank" rel="noopener" href="api/index.php?action=documents&kind=license&userId=' +
-          id +
-          '">Xem GPLX ↗</a></div><form class="form-grid">' +
-          formInput(
-            "note",
-            "Ghi chú xác minh",
-            p.verificationNote || "",
-            "text",
-            true,
-          ) +
-          '<label>Quyết định<select name="status"><option value="verified">Duyệt xác minh</option><option value="rejected">Từ chối xác minh</option></select></label><button class="button primary" type="submit">Lưu kết quả</button></form>',
+          "</div>" +
+          (row.role === "customer" ||
+          row.hasIdentityDocument ||
+          row.hasLicenseDocument
+            ? '<section class="account-section"><h3>Giấy tờ thuê xe</h3><div class="detail-grid">' +
+              field("CCCD", p.cccd) +
+              field("GPLX", p.licenseNumber) +
+              field(
+                "Trạng thái",
+                p.licenseVerified
+                  ? "Đã xác minh"
+                  : p.verificationStatus === "rejected"
+                    ? "Đã từ chối"
+                    : "Chưa xác minh",
+              ) +
+              '</div><div class="document-links">' +
+              documentLink(row.hasIdentityDocument, "identity", "Xem CCCD") +
+              documentLink(row.hasLicenseDocument, "license", "Xem GPLX") +
+              "</div>" +
+              (!verificationReady
+                ? '<p class="muted">Chưa đủ số và ảnh CCCD/GPLX để duyệt xác minh. Giấy tờ được đối chiếu khi giao xe trong bản demo.</p>'
+                : "") +
+              (verificationReady ||
+              row.hasIdentityDocument ||
+              row.hasLicenseDocument
+                ? '<form id="account-verification" class="form-grid"><label class="wide">Ghi chú xác minh (không bắt buộc)<input name="note" maxlength="1000" value="' +
+                  esc(p.verificationNote || "") +
+                  '"></label><label>Quyết định<select name="status" required><option value="">Chọn quyết định</option>' +
+                  (verificationReady
+                    ? '<option value="verified">Duyệt xác minh</option>'
+                    : "") +
+                  '<option value="rejected">Từ chối xác minh</option></select></label><button class="button primary" type="submit">Lưu kết quả</button></form>'
+                : "") +
+              "</section>"
+            : ""),
       );
+      const verification = dialogContent.querySelector("#account-verification");
+      verification?.addEventListener("submit", (event) => {
+        event.preventDefault();
+        mutate(
+          "adminVerify",
+          { ...Object.fromEntries(new FormData(verification)), id },
+          verification,
+        );
+      });
       if (row.role === "staff") {
         const activityForm = document.createElement("form");
-        activityForm.className = "form-grid";
+        activityForm.className = "form-grid account-section";
+        activityForm.id = "account-availability";
         activityForm.innerHTML =
-          '<h3 class="wide form-section">Trạng thái nhận việc</h3><label>Phân công giao nhận<select name="active"><option value="true">Đang nhận việc</option><option value="false">Tạm nghỉ nhận việc</option></select></label><p class="muted">Chỉ tạm nghỉ khi đã xử lý hoặc chuyển hết công việc đang mở.</p><button class="button" type="submit">Lưu trạng thái nhận việc</button>';
+          '<h3 class="wide">Trạng thái nhận việc</h3><label>Phân công giao nhận<select name="active"><option value="true">Đang nhận việc</option><option value="false">Tạm nghỉ nhận việc</option></select></label><button class="button" type="submit">Lưu trạng thái nhận việc</button><p class="wide muted">Chỉ tạm nghỉ khi đã xử lý hoặc chuyển hết công việc đang mở.</p>';
         activityForm.elements.active.value = String(
           row.logistics_active !== false,
         );
         activityForm.onsubmit = (event) => {
           event.preventDefault();
           if (confirm("Cập nhật trạng thái nhận việc của nhân viên?"))
-            mutate("logistics", {
-              operation: "employeeActive",
-              employeeId: row.id,
-              active: activityForm.elements.active.value === "true",
-            });
+            mutate(
+              "logistics",
+              {
+                operation: "employeeActive",
+                employeeId: row.id,
+                active: activityForm.elements.active.value === "true",
+              },
+              activityForm,
+            );
         };
         dialogContent.append(activityForm);
       }
       const roleForm = document.createElement("form");
-      roleForm.className = "form-grid";
+      roleForm.className = "form-grid account-section";
+      roleForm.id = "account-role";
       roleForm.innerHTML =
-        '<label>Vai trò tài khoản<select name="role">' +
+        '<h3 class="wide">Phân quyền tài khoản</h3><label>Vai trò tài khoản<select name="role"' +
+        (self ? " disabled" : "") +
+        ">" +
         [
           ["customer", "Người dùng"],
           ["staff", "Nhân viên"],
@@ -1284,43 +1341,64 @@
             ([value, label]) =>
               '<option value="' +
               value +
-              '" ' +
-              (row.role === value ? "selected" : "") +
+              '"' +
+              (row.role === value ? " selected" : "") +
               ">" +
               label +
               "</option>",
           )
           .join("") +
-        '</select></label><button class="button" type="submit">Lưu phân quyền</button>';
+        "</select></label>" +
+        (self
+          ? '<p class="muted">Nhờ một Admin khác thay đổi quyền của bạn.</p>'
+          : '<button class="button" type="submit" disabled>Lưu phân quyền</button>');
+      if (!self) {
+        roleForm.elements.role.addEventListener(
+          "change",
+          () =>
+            (roleForm.querySelector("button").disabled =
+              roleForm.elements.role.value === row.role),
+        );
+        roleForm.addEventListener("submit", (event) => {
+          event.preventDefault();
+          if (
+            roleForm.elements.role.value !== row.role &&
+            confirm("Cập nhật quyền của tài khoản này?")
+          )
+            mutate(
+              "adminRole",
+              { id, role: roleForm.elements.role.value },
+              roleForm,
+            );
+        });
+      }
       dialogContent.append(roleForm);
-      if (String(row.id) !== MiCar.getCurrentUser().id) {
+      if (!self) {
         const passwordForm = document.createElement("form");
-        passwordForm.className = "form-grid";
+        passwordForm.id = "account-password";
+        passwordForm.className = "form-grid account-section";
         passwordForm.innerHTML =
-          '<h3 class="wide form-section">Hỗ trợ đặt lại mật khẩu</h3><label>Mật khẩu Admin hiện tại<input name="currentAdminPassword" type="password" autocomplete="current-password" required></label><label>Mật khẩu mới của tài khoản<input name="newPassword" type="password" autocomplete="new-password" minlength="8" required></label><button class="button" type="submit">Đặt lại mật khẩu</button>';
-        dialogContent.append(passwordForm);
+          '<h3 class="wide">Hỗ trợ đặt lại mật khẩu</h3><label>Mật khẩu Admin hiện tại<input name="currentAdminPassword" type="password" autocomplete="current-password" required></label><label>Mật khẩu mới của tài khoản<input name="newPassword" type="password" autocomplete="new-password" minlength="8" required></label><button class="button" type="submit">Đặt lại mật khẩu</button>';
         passwordForm.addEventListener("submit", (event) => {
           event.preventDefault();
           if (
-            window.confirm(
+            confirm(
               "Đặt lại mật khẩu và đăng xuất các phiên hiện có của tài khoản này?",
             )
           )
-            mutate("adminResetPassword", {
-              id,
-              currentAdminPassword:
-                passwordForm.elements.currentAdminPassword.value,
-              newPassword: passwordForm.elements.newPassword.value,
-            });
+            mutate(
+              "adminResetPassword",
+              {
+                id,
+                currentAdminPassword:
+                  passwordForm.elements.currentAdminPassword.value,
+                newPassword: passwordForm.elements.newPassword.value,
+              },
+              passwordForm,
+            );
         });
+        dialogContent.append(passwordForm);
       }
-
-      roleForm.addEventListener("submit", (event) => {
-        event.preventDefault();
-        if (window.confirm("Cập nhật quyền của tài khoản này?"))
-          mutate("adminRole", { id, role: roleForm.elements.role.value });
-      });
-      editForm("", (values) => mutate("adminVerify", { ...values, id }));
       return;
     }
     if (action === "promotion") {
@@ -1479,15 +1557,32 @@
         mutate("staffUpdate", { id, operation: action, reason: reason.trim() });
       return;
     }
+    if (
+      ![
+        "accept",
+        "confirm",
+        "cancel",
+        "refund",
+        "complete",
+        "balance",
+        "delivered",
+        "delivering",
+        "approveCancel",
+      ].includes(action)
+    )
+      return;
     mutate("staffUpdate", {
       id,
       operation: action === "delivered" ? "delivery" : action,
       deliveryStatus: action === "delivered" ? "delivered" : "delivering",
     });
   });
-  document
-    .getElementById("close-dialog")
-    .addEventListener("click", () => dialog.close());
+  document.getElementById("close-dialog").addEventListener("click", () => {
+    if (!busy) dialog.close();
+  });
+  dialog.addEventListener("cancel", (event) => {
+    if (busy) event.preventDefault();
+  });
   document.getElementById("refresh").addEventListener("click", () =>
     load()
       .then(() => message("Dữ liệu đã được cập nhật."))

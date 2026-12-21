@@ -145,19 +145,35 @@
   let bookings = [];
   let csrf = "";
   async function api(action, payload) {
-    const response = await fetch(
-      "api/index.php?action=" + encodeURIComponent(action),
-      {
-        method: payload === undefined ? "GET" : "POST",
-        headers:
-          payload === undefined
-            ? {}
-            : { "Content-Type": "application/json", "X-CSRF-Token": csrf },
-        credentials: "same-origin",
-        body: payload === undefined ? undefined : JSON.stringify(payload),
-      },
-    );
-    const result = await response.json();
+    let response;
+    try {
+      response = await fetch(
+        "api/index.php?action=" + encodeURIComponent(action),
+        {
+          method: payload === undefined ? "GET" : "POST",
+          headers:
+            payload === undefined
+              ? {}
+              : { "Content-Type": "application/json", "X-CSRF-Token": csrf },
+          credentials: "same-origin",
+          body: payload === undefined ? undefined : JSON.stringify(payload),
+        },
+      );
+    } catch (cause) {
+      throw new Error("Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.");
+    }
+    let result;
+    try {
+      result = await response.json();
+    } catch (cause) {
+      throw new Error(
+        "Máy chủ chưa trả về dữ liệu hợp lệ. Vui lòng tải lại để kiểm tra trạng thái trước khi thử lại.",
+      );
+    }
+    if (!result || typeof result !== "object")
+      throw new Error(
+        "Máy chủ chưa trả về dữ liệu hợp lệ. Vui lòng tải lại để kiểm tra trạng thái.",
+      );
     if (!response.ok) {
       const error = new Error(result.message || "Không thể xử lý yêu cầu.");
       error.status = response.status;

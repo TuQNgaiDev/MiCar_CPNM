@@ -492,8 +492,13 @@
     });
     return `<div class="flow-top"><div><p class="flow-eyebrow">MICAR / ${admin ? "ĐIỀU PHỐI" : "VIỆC CỦA TÔI"}</p><h1>${admin ? "Sắp xếp và theo dõi đơn" : "Công việc được phân công"}</h1><p class="flow-muted">${admin ? "Chọn nhân viên trống; lịch và địa chỉ tự lấy từ đơn." : "Mở công việc và thực hiện bước tiếp theo."}</p></div><span class="flow-count">${all.filter((b) => !["completed", "expired", "cancelled"].includes(b.status)).length} đơn đang xử lý</span></div>${admin && bundle.depotVehicles?.length ? `<details class="flow-panel"><summary>Xe cần kiểm tra / bảo dưỡng (${bundle.depotVehicles.length})</summary><div class="flow-actions">${bundle.depotVehicles.map((v) => `<button data-maintain="${esc(v.id)}">${esc(v.name)} · Đã xử lý, cho nhận đơn</button>`).join("")}</div></details>` : ""}<div class="flow-tabs"><button data-tab="open" class="${tab === "open" ? "active" : ""}">Đang xử lý</button><button data-tab="done" class="${tab === "done" ? "active" : ""}">Đã kết thúc</button></div><input class="flow-search" id="work-search" aria-label="Tìm đơn" placeholder="Tìm mã đơn, khách hoặc xe…" value="${esc(search)}"><div class="flow-list">${filtered.map((b) => `<article class="flow-row"><div class="flow-order-summary">${MiCarUI.renderOrderImage(b.vehicle)}<div><h2>${esc(b.vehicle?.name || b.carId)}</h2><p class="flow-muted">${MiCar.vehicleTypeLabel(b.vehicle)} · ${esc(b.renterName)} · ${esc(b.id)}<br>${dates(b.pickupDate + "T" + b.pickupTime)} · ${esc(current(b, "DELIVERY")?.address || b.deliveryAddress || b.vehicle?.address)}</p><span class="flow-pill">${label(b)}</span>${overdue(b) ? '<span class="flow-pill overdue">' + overdue(b) + "</span>" : ""}${b.cancelRequested ? '<span class="flow-pill">Yêu cầu hủy</span>' : ""}${admin && b.status === "confirmed" && !current(b, "DELIVERY")?.employee_id && Date.now() - Date.parse(b.createdAt) > 3600000 ? '<p class="flow-muted">Đã quá 60 phút; chờ nhân viên phù hợp. Hệ thống tiếp tục thử mỗi phút.</p>' : ""}</div></div><button data-select="${esc(b.id)}">${admin ? "Xem và phân công" : "Mở công việc"}</button></article>`).join("") || '<p class="flow-empty">Chưa có đơn trong mục này.</p>'}</div>`;
   }
-  async function refresh() {
-    bundle = await MiCar.api("deliveryFlow");
+  let refreshVersion = 0;
+  let refreshing = false;
+  async function refresh(force = false) {
+    const version = ++refreshVersion;
+    const latest = await MiCar.api("deliveryFlow");
+    if (version !== refreshVersion || (!force && (dirty || busy))) return;
+    bundle = latest;
     render();
   }
   const previewUrls = [];
@@ -523,7 +528,7 @@
     root.querySelectorAll("button").forEach((b) => (b.disabled = true));
     try {
       await MiCar.api(api, payload);
-      await refresh();
+      await refresh(true);
       MiCar.showToast("Đã cập nhật.");
     } catch (e) {
       box.textContent = e.message;
@@ -589,12 +594,19 @@
       return;
     }
     if (button.hasAttribute("data-refresh")) {
+      if (refreshing) return;
       if (dirty && !confirm("Bỏ các thay đổi chưa lưu để tải lại?")) return;
+      dirty = false;
+      refreshing = true;
+      button.disabled = true;
       try {
         await refresh();
       } catch (error) {
         document.getElementById("flow-error").textContent =
           "Không tải được tiến độ. Kiểm tra kết nối và bấm Làm mới để thử lại.";
+      } finally {
+        refreshing = false;
+        button.disabled = false;
       }
       return;
     }
@@ -709,7 +721,7 @@
           form.elements.photo.files[0],
           form.elements.note.value,
         );
-        await refresh();
+        await refresh(true);
       } catch (error) {
         out.textContent = error.message;
       } finally {
@@ -768,7 +780,7 @@
           dirty: form.elements.dirty?.value || "0",
           damageFee: form.elements.damageFee?.value || 0,
         });
-        await refresh();
+        await refresh(true);
       } catch (e) {
         try {
           bundle = await MiCar.api("deliveryFlow");
@@ -819,6 +831,7 @@
   setInterval(() => {
     if (
       !busy &&
+      !refreshing &&
       !dirty &&
       !document.hidden &&
       !root.querySelector("input:focus,textarea:focus,select:focus")

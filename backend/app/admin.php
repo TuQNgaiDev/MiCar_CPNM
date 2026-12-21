@@ -72,9 +72,14 @@ function adminAction(string $action, array $data): void
                     "SELECT * FROM bookings ORDER BY created_at DESC",
                 )->fetchAll(PDO::FETCH_ASSOC),
             ),
-            "users" => query(
+            "users" => array_map(function (array $row): array {
+                $directory = dirname(__DIR__) . "/storage/documents/";
+                $row["hasIdentityDocument"] = is_file($directory . $row["id"] . "-identity");
+                $row["hasLicenseDocument"] = is_file($directory . $row["id"] . "-license");
+                return $row;
+            }, query(
                 "SELECT id,email,phone,role,profile,logistics_active FROM users ORDER BY id",
-            )->fetchAll(PDO::FETCH_ASSOC),
+            )->fetchAll(PDO::FETCH_ASSOC)),
             "contacts" => query(
                 "SELECT * FROM contact_messages ORDER BY created_at DESC",
             )->fetchAll(PDO::FETCH_ASSOC),

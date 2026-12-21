@@ -8,6 +8,7 @@ Các bài tích hợp tạo dữ liệu kiểm thử: dùng PHP tại `127.0.0.1
 | API | `vr6.py` | Tính toàn vẹn nền VR6 và chứng cứ lịch sử |
 | API | `demo_flow.py`, `flow_exceptions.py` | Giao/nhận, hủy, đổi lịch, phân công, thao tác đồng thời |
 | API | `vehicle_types.py`, `rental_polish.py` | Xe máy/ô tô, ưu đãi, hết hạn, các khoản phụ phí và thu tiền |
+| Playwright | `browser-account-actions.cjs` | Tài khoản, giấy tờ, phân quyền, đặt lại mật khẩu, lỗi mạng và bấm gửi lặp |
 | Playwright | `browser-demo-flow.cjs`, `browser-flow-exceptions.cjs` | Ba vai trò, biên bản/ảnh, cảnh báo mất nội dung, đối chiếu và thanh toán |
 | Playwright | `browser-rental-polish.cjs` | Dashboard ưu đãi, đặt xe giảm giá, xác nhận lại giá, chính sách, trang chủ và phân trang di động |
 | Playwright | `browser-legacy-progress.cjs`, `browser-demo-legacy.cjs`, `browser-vehicle-types.cjs` | Tương thích đơn cũ, phân loại xe và dashboard |

@@ -96,7 +96,7 @@
 
   <div id="site-footer"></div>
 
-  <script src="js/store.js?v=2024dd9df47e"></script>
+  <script src="js/store.js?v=2ead656054f6"></script>
   <script src="js/components.js?v=48df891a6cda"></script>
   <script>
     (async () => {
@@ -119,7 +119,9 @@
     });
 
     document.getElementById('forgot-btn').addEventListener('click', async () => {
-      window.location.href = 'contact.html';
+      const error = document.getElementById('login-error');
+      error.textContent = 'Liên hệ Admin nhóm để được đặt lại mật khẩu. Hệ thống demo chưa hỗ trợ gửi email khôi phục tự động.';
+      error.classList.remove('hidden');
     });
 
     document.getElementById('login-form').addEventListener('submit', async (e) => {
@@ -127,8 +129,12 @@
       const id = document.getElementById('login-id').value.trim();
       const pw = pwInput.value;
       const errEl = document.getElementById('login-error');
+      const submit = e.currentTarget.querySelector('[type=submit]');
+      if (submit.disabled) return;
+      submit.disabled = true;
       const res = await MiCar.login(id, pw);
       if (!res.ok) {
+        submit.disabled = false;
         errEl.textContent = res.message;
         errEl.classList.remove('hidden');
         return;

@@ -21,7 +21,7 @@ class Client:
   return json.load(self.http.open(urllib.request.Request(BASE+'/api/index.php?action=logisticsPhoto',data=data,headers={'X-CSRF-Token':self.csrf,'Content-Type':'multipart/form-data; boundary='+boundary})))
 STAMP=str(time.time_ns());PASS='Exceptionpass123'
 def account(name,role='customer'):
- c=Client();u=c.call('register',dict(fullName='Exception '+name,email=name+STAMP+'@example.com',phone='09'+str(time.time_ns())[-8:],password=PASS),201)['user'];sql(f"UPDATE users SET role='{role}' WHERE id={u['id']}");return c,u['id']
+ c=Client();u=c.call('register',dict(fullName='Exception '+name,email=name+STAMP+'@example.com',phone='09'+str(time.time_ns())[-13:],password=PASS),201)['user'];sql(f"UPDATE users SET role='{role}' WHERE id={u['id']}");return c,u['id']
 a,aid=account('admin','admin');o,oid=account('owner');w,wid=account('worker','staff');x,xid=account('outsider')
 def clone(name):
  c=Client();c.call('login',{'identifier':name+STAMP+'@example.com','password':PASS});return c
