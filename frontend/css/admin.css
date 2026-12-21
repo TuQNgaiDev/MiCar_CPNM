@@ -442,8 +442,11 @@ dialog::backdrop {
 .detail-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 22px;
-  margin-bottom: 25px;
+  gap: 16px 20px;
+  margin-bottom: 20px;
+}
+.detail-grid > div {
+  min-width: 0;
 }
 .field-label {
   display: block;
@@ -473,11 +476,13 @@ dialog::backdrop {
 .form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 18px;
+  gap: 16px 20px;
+  align-items: end;
 }
 .form-grid label {
   display: grid;
-  gap: 7px;
+  gap: 8px;
+  min-width: 0;
   font-size: 13px;
   color: #64766a;
 }
@@ -496,6 +501,7 @@ dialog::backdrop {
 }
 .form-grid button {
   justify-self: start;
+  align-self: end;
 }
 .document-links {
   display: flex;
@@ -967,7 +973,7 @@ dialog::backdrop {
 }
 .admin .button {
   border-radius: 7px;
-  min-height: 39px;
+  min-height: 40px;
   font-size: 13px;
   transition:
     color 150ms ease,
@@ -984,7 +990,7 @@ dialog::backdrop {
   border-color: #0d8a44;
 }
 .admin .button.small {
-  min-height: 35px;
+  min-height: 36px;
   padding: 8px 12px;
   font-size: 12px;
 }
@@ -1164,7 +1170,45 @@ dialog::backdrop {
 .admin .account-section { margin-top: 24px; padding-top: 20px; border-top: 1px solid #e3ebe6; }
 .admin .account-section h3 { margin: 0 0 4px; font-size: 15px; }
 .admin .account-section.form-grid { align-items: end; }
-.admin .account-section button { align-self: end; min-height: 44px; }
+.admin .account-section button { align-self: end; min-height: 40px; }
 .admin .action-error { color: #a53c2c; margin: 8px 0 0; }
 .admin button:disabled { opacity: .5; cursor: not-allowed; }
 .admin .document-links { flex-wrap: wrap; align-items: center; }
+
+/* Unslop spacing pass: local controls only; preserve the MiCar shell and palette. */
+.admin .dialog-heading {
+  padding: 16px 24px;
+  gap: 16px;
+}
+.admin .icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+}
+.admin .form-grid input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.admin .form-grid select {
+  height: 40px;
+  min-height: 40px;
+  padding: 8px 12px;
+}
+.admin .form-grid textarea {
+  padding: 8px 12px;
+}
+.admin .form-grid > .button {
+  padding: 8px 14px;
+}
+.admin .account-section > .detail-grid {
+  margin-bottom: 0;
+}
+.admin .account-section .document-links {
+  gap: 12px;
+  margin: 16px 0 12px;
+}
+#photo-upload-status:empty,
+#content-error:empty {
+  display: none;
+}

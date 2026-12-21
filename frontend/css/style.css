@@ -436,3 +436,47 @@ details.faq-item[open] .faq-chevron {
 .condition-upload label { display: grid; gap: 6px; font-size: 13px; }
 .condition-upload input, .condition-upload select, .condition-upload textarea { max-width: 100%; }
 @media(max-width:639px) { .condition-stages { grid-template-columns: 1fr; } }
+
+/* Unslop spacing pass: scoped to small actions and feedback inside existing UI. */
+.customer #booking-form #promo-code,
+.customer #booking-form #apply-promo {
+  height: 40px;
+  min-height: 40px;
+  padding-block: 8px;
+}
+.customer #booking-form #apply-promo {
+  flex-shrink: 0;
+  align-self: center;
+}
+.customer #promo-feedback:empty,
+.customer #info-error:empty,
+.customer [data-payment-message]:empty {
+  display: none;
+}
+.customer [data-copy-code],
+.customer #reset-filters-btn {
+  min-height: 32px;
+  padding-block: 4px;
+}
+.customer #filter-body-chips,
+.customer #filter-seat-chips {
+  gap: 8px;
+}
+.customer #filter-body-chips button,
+.customer #filter-seat-chips button {
+  min-height: 36px;
+}
+.customer #lightbox-dialog button {
+  min-height: 40px;
+}
+.customer #lightbox-close {
+  padding: 8px 12px;
+}
+@media (max-width: 639px) {
+  .customer [data-copy-code],
+  .customer #reset-filters-btn,
+  .customer #filter-body-chips button,
+  .customer #filter-seat-chips button {
+    min-height: 40px;
+  }
+}
