@@ -9,8 +9,8 @@ Chốt theo trao đổi ngày 21/12/2026. Tên hệ thống giữ **MiCar**. Kh�
 ## 2. Giao diện theo vai trò
 
 - **Khách:** Trang chủ → Thuê xe → Đặt xe → QR demo → Đơn của tôi → **Chi tiết trạng thái**. Không có menu Giao nhận riêng. Tiến độ, nhân viên, lịch/địa chỉ, biên bản, ảnh và đề nghị trả xe ở cùng trang trạng thái.
-- **Nhân viên:** Trang làm việc riêng → công việc được phân công → chỉ các thao tác của bước tiếp theo. Không phải đi qua trang giao nhận của khách.
-- **Admin:** Trang làm việc riêng → chọn nhân viên trống từ danh sách theo lịch của đơn. Mục Xe & tài khoản tách khỏi công việc thường ngày; giữ để bổ sung xe/nhân sự. Không còn điều phối thủ công hợp đồng, sẵn sàng, thời gian, địa chỉ qua nhiều form.
+- **Nhân viên:** Dashboard `manage.html` → Công việc được phân công → chi tiết, biên bản và thao tác của bước tiếp theo trong cùng dashboard.
+- **Admin:** Một dashboard `manage.html`, sidebar gồm Đơn thuê / Xe cho thuê / Tài khoản. Danh sách đơn, chi tiết tiến độ, phân công, biên bản giao trả và xử lý xe đều nằm trong dashboard. Không còn điều phối thủ công hợp đồng, sẵn sàng, thời gian, địa chỉ qua nhiều form.
 - Bỏ khỏi hành trình chính: menu liên hệ/hỗ trợ, form đánh giá xe, lựa chọn bảo hiểm nâng cấp/mã giảm giá và thống kê chủ xe, yêu cầu CCCD/GPLX khi đặt demo, tab giấy tờ cá nhân, các mục quản trị khuyến mãi/đánh giá/nội dung/hỗ trợ và menu Giao nhận cũ.
 - API/dữ liệu lịch sử được giữ để tránh mất thông tin. logistics.html/delivery-tracking.html là đường chuyển hướng tương thích, không còn UI điều phối thứ hai. Bản ghi trước nâng cấp giữ đọc được; các đơn cũ đang thuê có thao tác kết thúc tương thích và bổ sung ảnh trong khu vực riêng, không tự chế biên bản hay xác nhận hồi tố.
 
@@ -39,8 +39,8 @@ Không có nhân viên phù hợp: giữ chờ, báo rõ ở trang Admin sau m�
 - backend/app/logistics.php + logistics.sql: biên bản, ảnh, danh tính, khóa chứng cứ và ràng buộc dữ liệu VR6 được tái sử dụng. flowVersion=2 chỉ do server gắn khi tạo đơn, không lấy từ client.
 - backend/dispatch.php: CLI tự phân công; deploy/micar-dispatch.cron chạy mỗi phút bằng user micar, không dùng root trong ứng dụng. Có flock chống tích tụ và advisory transaction lock chống hai worker phân công cùng lúc.
 - GET/POST deliveryFlow có cookie/CSRF/phân quyền. GET cũng thử phân công để tiến độ cập nhật khi demo local; **VPS có cron riêng**, không phụ thuộc có người mở trang.
-- frontend/booking-status.html + flow.js: trang trạng thái của khách. frontend/staff.html dùng cùng thư viện UI nhưng chỉ render vai trò nhân sự. Không hiển thị các biểu mẫu điều phối cho khách.
-- manage.html + admin.js: quản lý xe và tài khoản cho Admin, các mục không thuộc trọng tâm bị bỏ khỏi điều hướng. Backend giữ tương thích cho dữ liệu lịch sử.
+- frontend/booking-status.html + flow.js: trang trạng thái của khách. frontend/manage.html dùng flow.js cho phần Đơn thuê/Công việc; staff.html chỉ chuyển hướng link cũ về dashboard và giữ mã đơn. Không hiển thị các biểu mẫu điều phối cho khách.
+- manage.html + workspace.js: đầu vào dashboard duy nhất, tải flow.js cho đơn thuê hoặc admin.js cho xe/tài khoản; các mục không thuộc trọng tâm bị bỏ khỏi điều hướng. Backend giữ tương thích cho dữ liệu lịch sử.
 
 ## 6. Kiểm chứng
 
@@ -55,3 +55,7 @@ Các vòng kiểm tra bổ sung: giao diện khách/trang làm việc/biểu m�
 ## Điều chỉnh trang chủ theo phản hồi mới nhất
 
 Khôi phục bố cục trang chủ từ main 87c0426: ảnh hero, khung tìm xe, danh sách xe, địa điểm, các khối giới thiệu và FAQ như bản cũ. Không dùng layout landing mới. Điều hướng vẫn giữ menu khách tinh gọn, không có menu Giao nhận; các luồng trạng thái/trang làm việc không đổi. Tối ưu nhẹ tính ổn định khi tải: nút login/register chỉ sẵn sàng sau khi phiên API đã khởi tạo.
+
+## Đồng bộ dashboard và đơn lịch sử
+
+Không còn trang điều phối độc lập. Nhân viên chỉ thấy Công việc; Admin thấy thêm Xe cho thuê/Tài khoản, API vẫn kiểm tra quyền. Đơn cũ cũng có thanh 7 bước, suy từ trạng thái và mốc lịch sử thực đã lưu; không bù thời gian giả. Danh sách đơn khách và dashboard đều có ảnh xe, ảnh thay thế khi thiếu/hỏng. Kiểm chứng bằng browser-legacy-progress.cjs và chạy lại browser-demo-flow.cjs trên PostgreSQL riêng.

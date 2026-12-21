@@ -6,7 +6,7 @@
     <title>Đơn của tôi — MiCar</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="css/style.css?v=3db409d3d502" />
-    <link rel="stylesheet" href="css/flow.css?v=8e0284ae127a" />
+    <link rel="stylesheet" href="css/flow.css?v=31c61d245d08" />
   </head>
   <body class="customer">
     <div id="site-header"></div>
@@ -25,7 +25,7 @@
     </main>
     <div id="site-footer"></div>
     <script src="js/store.js?v=370da4073e3b"></script>
-    <script src="js/components.js?v=06eb94107257"></script>
+    <script src="js/components.js?v=88757224792c"></script>
     <script>
       (async () => {
         await MiCar.initialize();
@@ -66,7 +66,7 @@
                           ? "Hết hạn giữ chỗ"
                           : b.customerReturnedAt
                             ? "Đã trả xe"
-                            : b.receivedAt
+                            : b.receivedAt || b.status === "ongoing"
                               ? "Đang thuê"
                               : b.deliveryStartedAt
                                 ? "Đang giao"
@@ -74,7 +74,9 @@
                                   ? "Đang phân công"
                                   : "Đang xử lý";
                 return (
-                  '<article class="flow-row"><div><h2>' +
+                  '<article class="flow-row"><div class="flow-order-summary">' +
+                  MiCarUI.renderOrderImage(car) +
+                  "<div><h2>" +
                   esc(car?.name || b.carId) +
                   '</h2><p class="flow-muted">' +
                   esc(b.id) +
@@ -90,7 +92,7 @@
                   MiCar.formatVND(b.totalAmount) +
                   '</p><span class="flow-pill">' +
                   state +
-                  '</span></div><a class="flow-button" href="booking-status.html?id=' +
+                  '</span></div></div><a class="flow-button" href="booking-status.html?id=' +
                   encodeURIComponent(b.id) +
                   '">Chi tiết trạng thái</a></article>'
                 );

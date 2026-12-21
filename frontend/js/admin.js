@@ -845,7 +845,7 @@
         (actions || '<span class="muted">Đơn này đã kết thúc xử lý.</span>') +
         "</div>",
     );
-    if(row.logisticsEnabled)dialogContent.insertAdjacentHTML('beforeend','<p class="muted">Giao nhận và biên bản được quản lý riêng; hoàn tất đơn chỉ là tất toán sau khi xe về kho.</p><a class="button primary" href="staff.html?id='+encodeURIComponent(row.id)+'">Mở giao nhận / biên bản</a>');
+    if(row.logisticsEnabled)dialogContent.insertAdjacentHTML('beforeend','<p class="muted">Giao nhận và biên bản được quản lý riêng; hoàn tất đơn chỉ là tất toán sau khi xe về kho.</p><a class="button primary" href="manage.html?id='+encodeURIComponent(row.id)+'">Mở giao nhận / biên bản</a>');
     else dialogContent.insertAdjacentHTML('beforeend', MiCarUI.renderConditionPhotos(row));
     if (!row.logisticsEnabled && (isAdmin || row.assignedTo === MiCar.getCurrentUser().id) && ['confirmed','ongoing'].includes(row.status)) {
       dialogContent.insertAdjacentHTML('beforeend', `<form id="condition-upload" class="condition-upload"><h3>Thêm ảnh tình trạng xe</h3><label>Mốc đối chiếu<select name="stage"><option value="handover">Lúc giao xe</option>${row.status==='ongoing'?'<option value="return">Lúc nhận xe trả</option>':''}</select></label><label>Ảnh JPG/PNG/WebP, tối đa 5 MB mỗi ảnh · 10 ảnh mỗi mốc<input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple required></label><label>Ghi chú tình trạng<textarea name="note" maxlength="1000" placeholder="Ví dụ: vết xước cản trước, mức nhiên liệu…"></textarea></label><button type="submit" class="primary">Tải ảnh lên</button><p role="status" id="condition-feedback"></p></form>`);
@@ -1307,30 +1307,16 @@
       .then(() => message("Dữ liệu đã được cập nhật."))
       .catch((error) => message(error.message, true)),
   );
-  window.addEventListener("hashchange", () => {
-    keyword = "";
-    filter = "";
-    dialog.close();
-    render();
-  });
-  document.getElementById("logout").addEventListener("click", async () => {
-    try {
-      await MiCar.logout();
-      location.href = "login.html?redirect=staff.html";
-    } catch (error) {
-      message(error.message, true);
-    }
-  });
   try {
-    await MiCar.initialize();
+    await (window.MICAR_WORKSPACE_READY || MiCar.initialize());
     const user = MiCar.getCurrentUser();
     if (!user || !["admin", "staff"].includes(user.role)) {
       content.innerHTML =
-        '<div class="empty">Vui lòng đăng nhập bằng tài khoản nhân viên.<br><br><a class="button primary" href="login.html?redirect=staff.html">Đăng nhập</a></div>';
+        '<div class="empty">Vui lòng đăng nhập bằng tài khoản nhân viên.<br><br><a class="button primary" href="login.html?redirect=manage.html">Đăng nhập</a></div>';
       return;
     }
     isAdmin = user.role === "admin";
-    if(!isAdmin){location.replace("staff.html");return;}
+    if(!isAdmin){location.replace("manage.html#bookings");return;}
     if(isAdmin){for(const key of Object.keys(pages))if(!['vehicles','customers'].includes(key))delete pages[key];if(!pages[location.hash.slice(1)])history.replaceState(null,'','#vehicles');}
     if (!isAdmin) {
       for (const key of Object.keys(pages))
@@ -1345,18 +1331,6 @@
     document.getElementById("avatar").textContent = (
       user.fullName || "M"
     ).slice(0, 1);
-    document.getElementById("navigation").innerHTML = Object.entries(pages)
-      .map(
-        ([key, [icon, title]]) =>
-          '<a href="#' +
-          key +
-          '"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
-          navigationPaths[key] +
-          '</svg></span><span class="nav-label">' +
-          title +
-          "</span></a>",
-      )
-      .join("") + '<a href="staff.html"><span class="nav-icon">←</span><span class="nav-label">Trang làm việc</span></a>';
     await load();
   } catch (error) {
     content.innerHTML =

@@ -522,3 +522,52 @@
     padding: 8px;
   }
 }
+
+.flow-order-summary {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+  min-width: 0;
+}
+.flow-car-thumb {
+  width: 140px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 9px;
+  background: #edf5ef;
+  border: 1px solid #e0e8e2;
+}
+@media (max-width: 720px) {
+  .flow-order-summary {
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .flow-car-thumb {
+    width: 96px;
+    height: 78px;
+  }
+}
+/* Delivery work belongs to the management dashboard. */
+.admin #orders-workspace {
+  max-width: 1600px;
+  padding: 28px 32px 60px;
+  min-height: calc(100vh - 120px);
+}
+.admin [hidden] {
+  display: none !important;
+}
+@media (max-width: 720px) {
+  .admin #orders-workspace {
+    padding: 24px 16px 40px;
+  }
+  .admin .sidebar-bottom {
+    display: flex;
+    border-top: 0;
+    padding: 8px 0 0;
+    margin-top: 8px;
+  }
+  .admin .sidebar-bottom .sidebar-shortcut {
+    width: auto;
+  }
+}

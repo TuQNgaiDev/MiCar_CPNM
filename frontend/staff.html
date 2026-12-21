@@ -3,33 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Trang làm việc — MiCar</title>
-    <link rel="stylesheet" href="css/style.css?v=3db409d3d502" />
-    <link rel="stylesheet" href="css/flow.css?v=8e0284ae127a" />
+    <title>MiCar — Dashboard</title>
   </head>
-  <body class="flow-body">
-    <header class="work-header">
-      <a href="index.html" class="work-brand"
-        ><svg
-          class="micar-brand-car"
-          aria-hidden="true"
-          viewBox="0 0 32 24"
-          fill="currentColor"
-        >
-          <path
-            d="M9 2h14a3 3 0 0 1 3 2.5l1 4.5h1a3 3 0 0 1 3 3v6a2 2 0 0 1-2 2v1a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-1H8v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1a2 2 0 0 1-2-2v-6a3 3 0 0 1 3-3h1l1-4.5A3 3 0 0 1 9 2Zm.1 3L8.3 9h15.4l-.8-4H9.1ZM6 12v4h5v-4H6Zm15 0v4h5v-4h-5Z"
-          /></svg
-        >Mi<span>Car</span></a
-      ><span id="work-role">Trang làm việc</span>
-      <nav>
-        <a href="manage.html" id="maintenance" hidden>Xe & tài khoản</a
-        ><a href="my-bookings.html">Đơn của tôi</a
-        ><button id="work-logout" class="quiet">Đăng xuất</button>
-      </nav>
-    </header>
-    <main class="flow-main"><div id="flow-root">Đang tải công việc…</div></main>
-    <script src="js/store.js?v=370da4073e3b"></script>
-    <script src="js/components.js?v=06eb94107257"></script>
-    <script src="js/flow.js?v=b80462fee62f"></script>
+  <body>
+    <p>Đang chuyển về dashboard… <a href="manage.html">Mở dashboard</a></p>
+    <script>
+      location.replace("manage.html" + location.search + "#bookings");
+    </script>
   </body>
 </html>

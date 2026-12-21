@@ -1,9 +1,9 @@
 (async () => {
-  await MiCar.initialize();
+  await (window.MICAR_WORKSPACE_READY || MiCar.initialize());
   const user = MiCar.getCurrentUser(),
     root = document.getElementById("flow-root"),
     esc = MiCar.escapeHTML;
-  const work = location.pathname.endsWith("staff.html"),
+  const work = location.pathname.endsWith("manage.html"),
     admin = user?.role === "admin";
   if (!work) {
     MiCarUI.renderHeader("bookings");
@@ -15,16 +15,6 @@
       encodeURIComponent(location.pathname.split("/").pop() + location.search) +
       '">Đăng nhập</a></div>';
     return;
-  }
-  if (work) {
-    document.getElementById("work-role").textContent = admin
-      ? "Điều phối · " + user.fullName
-      : "Nhân viên · " + user.fullName;
-    document.getElementById("maintenance").hidden = !admin;
-    document.getElementById("work-logout").onclick = async () => {
-      await MiCar.logout();
-      location.href = "login.html";
-    };
   }
   const stages = [
     "Đã xác nhận",
@@ -90,7 +80,7 @@
       return 5;
     if (b.receivedAt || b.status === "ongoing") return 4;
     const d = current(b, "DELIVERY");
-    if (d?.started_at) return 2;
+    if (d?.started_at || b.deliveryStartedAt) return 2;
     if (b.status === "confirmed") return 1;
     return -1;
   }
@@ -106,16 +96,21 @@
   }
   function timeline(b) {
     const p = phase(b);
-    const d = current(b, "DELIVERY"),
-      r = current(b, "PICKUP");
+    const d = current(b, "DELIVERY");
+    const eventAt = (...actions) =>
+      (b.events || []).find((e) => actions.includes(e.action))?.created_at;
+    const received = b.receivedAt || eventAt("customer_received");
+    const finished = eventAt("staffUpdate:complete", "order_completed");
     const times = [
-      b.confirmedAt,
-      b.confirmedAt,
-      d?.started_at,
-      b.receivedAt,
-      b.receivedAt,
-      b.customerReturnedAt,
-      b.settledAt,
+      b.confirmedAt || eventAt("demo_confirmed", "staffUpdate:confirm"),
+      b.confirmedAt || eventAt("demo_confirmed", "staffUpdate:confirm"),
+      d?.started_at ||
+        b.deliveryStartedAt ||
+        eventAt("delivery_started", "staffUpdate:start"),
+      received,
+      received,
+      b.customerReturnedAt || b.returnedAt || eventAt("customer_returned"),
+      b.settledAt || finished,
     ];
     return `<ol class="flow-timeline" aria-label="Tiến độ đơn thuê">${stages.map((s, n) => `<li class="${p >= n ? "done" : ""} ${p === n ? "current" : ""}" ${p === n ? 'aria-current="step"' : ""}><b>${p >= n ? "✓" : n + 1}</b><div>${s}${times[n] ? "<small>" + dates(times[n]) + "</small>" : ""}</div></li>`).join("")}</ol>`;
   }
@@ -253,18 +248,39 @@
     const owner = b.userId === user.id;
     const d = current(b, "DELIVERY"),
       r = current(b, "PICKUP");
-    let html = `<div class="flow-top"><div><p class="flow-eyebrow">${work ? "CÔNG VIỆC" : "ĐƠN CỦA TÔI"} / ${esc(b.id)}</p><h1>${esc(b.vehicle?.name || b.carId)}</h1><p class="flow-muted">${esc(b.renterName)} · ${esc(b.renterPhone)}</p></div><span class="flow-pill">${label(b)}</span></div><section class="flow-panel">${b.historic?'<p class="flow-muted">Bản ghi lịch sử trước khi nâng cấp.</p>':timeline(b)}<div class="flow-info">${field("Thời gian thuê", dates(b.pickupDate + "T" + b.pickupTime) + " → " + dates(b.returnDate + "T" + b.returnTime))}${field("Địa điểm giao", d?.address || b.deliveryAddress || b.vehicle?.address)}${field("Nhân viên giao", d?.employee_name || "Đang phân công")}${field("Tổng tiền thuê", MiCar.formatVND(b.totalAmount))}</div>${b.status === "confirmed" && !d?.employee_id ? '<p class="flow-notice">Đơn đã xác nhận, đang phân công nhân viên. Thời gian và địa điểm lấy đúng từ đơn của bạn.</p>' : ""}${d?.status === "ASSIGNED" ? '<p class="flow-notice">Đã có nhân viên phụ trách; nhân viên sẽ bắt đầu giao theo lịch trong đơn.</p>' : ""}${!b.historic?'<p class="flow-muted">Đơn demo · khoản giữ chỗ được mô phỏng, không xác minh tiền vào ngân hàng.</p>':""}</section>`;
+    let html = `<div class="flow-top"><div><p class="flow-eyebrow">${work ? "CÔNG VIỆC" : "ĐƠN CỦA TÔI"} / ${esc(b.id)}</p><h1>${esc(b.vehicle?.name || b.carId)}</h1><p class="flow-muted">${esc(b.renterName)} · ${esc(b.renterPhone)}</p></div><span class="flow-pill">${label(b)}</span></div><section class="flow-panel">${timeline(b)}${b.historic ? '<p class="flow-muted">Đơn cũ: tiến độ dựa trên trạng thái và lịch sử đã lưu; mốc chưa có dữ liệu thời gian được để trống.</p>' : ""}<div class="flow-info">${field("Thời gian thuê", dates(b.pickupDate + "T" + b.pickupTime) + " → " + dates(b.returnDate + "T" + b.returnTime))}${field("Địa điểm giao", d?.address || b.deliveryAddress || b.vehicle?.address)}${field("Nhân viên giao", d?.employee_name || "Đang phân công")}${field("Tổng tiền thuê", MiCar.formatVND(b.totalAmount))}</div>${b.status === "confirmed" && !d?.employee_id ? '<p class="flow-notice">Đơn đã xác nhận, đang phân công nhân viên. Thời gian và địa điểm lấy đúng từ đơn của bạn.</p>' : ""}${d?.status === "ASSIGNED" ? '<p class="flow-notice">Đã có nhân viên phụ trách; nhân viên sẽ bắt đầu giao theo lịch trong đơn.</p>' : ""}${!b.historic ? '<p class="flow-muted">Đơn demo · khoản giữ chỗ được mô phỏng, không xác minh tiền vào ngân hàng.</p>' : ""}</section>`;
     if (b.status === "pending" && !b.historic) {
       html += `<section class="flow-panel">${MiCarUI.renderPayment(b)}</section>`;
     } else if (b.historic) {
-      html+='<div class="flow-notice">Đơn tạo trước nâng cấp: giữ nguyên lịch sử và quy trình kết thúc cũ, không tạo biên bản hồi tố.</div>'+MiCarUI.renderConditionPhotos(b);
-      if(b.status==='ongoing'){
-        if(owner&&!b.receivedAt)html+=btn('legacyReceive','Xác nhận đã nhận xe (đơn cũ)',{id:b.id});
-        if(work&&(admin||b.assignedTo===user.id)){
-          if(!b.balancePaid)html+=btn('legacyBalance','Đã thu khoản còn lại (đơn cũ)',{id:b.id});
-          if(b.balancePaid&&b.receivedAt)html+=btn('legacyComplete','Đã nhận xe trả và kết thúc đơn cũ',{id:b.id});
-          else html+='<p class="flow-muted">Đơn cũ hoàn tất sau khi khách xác nhận nhận xe và khoản còn lại đã thu đủ.</p>';
-          html+=`<details class="flow-panel"><summary>Bổ sung ảnh đối chiếu đơn cũ</summary><form class="flow-form" data-legacy-photo>${hidden('bookingId',b.id)}${select('stage','Mốc đối chiếu',[['handover','Lúc giao xe'],['return','Lúc nhận xe trả']],'return')}<label class="full">Ảnh JPG/PNG/WebP, tối đa 5 MB<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required></label><label class="full">Ghi chú<input name="note" maxlength="1000"></label>${endForm('Lưu ảnh đơn cũ')}</details>`;
+      html +=
+        '<div class="flow-notice">Đơn tạo trước nâng cấp: giữ nguyên lịch sử và quy trình kết thúc cũ, không tạo biên bản hồi tố.</div>' +
+        MiCarUI.renderConditionPhotos(b);
+      if (b.status === "ongoing") {
+        if (owner && !b.receivedAt)
+          html += btn("legacyReceive", "Xác nhận đã nhận xe (đơn cũ)", {
+            id: b.id,
+          });
+        if (work && (admin || b.assignedTo === user.id)) {
+          if (!b.balancePaid)
+            html += btn("legacyBalance", "Đã thu khoản còn lại (đơn cũ)", {
+              id: b.id,
+            });
+          if (b.balancePaid && b.receivedAt)
+            html += btn("legacyComplete", "Đã nhận xe trả và kết thúc đơn cũ", {
+              id: b.id,
+            });
+          else
+            html +=
+              '<p class="flow-muted">Đơn cũ hoàn tất sau khi khách xác nhận nhận xe và khoản còn lại đã thu đủ.</p>';
+          html += `<details class="flow-panel"><summary>Bổ sung ảnh đối chiếu đơn cũ</summary><form class="flow-form" data-legacy-photo>${hidden("bookingId", b.id)}${select(
+            "stage",
+            "Mốc đối chiếu",
+            [
+              ["handover", "Lúc giao xe"],
+              ["return", "Lúc nhận xe trả"],
+            ],
+            "return",
+          )}<label class="full">Ảnh JPG/PNG/WebP, tối đa 5 MB<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required></label><label class="full">Ghi chú<input name="note" maxlength="1000"></label>${endForm("Lưu ảnh đơn cũ")}</details>`;
         }
       }
     } else if (["expired", "cancelled"].includes(b.status))
@@ -328,7 +344,7 @@
         .toLowerCase()
         .includes(search);
     });
-    return `<div class="flow-top"><div><p class="flow-eyebrow">MICAR / ${admin ? "ĐIỀU PHỐI" : "VIỆC CỦA TÔI"}</p><h1>${admin ? "Sắp xếp và theo dõi đơn" : "Công việc được phân công"}</h1><p class="flow-muted">${admin ? "Chọn nhân viên trống; lịch và địa chỉ tự lấy từ đơn." : "Mở công việc và thực hiện bước tiếp theo."}</p></div><span class="flow-count">${all.filter((b) => !["completed", "expired", "cancelled"].includes(b.status)).length} đơn đang xử lý</span></div>${admin && bundle.depotVehicles?.length ? `<details class="flow-panel"><summary>Xe cần kiểm tra / bảo dưỡng (${bundle.depotVehicles.length})</summary><div class="flow-actions">${bundle.depotVehicles.map((v) => `<button data-maintain="${esc(v.id)}">${esc(v.name)} · Đã xử lý, cho nhận đơn</button>`).join("")}</div></details>` : ""}<div class="flow-tabs"><button data-tab="open" class="${tab === "open" ? "active" : ""}">Đang xử lý</button><button data-tab="done" class="${tab === "done" ? "active" : ""}">Đã kết thúc</button></div><input class="flow-search" id="work-search" aria-label="Tìm đơn" placeholder="Tìm mã đơn, khách hoặc xe…" value="${esc(search)}"><div class="flow-list">${filtered.map((b) => `<article class="flow-row"><div><h2>${esc(b.vehicle?.name || b.carId)}</h2><p class="flow-muted">${esc(b.renterName)} · ${esc(b.id)}<br>${dates(b.pickupDate + "T" + b.pickupTime)} · ${esc(current(b, "DELIVERY")?.address || b.deliveryAddress || b.vehicle?.address)}</p><span class="flow-pill">${label(b)}</span>${admin && b.status === "confirmed" && !current(b, "DELIVERY")?.employee_id && Date.now() - Date.parse(b.createdAt) > 3600000 ? '<p class="flow-muted">Đã quá 60 phút; chờ nhân viên phù hợp. Hệ thống tiếp tục thử mỗi phút.</p>' : ""}</div><button data-select="${esc(b.id)}">${admin ? "Xem và phân công" : "Mở công việc"}</button></article>`).join("") || '<p class="flow-empty">Chưa có đơn trong mục này.</p>'}</div>`;
+    return `<div class="flow-top"><div><p class="flow-eyebrow">MICAR / ${admin ? "ĐIỀU PHỐI" : "VIỆC CỦA TÔI"}</p><h1>${admin ? "Sắp xếp và theo dõi đơn" : "Công việc được phân công"}</h1><p class="flow-muted">${admin ? "Chọn nhân viên trống; lịch và địa chỉ tự lấy từ đơn." : "Mở công việc và thực hiện bước tiếp theo."}</p></div><span class="flow-count">${all.filter((b) => !["completed", "expired", "cancelled"].includes(b.status)).length} đơn đang xử lý</span></div>${admin && bundle.depotVehicles?.length ? `<details class="flow-panel"><summary>Xe cần kiểm tra / bảo dưỡng (${bundle.depotVehicles.length})</summary><div class="flow-actions">${bundle.depotVehicles.map((v) => `<button data-maintain="${esc(v.id)}">${esc(v.name)} · Đã xử lý, cho nhận đơn</button>`).join("")}</div></details>` : ""}<div class="flow-tabs"><button data-tab="open" class="${tab === "open" ? "active" : ""}">Đang xử lý</button><button data-tab="done" class="${tab === "done" ? "active" : ""}">Đã kết thúc</button></div><input class="flow-search" id="work-search" aria-label="Tìm đơn" placeholder="Tìm mã đơn, khách hoặc xe…" value="${esc(search)}"><div class="flow-list">${filtered.map((b) => `<article class="flow-row"><div class="flow-order-summary">${MiCarUI.renderOrderImage(b.vehicle)}<div><h2>${esc(b.vehicle?.name || b.carId)}</h2><p class="flow-muted">${esc(b.renterName)} · ${esc(b.id)}<br>${dates(b.pickupDate + "T" + b.pickupTime)} · ${esc(current(b, "DELIVERY")?.address || b.deliveryAddress || b.vehicle?.address)}</p><span class="flow-pill">${label(b)}</span>${admin && b.status === "confirmed" && !current(b, "DELIVERY")?.employee_id && Date.now() - Date.parse(b.createdAt) > 3600000 ? '<p class="flow-muted">Đã quá 60 phút; chờ nhân viên phù hợp. Hệ thống tiếp tục thử mỗi phút.</p>' : ""}</div></div><button data-select="${esc(b.id)}">${admin ? "Xem và phân công" : "Mở công việc"}</button></article>`).join("") || '<p class="flow-empty">Chưa có đơn trong mục này.</p>'}</div>`;
   }
   async function refresh() {
     bundle = await MiCar.api("deliveryFlow");
@@ -386,7 +402,7 @@
     if (!button || busy) return;
     if (button.hasAttribute("data-back")) {
       selected = "";
-      history.replaceState(null, "", "staff.html");
+      history.replaceState(null, "", "manage.html#bookings");
       render();
       return;
     }
@@ -401,7 +417,11 @@
     }
     if (button.dataset.select) {
       selected = button.dataset.select;
-      history.replaceState(null, "", "?id=" + encodeURIComponent(selected));
+      history.replaceState(
+        null,
+        "",
+        "?id=" + encodeURIComponent(selected) + "#bookings",
+      );
       render();
       return;
     }
@@ -417,10 +437,19 @@
     }
     if (button.dataset.flowOp) {
       const op = button.dataset.flowOp;
-      if(op.startsWith('legacy')){
-        if(!confirm('Ghi nhận thao tác cho đơn theo quy trình cũ?'))return;
-        const payload=JSON.parse(button.dataset.payload);
-        return mutate(op==='legacyReceive'?payload:{...payload,operation:op==='legacyBalance'?'balance':'complete'},null,op==='legacyReceive'?'receiveBooking':'staffUpdate');
+      if (op.startsWith("legacy")) {
+        if (!confirm("Ghi nhận thao tác cho đơn theo quy trình cũ?")) return;
+        const payload = JSON.parse(button.dataset.payload);
+        return mutate(
+          op === "legacyReceive"
+            ? payload
+            : {
+                ...payload,
+                operation: op === "legacyBalance" ? "balance" : "complete",
+              },
+          null,
+          op === "legacyReceive" ? "receiveBooking" : "staffUpdate",
+        );
       }
       if (
         ["customerConfirm", "balance"].includes(op) &&
@@ -483,9 +512,25 @@
           : "deliveryFlow",
       );
     }
-    if(form.matches('[data-legacy-photo]')){
-      busy=true;const out=form.querySelector('.flow-feedback');form.querySelector('button').disabled=true;
-      try{await MiCar.uploadConditionPhoto(form.elements.bookingId.value,form.elements.stage.value,form.elements.photo.files[0],form.elements.note.value);await refresh();}catch(error){out.textContent=error.message;}finally{busy=false;form.querySelector('button').disabled=false;}return;
+    if (form.matches("[data-legacy-photo]")) {
+      busy = true;
+      const out = form.querySelector(".flow-feedback");
+      form.querySelector("button").disabled = true;
+      try {
+        await MiCar.uploadConditionPhoto(
+          form.elements.bookingId.value,
+          form.elements.stage.value,
+          form.elements.photo.files[0],
+          form.elements.note.value,
+        );
+        await refresh();
+      } catch (error) {
+        out.textContent = error.message;
+      } finally {
+        busy = false;
+        form.querySelector("button").disabled = false;
+      }
+      return;
     }
     if (form.matches("[data-report]")) {
       if (!confirm("Bạn đã kiểm tra thông tin và ảnh, gửi cho khách xác nhận?"))

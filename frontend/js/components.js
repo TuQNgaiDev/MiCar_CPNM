@@ -44,7 +44,7 @@
               <p class="text-sm font-semibold text-neutral-900 truncate">${esc(user.fullName)}</p>
               <p class="text-xs text-neutral-500 truncate">${esc(user.email)}</p>
             </div>
-            ${["admin", "staff"].includes(user.role) ? '<a href="staff.html" class="block px-3.5 py-2 text-sm font-semibold text-[#10a352] hover:bg-emerald-50">' + "Trang làm việc" + "</a>" : ""}
+            ${["admin", "staff"].includes(user.role) ? '<a href="manage.html" class="block px-3.5 py-2 text-sm font-semibold text-[#10a352] hover:bg-emerald-50">' + (user.role === "admin" ? "Trang quản trị" : "Trang nhân viên") + "</a>" : ""}
             <a href="profile.html" class="block px-3.5 py-2 text-sm text-neutral-700 hover:bg-neutral-50">Thông tin cá nhân</a>
             <a href="my-bookings.html" class="block px-3.5 py-2 text-sm text-neutral-700 hover:bg-neutral-50">Đơn thuê của tôi</a>
             <div class="border-t border-neutral-100 mt-1 pt-1">
@@ -62,7 +62,7 @@
       ? `
         <div class="pt-3 mt-3 border-t border-neutral-100 flex flex-col gap-1">
           <p class="px-3 py-1 text-xs font-semibold text-neutral-500 uppercase tracking-wide">${esc(user.fullName)}</p>
-          ${["admin", "staff"].includes(user.role) ? '<a href="staff.html" class="px-3 py-2.5 text-sm font-semibold text-[#10a352] rounded-lg hover:bg-emerald-50">' + "Trang làm việc" + "</a>" : ""}
+          ${["admin", "staff"].includes(user.role) ? '<a href="manage.html" class="px-3 py-2.5 text-sm font-semibold text-[#10a352] rounded-lg hover:bg-emerald-50">' + (user.role === "admin" ? "Trang quản trị" : "Trang nhân viên") + "</a>" : ""}
           <a href="profile.html" class="px-3 py-2.5 text-sm font-medium text-neutral-800 rounded-lg hover:bg-neutral-100">Thông tin cá nhân</a>
           <a href="my-bookings.html" class="px-3 py-2.5 text-sm font-medium text-neutral-800 rounded-lg hover:bg-neutral-100">Đơn thuê của tôi</a>
           <button type="button" data-action="logout" class="text-left px-3 py-2.5 text-sm font-medium text-red-600 rounded-lg hover:bg-red-50">Đăng xuất</button>
@@ -326,53 +326,118 @@
 
   function renderConditionPhotos(booking) {
     const photos = booking.conditionPhotos || [];
-    return `<section class="condition-evidence"><h3>Ảnh đối chiếu tình trạng xe</h3><div class="condition-stages">${[['handover','Lúc giao xe'],['return','Lúc nhận xe trả']].map(([stage,label])=>`<div><h4>${label}</h4><div class="condition-gallery">${photos.filter(p=>p.stage===stage).map(p=>{
-      const url='api/index.php?action=conditionPhotos&bookingId='+encodeURIComponent(booking.id)+'&photoId='+encodeURIComponent(p.id);
-      return `<figure><a href="${esc(url)}" target="_blank" rel="noopener"><img src="${esc(url)}" alt="${label}" loading="lazy" /></a><figcaption>${esc(p.actorName)} · ${esc(new Date(p.createdAt).toLocaleString('vi-VN'))}${p.note?`<br>${esc(p.note)}`:''}</figcaption></figure>`;
-    }).join('') || '<p class="condition-empty">Chưa có ảnh.</p>'}</div></div>`).join('')}</div></section>`;
+    return `<section class="condition-evidence"><h3>Ảnh đối chiếu tình trạng xe</h3><div class="condition-stages">${[
+      ["handover", "Lúc giao xe"],
+      ["return", "Lúc nhận xe trả"],
+    ]
+      .map(
+        ([stage, label]) =>
+          `<div><h4>${label}</h4><div class="condition-gallery">${
+            photos
+              .filter((p) => p.stage === stage)
+              .map((p) => {
+                const url =
+                  "api/index.php?action=conditionPhotos&bookingId=" +
+                  encodeURIComponent(booking.id) +
+                  "&photoId=" +
+                  encodeURIComponent(p.id);
+                return `<figure><a href="${esc(url)}" target="_blank" rel="noopener"><img src="${esc(url)}" alt="${label}" loading="lazy" /></a><figcaption>${esc(p.actorName)} · ${esc(new Date(p.createdAt).toLocaleString("vi-VN"))}${p.note ? `<br>${esc(p.note)}` : ""}</figcaption></figure>`;
+              })
+              .join("") || '<p class="condition-empty">Chưa có ảnh.</p>'
+          }</div></div>`,
+      )
+      .join("")}</div></section>`;
   }
 
   function renderPayment(booking) {
-    if (booking.status !== 'pending') return '';
+    if (booking.status !== "pending") return "";
     const bank = booking.paymentInstructions;
-    if (!bank) return '';
+    if (!bank) return "";
     const expired = Date.parse(booking.expiresAt) <= Date.now();
     const reported = Boolean(booking.paymentReportedAt);
-    const query = new URLSearchParams({amount: String(booking.depositAmount), addInfo: bank.content, accountName: bank.accountName});
-    const qr = 'https://img.vietqr.io/image/' + encodeURIComponent(bank.bankBin) + '-' + encodeURIComponent(bank.account) + '-compact2.png?' + query;
+    const query = new URLSearchParams({
+      amount: String(booking.depositAmount),
+      addInfo: bank.content,
+      accountName: bank.accountName,
+    });
+    const qr =
+      "https://img.vietqr.io/image/" +
+      encodeURIComponent(bank.bankBin) +
+      "-" +
+      encodeURIComponent(bank.account) +
+      "-compact2.png?" +
+      query;
     return `<section class="mt-5 p-4 rounded-xl border border-emerald-200 bg-emerald-50/40 text-left" data-payment-panel data-expires="${esc(booking.expiresAt)}">
       <h3 class="font-semibold">QR giữ chỗ — DEMO</h3><p class="text-sm font-medium text-[#10a352] mt-2">Không cần chuyển tiền thật. Bấm xác nhận để thử luồng giao xe.</p>
-      ${expired ? '' : `<img src="${esc(qr)}" alt="Mã VietQR chuyển khoản giữ chỗ" referrerpolicy="no-referrer" class="mx-auto my-3 w-60 max-w-full rounded-lg" />`}
+      ${expired ? "" : `<img src="${esc(qr)}" alt="Mã VietQR chuyển khoản giữ chỗ" referrerpolicy="no-referrer" class="mx-auto my-3 w-60 max-w-full rounded-lg" />`}
       <p class="text-sm mt-2">${esc(bank.bank)} · <strong>${esc(bank.account)}</strong><br>${esc(bank.accountName)}</p>
       <p class="text-sm mt-2">Số tiền: <strong>${MiCar.formatVND(booking.depositAmount)}</strong><br>Nội dung: <strong>${esc(bank.content)}</strong></p>
       <p class="text-xs text-neutral-600 mt-3">Chế độ DEMO: không cần chuyển tiền thật. Bấm xác nhận để mô phỏng khoản giữ chỗ 30% và xác nhận đơn ngay. Thời hạn 15 phút chỉ áp dụng trước khi xác nhận.</p>
-      <button type="button" data-report-payment="${esc(booking.id)}" ${expired || reported ? 'disabled' : ''} class="mt-3 px-4 py-2 rounded-lg bg-[#10a352] text-white text-sm font-semibold disabled:opacity-60">${expired ? 'Đã hết thời gian giữ chỗ' : reported ? 'Đơn đã xác nhận' : 'Xác nhận đã chuyển khoản (demo)'}</button>
+      <button type="button" data-report-payment="${esc(booking.id)}" ${expired || reported ? "disabled" : ""} class="mt-3 px-4 py-2 rounded-lg bg-[#10a352] text-white text-sm font-semibold disabled:opacity-60">${expired ? "Đã hết thời gian giữ chỗ" : reported ? "Đơn đã xác nhận" : "Xác nhận đã chuyển khoản (demo)"}</button>
       <p data-payment-message role="status" class="mt-2 text-sm"></p>
     </section>`;
   }
-  document.addEventListener('click', async event => {
-    const button = event.target.closest('[data-report-payment]');
+  document.addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-report-payment]");
     if (!button || button.disabled) return;
-    const panel = button.closest('[data-payment-panel]');
-    const message = panel.querySelector('[data-payment-message]');
+    const panel = button.closest("[data-payment-panel]");
+    const message = panel.querySelector("[data-payment-message]");
     button.disabled = true;
     try {
-      const result = await MiCar.api('reportPayment', {id: button.dataset.reportPayment});
-      button.textContent = 'Đơn đã xác nhận';panel.removeAttribute('data-expires'); message.textContent = result.message;
-      setTimeout(()=>location.href='booking-status.html?id='+encodeURIComponent(button.dataset.reportPayment),700);
-    } catch (error) { message.textContent = error.message; button.disabled = false; }
+      const result = await MiCar.api("reportPayment", {
+        id: button.dataset.reportPayment,
+      });
+      button.textContent = "Đơn đã xác nhận";
+      panel.removeAttribute("data-expires");
+      message.textContent = result.message;
+      setTimeout(
+        () =>
+          (location.href =
+            "booking-status.html?id=" +
+            encodeURIComponent(button.dataset.reportPayment)),
+        700,
+      );
+    } catch (error) {
+      message.textContent = error.message;
+      button.disabled = false;
+    }
   });
   setInterval(() => {
-    document.querySelectorAll('[data-payment-panel]').forEach(panel => {
-      if (!panel.dataset.expires || Date.parse(panel.dataset.expires) > Date.now()) return;
-      const button = panel.querySelector('[data-report-payment]');
-      button.disabled = true; button.textContent = 'Đã hết thời gian giữ chỗ';
-      panel.querySelector('img')?.remove();
+    document.querySelectorAll("[data-payment-panel]").forEach((panel) => {
+      if (
+        !panel.dataset.expires ||
+        Date.parse(panel.dataset.expires) > Date.now()
+      )
+        return;
+      const button = panel.querySelector("[data-report-payment]");
+      button.disabled = true;
+      button.textContent = "Đã hết thời gian giữ chỗ";
+      panel.querySelector("img")?.remove();
     });
   }, 1000);
 
+  function renderOrderImage(car) {
+    const src = car?.images?.[0] || "assets/car-placeholder.svg";
+    return `<img class="flow-car-thumb" src="${esc(src)}" alt="${esc(car?.name || "Xe thuê")}" loading="lazy" />`;
+  }
+  document.addEventListener(
+    "error",
+    (event) => {
+      const image = event.target;
+      if (
+        image instanceof HTMLImageElement &&
+        image.classList.contains("flow-car-thumb") &&
+        !image.dataset.fallback
+      ) {
+        image.dataset.fallback = "true";
+        image.src = "assets/car-placeholder.svg";
+      }
+    },
+    true,
+  );
   window.MiCarUI = {
     ICONS,
+    renderOrderImage,
     renderPayment,
     renderConditionPhotos,
     renderHeader,

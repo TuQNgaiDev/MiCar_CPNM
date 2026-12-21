@@ -1152,3 +1152,7 @@ dialog::backdrop {
   color: #a53c2c;
   margin: 0;
 }
+/* Keep dashboard section labels visible on narrow screens. */
+.admin #navigation .nav-label {
+  display: block;
+}
