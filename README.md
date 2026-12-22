@@ -8,7 +8,7 @@ và tất toán đơn.
 - **Website của nhóm:** [micar.tuqngaidev.site](https://micar.tuqngaidev.site)
 - **Mã nguồn:**
   [TuQNgaiDev/MiCar_CPNM](https://github.com/TuQNgaiDev/MiCar_CPNM)
-- [**Báo cáo cuối kỳ Công nghệ phần mềm – Nhóm 04 (Word)**](Tai_Lieu/Nhom04_BaoCao_CNPM_DaRaSoat.docx)
+- [**Báo cáo cuối kỳ Công nghệ phần mềm – Nhóm 04 (Word)**](Tai_Lieu/Nhom04_BaoCao_CNPM.docx)
 - **Tài liệu yêu cầu và thiết kế:**
   [Tai_Lieu/YeuCauVaThietKe.md](Tai_Lieu/YeuCauVaThietKe.md)
 - **Bộ kiểm thử và hướng dẫn chạy:** [Unit_Test/README.md](Unit_Test/README.md)
