@@ -271,7 +271,10 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated local server only");
       "PASS UI overdue admin ETA form saves and reloads its value on mobile/desktop without confirming physical receipt.",
     );
     const f = owner.locator("[data-return]");
-    await f.locator("..").locator(":scope > summary").click();
+    assert.ok(await f.isVisible(), "Lịch trả xe hiển thị ngay khi đang thuê");
+    const rentalTotal = b.totalAmount;
+    await f.locator("[name=returnDate]").fill("2075-01-02");
+    await f.locator("[name=returnTime]").fill("15:30");
     const address = f.locator("[name=address]"),
       mode = f.locator("[name=mode]");
     const store = await address.inputValue();
@@ -295,12 +298,25 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated local server only");
     await mode.selectOption("AT_STORE");
     await send(f);
     b = await get();
+    assert.equal(
+      b.totalAmount,
+      rentalTotal,
+      "Trả sớm giữ nguyên tiền thuê đã chốt",
+    );
+    assert.equal(
+      new Date(b.returnRequests[0].scheduled_start).toISOString(),
+      "2075-01-02T08:30:00.000Z",
+    );
     await api(admin, "deliveryFlow", {
       operation: "planReturn",
       bookingId: bid,
     });
     b = await get();
     tid = b.tasks.at(-1).id;
+    assert.equal(
+      new Date(b.tasks.at(-1).scheduled_start).toISOString(),
+      "2075-01-02T08:30:00.000Z",
+    );
     await api(admin, "deliveryFlow", {
       operation: "assign",
       taskId: tid,

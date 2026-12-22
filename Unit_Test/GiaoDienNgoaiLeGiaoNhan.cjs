@@ -272,8 +272,8 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated server only");
     async function request(address) {
       const f = owner.locator("[data-return]");
       await expand(f);
-      await f.locator("[name=scheduledStart]").fill("2064-06-03T10:00");
-      await f.locator("[name=scheduledEnd]").fill("2064-06-03T11:00");
+      await f.locator("[name=returnDate]").fill("2064-06-03");
+      await f.locator("[name=returnTime]").fill("10:00");
       await f.locator("[name=mode]").selectOption("AT_ADDRESS");
       await f.locator("[name=address]").fill(address);
       await submit(f);

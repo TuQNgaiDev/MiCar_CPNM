@@ -198,7 +198,8 @@ sql("UPDATE bookings SET created_at=now() WHERE data->>'flowVersion'='2' AND sta
       "PASS browser staff submit, customer requests revision, immutable old report and automatic delivery completion.",
     );
     const returnForm = customer.locator("[data-return]");
-    await returnForm.locator("..").locator("summary").click();
+    if (!(await returnForm.isVisible()))
+      await returnForm.locator("..").locator("summary").click();
     await returnForm.locator("[name=mode]").selectOption("AT_ADDRESS");
     await returnForm.locator("[name=address]").fill("85 Trần Thái Tông, Cầu Giấy, Hà Nội");
     await formSubmit(customer, returnForm);

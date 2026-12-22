@@ -315,13 +315,14 @@
             Date.now() + 3600000,
           ),
         );
-    const end = saved?.scheduled_end
-      ? new Date(saved.scheduled_end)
-      : new Date(+start + 3600000);
+    const chosen = local(start);
+    const duration = saved?.scheduled_end
+      ? Math.max(60000, +new Date(saved.scheduled_end) - +start)
+      : 3600000;
     const scheduled = pickup
       ? `<p class="flow-muted">Lịch nhận xe trả hiện tại: ${dates(pickup.scheduled_start)} · ${esc(pickup.address)} · ${esc(pickup.employee_name || "Đang phân công nhân viên")}.</p>`
       : "";
-    const form = `<details><summary>${pending ? "Sửa đề nghị trả xe" : pickup ? "Đề nghị đổi lịch nhận xe trả" : "Đề nghị trả xe / trả sớm"}</summary><form class="flow-form" data-return-address data-store-address="${esc(b.vehicle?.address || "")}" data-customer-address="${esc(saved?.mode === "AT_ADDRESS" ? saved.address : b.deliveryMode === "delivery" ? b.deliveryAddress || "" : user.address || "")}" ${pending ? "data-flow-form" : "data-return"}>${hidden("operation", pending ? "editReturn" : "requestReturn")}${pending ? hidden("requestId", pending.id) + hidden("requestUpdatedAt", pending.updated_at) : hidden("bookingId", b.id)}${input("scheduledStart", "Thời gian trả", local(start), "datetime-local")}${input("scheduledEnd", "Dự kiến hoàn tất nhận xe", local(end), "datetime-local")}${select(
+    const form = `<details ${pending || pickup ? "" : "open"}><summary>${pending ? "Sửa đề nghị trả xe" : pickup ? "Đề nghị đổi lịch nhận xe trả" : "Chọn lịch trả xe / trả sớm"}</summary><p class="flow-muted">Bạn có thể chọn ngày, giờ trả sớm hơn lịch thuê. Điều phối sẽ duyệt và sắp xếp nhận xe; tiền thuê đã chốt được giữ nguyên.</p><form class="flow-form" data-return-address data-return-duration="${duration}" data-store-address="${esc(b.vehicle?.address || "")}" data-customer-address="${esc(saved?.mode === "AT_ADDRESS" ? saved.address : b.deliveryMode === "delivery" ? b.deliveryAddress || "" : user.address || "")}" ${pending ? "data-flow-form" : "data-return"}>${hidden("operation", pending ? "editReturn" : "requestReturn")}${pending ? hidden("requestId", pending.id) + hidden("requestUpdatedAt", pending.updated_at) : hidden("bookingId", b.id)}${input("returnDate", "Ngày trả xe mong muốn", chosen.slice(0, 10), "date", `min="${local(Date.now()).slice(0, 10)}"`)}${input("returnTime", "Giờ trả xe mong muốn", chosen.slice(11), "time", 'step="60"')}${hidden("scheduledStart", chosen)}${hidden("scheduledEnd", local(+start + duration))}${select(
       "mode",
       "Hình thức",
       [
@@ -574,10 +575,24 @@
           ? list()
           : '<div class="flow-empty">Chọn Chi tiết trạng thái trong Đơn của tôi.</div>') +
       '<p class="flow-feedback" id="flow-error" role="status" aria-live="polite"></p>';
-    root
-      .querySelectorAll("[data-return-address]")
-      .forEach((form) => syncReturnAddress(form, true));
+    root.querySelectorAll("[data-return-address]").forEach((form) => {
+      syncReturnAddress(form, true);
+      syncReturnSchedule(form);
+    });
     dirty = false;
+  }
+  function syncReturnSchedule(form) {
+    const { returnDate, returnTime, scheduledStart, scheduledEnd } =
+      form.elements;
+    const value =
+      returnDate.value && returnTime.value
+        ? returnDate.value + "T" + returnTime.value
+        : "";
+    scheduledStart.value = value;
+    scheduledEnd.value = value
+      ? local(+new Date(value + "+07:00") + Number(form.dataset.returnDuration))
+      : "";
+    updateReturnPreview(form);
   }
   function syncReturnAddress(form, initial = false) {
     const mode = form.elements.mode.value;
@@ -601,9 +616,18 @@
       (form.elements.mode.value === "AT_STORE"
         ? "Trả tại cửa hàng: "
         : "Nhân viên đến nhận tại: ") +
-      (form.elements.address.value.trim() || "Chưa nhập địa chỉ đến nhận");
+      (form.elements.address.value.trim() || "Chưa nhập địa chỉ đến nhận") +
+      (form.elements.scheduledStart.value
+        ? " · Lịch bạn chọn: " +
+          dates(form.elements.scheduledStart.value + "+07:00")
+        : "");
   }
   root.addEventListener("change", (event) => {
+    if (
+      ["returnDate", "returnTime"].includes(event.target.name) &&
+      event.target.closest("[data-return-address]")
+    )
+      syncReturnSchedule(event.target.form);
     if (
       event.target.name === "mode" &&
       event.target.closest("[data-return-address]")
@@ -611,6 +635,11 @@
       syncReturnAddress(event.target.form);
   });
   root.addEventListener("input", (event) => {
+    if (
+      ["returnDate", "returnTime"].includes(event.target.name) &&
+      event.target.closest("[data-return-address]")
+    )
+      syncReturnSchedule(event.target.form);
     if (
       event.target.name === "address" &&
       event.target.closest("[data-return-address]")
@@ -800,6 +829,7 @@
         !confirm("Xác nhận gửi thao tác xử lý hủy đơn?")
       )
         return;
+      if (form.matches("[data-return-address]")) syncReturnSchedule(form);
       return mutate(
         Object.fromEntries(new FormData(form)),
         form,
