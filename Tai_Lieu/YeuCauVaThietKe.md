@@ -44,7 +44,7 @@ diện không thay thế phân quyền. Khách ở khu vực Đơn của tôi; n
 | FR-08 | Xe quá hạn và trạng thái sau trả | Quá hạn chưa có lịch thu hồi dự kiến thì chặn đặt tiếp; có lịch do admin ghi nhận mới xét lịch tương lai; luôn chặn giao đơn kế tiếp cho đến khi xe thực sự sẵn sàng; cảnh báo đơn bị ảnh hưởng. |
 | FR-09 | Phụ phí, thu tiền và hoàn thành  | Đối chiếu giao/trả, tính phụ phí theo phiên bản đơn; khách xác nhận; nhân viên ghi nhận tiền đã thu; hoàn thành khi đủ điều kiện vật lý và tài chính, không thu lặp.                             |
 | FR-10 | Tiến độ và truy vết              | Hiển thị tiến độ, trạng thái phân công, lịch sử người/thời điểm; phân biệt khách đã trả, nhân viên tiếp nhận và xe về cửa hàng; tổng kết đơn có số tiền và biên bản.                             |
-| FR-11 | Hủy, ngoại lệ và quản trị hỗ trợ | Hủy đơn chờ hoặc gửi yêu cầu theo trạng thái; admin xử lý có lý do; bảo toàn lịch sử thất bại/thử lại, hoàn tiền và thay đổi quyền.                                                              |
+| FR-11 | Hủy, ngoại lệ và quản trị        | Hủy đơn chờ hoặc gửi yêu cầu theo trạng thái; admin xử lý có lý do; bảo toàn lịch sử thất bại/thử lại, hoàn tiền và thay đổi quyền.                                                              |
 
 ## 4. Quy tắc nghiệp vụ
 
@@ -203,3 +203,33 @@ Kết quả dựa trên đợt chạy local được đính kèm tại
 Các ca lỗi được mong đợi bị từ chối vẫn được tính là đạt khi API/UI trả đúng lỗi
 và dữ liệu không thay đổi trái quy tắc. Một số thao tác xác nhận/thanh toán được
 kiểm tra đồng thời; không thay thế đánh giá chịu tải.
+
+## 10. Cơ sở dữ liệu hiện hành: 15 bảng
+
+| Nhóm                  | Bảng                        | Nhiệm vụ                                                        |
+| --------------------- | --------------------------- | --------------------------------------------------------------- |
+| Tài khoản và danh mục | `users`                     | Hồ sơ, vai trò, mật khẩu và trạng thái nhận việc của nhân viên. |
+| Tài khoản và danh mục | `vehicles`                  | Kho xe, giá và tình trạng sẵn sàng.                             |
+| Tài khoản và danh mục | `promotions`                | Mã ưu đãi và điều kiện áp dụng.                                 |
+| Tài khoản và danh mục | `site_content`              | Nội dung liên hệ, địa điểm và FAQ; không lưu phiếu hỗ trợ.      |
+| Đơn thuê              | `rental_orders`             | Đơn tổng và khóa chống tạo lặp.                                 |
+| Đơn thuê              | `bookings`                  | Từng đơn thuê, lịch và điều khoản đã chấp nhận.                 |
+| Đơn thuê              | `booking_events`            | Lịch sử nghiệp vụ của đơn.                                      |
+| Đơn thuê              | `payments`                  | Các khoản giữ chỗ, thu thêm và hoàn tiền.                       |
+| Giao nhận             | `logistics_contracts`       | Trạng thái xác nhận hợp đồng của đơn.                           |
+| Giao nhận             | `logistics_tasks`           | Phân công, lịch, địa chỉ và trạng thái công việc giao/thu hồi.  |
+| Giao nhận             | `logistics_inspections`     | Km, nhiên liệu, phụ kiện và tình trạng xe.                      |
+| Giao nhận             | `logistics_photos`          | Thông tin ảnh biên bản.                                         |
+| Giao nhận             | `logistics_confirmations`   | Xác nhận của nhân viên và khách.                                |
+| Giao nhận             | `logistics_history`         | Lịch sử chuyển trạng thái công việc.                            |
+| Giao nhận             | `logistics_return_requests` | Đề nghị trả sớm và đổi lịch thu hồi.                            |
+
+Đã loại bỏ bảng đánh giá `reviews`, phiếu hỗ trợ `contact_messages` và nhật ký
+bật/tắt nhân viên `employee_activity_events`. Các API đánh giá/phiếu hỗ trợ cũ
+trả 404; thao tác yêu cầu kiểm tra lại biên bản giao nhận vẫn hoạt động, không
+liên quan chức năng đánh giá chuyến.
+
+Cài mới chạy `setup.php` sẽ tạo 15 bảng. Với database cũ, triển khai mã mới
+trước, sao lưu rồi chạy `backend/database/giam-con-15-bang.sql`; file dùng
+`RESTRICT` để không tự xóa các đối tượng phụ thuộc ngoài dự kiến. Không tự động
+xóa bảng mỗi khi chạy setup.

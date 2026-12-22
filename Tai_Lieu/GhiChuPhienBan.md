@@ -60,8 +60,8 @@ chạm `.env`, database hoặc ảnh của local/VPS đang vận hành.
 | Phạm vi                       | Kết quả                                                         | Minh chứng                                                                    |
 | ----------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | Unit PHP                      | 130 phép kiểm tra đạt, 0 lỗi                                    | `DonViQuyTacNghiepVu` trong báo cáo JSON và nhật ký                           |
-| Chín suite API chính          | 46 nhóm đạt                                                     | Giao/thu hồi, thời gian, phụ phí và ca HTTP/upload mới                        |
-| Sáu suite API/hồi quy bổ sung | Tất cả đạt                                                      | Tài khoản, CRUD, nội dung, hỗ trợ, tương thích, thanh toán và đồng thời       |
+| Chín suite API chính          | 47 nhóm đạt                                                     | Giao/thu hồi, thời gian, phụ phí và ca HTTP/upload mới                        |
+| Sáu suite API/hồi quy bổ sung | Tất cả đạt                                                      | Tài khoản, CRUD, nội dung, API cũ đã bỏ, tương thích, thanh toán và đồng thời |
 | 11 suite Playwright hiện hành | Tất cả đạt                                                      | Tài khoản, giao/thu hồi, ngoại lệ, điều kiện, v2, ưu đãi, phân loại và đơn cũ |
 | Tổng suite hiện hành          | **27 đạt, 0 lỗi**                                               | [KetQuaKiemThu.json](../Unit_Test/KetQuaKiemThu.json)                         |
 | Sáu bài giao diện lịch sử     | `SKIP`, không tính là đạt                                       | Đã xác nhận script trả thông báo bỏ qua                                       |
@@ -142,4 +142,17 @@ triển khai; không coi kết quả CI đầu là thành công.
 
 ## 9. Danh mục xe trên trang chủ
 
-Trang chủ hiển thị toàn bộ danh mục công khai thay vì giới hạn tám xe đầu. Bộ lọc Tất cả/Ô tô/Xe máy lọc trực tiếp danh mục và có trạng thái lựa chọn. Xe đang thuê vẫn hiển thị với nhãn tương ứng; lịch trống và quyền đặt xe được backend kiểm tra theo thời gian chọn. Xe tạm ngừng/cần kiểm tra hoặc bảo dưỡng tiếp tục tuân theo quy tắc công khai hiện có.
+Trang chủ hiển thị toàn bộ danh mục công khai thay vì giới hạn tám xe đầu. Bộ
+lọc Tất cả/Ô tô/Xe máy lọc trực tiếp danh mục và có trạng thái lựa chọn. Xe đang
+thuê vẫn hiển thị với nhãn tương ứng; lịch trống và quyền đặt xe được backend
+kiểm tra theo thời gian chọn. Xe tạm ngừng/cần kiểm tra hoặc bảo dưỡng tiếp tục
+tuân theo quy tắc công khai hiện có.
+
+## 10. Tinh gọn cơ sở dữ liệu
+
+Schema hiện hành còn 15 bảng. Bỏ `reviews`, `contact_messages`,
+`employee_activity_events`; loại bỏ truy vấn đánh giá/phiếu hỗ trợ và ghi nhật
+ký riêng tương ứng. Giữ nguyên tài khoản, kho xe, các đơn hiện có, thanh toán và
+toàn bộ luồng giao/thu hồi; trạng thái nhận việc vẫn nằm trong
+`users.logistics_active`. API cũ của hai chức năng đã bỏ trả 404. Migration áp
+dụng sau khi triển khai mã mới và sao lưu, không dùng CASCADE.

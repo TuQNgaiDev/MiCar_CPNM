@@ -39,9 +39,9 @@ thích; không dùng ca cũ để thay quy tắc v2.
 | 6      | `ApiDieuKienGiaoNhan.py`    | 4 nhóm thời điểm, xe quá hạn/lịch thu hồi dự kiến, địa chỉ trả, tình trạng sau trả và danh tính người tiếp nhận.                                                            |
 | 7      | `ApiChucNangCoBan.py`       | 3 nhóm dữ liệu tài khoản, lỗi tiếng Việt/lịch trống, tổng tiền và quyền riêng tư.                                                                                           |
 | 8      | `ApiChinhSachThueV2.py`     | 2 nhóm ô tô/xe máy: thuê 26 giờ, cấm giờ tận nơi, nhiên liệu, trả trễ và tất toán.                                                                                          |
-| 9      | `ApiHopDongVaTaiAnh.py`     | 3 nhóm quy ước HTTP/JSON/CSRF, quyền và biên ảnh 5 MiB, khoản cọc 30% và chứng cứ đã khóa.                                                                                  |
+| 9      | `ApiHopDongVaTaiAnh.py`     | 4 nhóm quy ước HTTP/JSON/CSRF và schema 15 bảng, quyền và biên ảnh 5 MiB, khoản cọc 30% và chứng cứ đã khóa.                                                                |
 
-Chín bộ API chính có **46 nhóm kết quả**. Mỗi nhóm có thể chứa nhiều phép kiểm
+Chín bộ API chính có **47 nhóm kết quả**. Mỗi nhóm có thể chứa nhiều phép kiểm
 tra; số nhóm không phải tỷ lệ bao phủ mã nguồn.
 
 ### 2.3. Giao diện hiện hành
@@ -353,3 +353,7 @@ Một “suite” là một bộ kiểm thử được runner gọi; một “nh
 ảnh hiển thị là 5 MB; mã kiểm tra theo 5 × 1024 × 1024 byte (5 MiB). Mỗi lần
 dùng `--only` hoặc `--api-only`, báo cáo trong `output/` chỉ mô tả phạm vi đã
 chọn và vẫn gồm bộ unit; không coi đó là kết quả chạy đủ 27 bộ.
+
+`ApiHopDongVaTaiAnh.py` có thêm HTTP-04: kiểm tra đúng 15 bảng, tạo ba bảng cũ
+trong fixture, chạy migration hai lần, kiểm tra user không đổi và các API đã bỏ
+trả 404. Không dùng test này trên database vận hành.

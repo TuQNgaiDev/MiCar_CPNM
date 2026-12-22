@@ -36,12 +36,10 @@ payload['active']=False
 staff.call('adminSaveVehicle',payload)
 assert not any(car['id']==payload['id'] for car in b.call('bootstrap')['catalog']['vehicles'])
 print('PASS content settings round-trip, FAQ validation, role protection, local photo upload, vehicle create/edit/archive and computed statistics.')
-created=b.call('contact',{'name':'Khách thử','phone':'0909123456','email':'nguyenminhan@example.com','topic':'support','message':'Yêu cầu thử'},201)['entry']
-ticket_id=created['ticketId'].removeprefix('HT-')
-staff.call('adminContact',{'id':ticket_id,'status':'done','note':'Ghi chú nội bộ','reply':'Phản hồi cho khách'})
-ticket=next(ticket for ticket in b.call('contacts')['tickets'] if ticket['id']==created['ticketId'])
-assert ticket['reply']=='Phản hồi cho khách' and 'note' not in ticket
-assert not any(ticket['id']==created['ticketId'] for ticket in worker.call('contacts')['tickets'])
+b.call('contact',{},404)
+b.call('contacts',expected=404)
+staff.call('adminContact',{},404)
+staff.call('adminReview',{},404)
 booking=b.call('createBooking',dict(carId='vios-2023',pickupDate='2028-06-01',returnDate='2028-06-03',renterName='Nguyễn Minh An',renterPhone='0909123456',renterEmail='nguyenminhan@example.com',paymentMethod='VietQR'),201)['booking']
 staff.call('staffUpdate',{'id':booking['id'],'operation':'confirm'})
 b.call('cancelBooking',{'id':booking['id'],'reason':'Đổi lịch'})
@@ -52,7 +50,7 @@ assert not reloaded['cancelRequested'] and reloaded['cancelResolution']=='Đã t
 assert b.call('bookingEvents&id='+booking['id'])['events']
 worker.call('bookingEvents&id='+booking['id'],expected=404)
 staff.call('staffUpdate',{'id':booking['id'],'operation':'cancel'})
-print('PASS support ticket ownership/private notes, customer-visible reply, cancellation rejection and authorized booking history.')
+print('PASS retired support/review routes, cancellation rejection and authorized booking history.')
 from ApiTichHopHeThong import Client
 reset=Client()
 reset_email='9'+suffix+'@example.com'

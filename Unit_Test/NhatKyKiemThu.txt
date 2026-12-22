@@ -1,6 +1,5 @@
-MiCar — Kết quả cập nhật đơn giá giờ thuê
+MiCar — Nghiệm thu schema 15 bảng
 27 suite đạt, 0 lỗi; 130 phép kiểm tra đơn vị.
-Mỗi mục là log của lần chạy thành công cuối cùng cho suite tương ứng.
 
 DonViQuyTacNghiepVu — PASS
 PASS UT-PRICE-01 two calendar days
@@ -177,7 +176,7 @@ PASS EX-03 cancellation cannot bypass delivery-start restriction through legacy 
 PASS EX-04 owner edit/withdraw, immutable processed requests, assigned-return change approval and start blocked while awaiting decision.
 PASS EX-05 failed pickup retry preserves approved address/time/mode/contact/depot and rejects duplicate active retry.
 PASS EX-06 unassigned admin balance collection, actor audit, single payment and automatic completion.
-PASS EX-07 employee inactive excluded, admin-only audited toggle and busy-worker protection.
+PASS EX-07 employee inactive excluded, admin-only availability toggle and busy-worker protection.
 PASS EX-08 concurrent cancellation/start serialized with one accepted operation and no contradictory state.
 PASS EX-09 concurrent return edit/approval rejects stale versions; withdrawn/stale requests cannot create an unintended pickup.
 
@@ -216,12 +215,16 @@ INSERT 0 1
 PASS HTTP-01 invalid/missing CSRF, malformed/array/oversized JSON, unsupported methods and unknown route rejected without profile changes.
 PASS HTTP-02 document and vehicle images accept 5MiB, reject 5MiB+1/fake content, preserve prior files and enforce roles.
 PASS HTTP-03 current 26h quote/deposit30%, single payment, report photo 5MiB boundary, private access and frozen evidence.
+PASS HTTP-04 exactly 15 tables, repeatable legacy-table migration preserves users, retired APIs reject and dashboard still loads.
+psql:backend/database/giam-con-15-bang.sql:4: NOTICE:  table "reviews" does not exist, skipping
+psql:backend/database/giam-con-15-bang.sql:5: NOTICE:  table "contact_messages" does not exist, skipping
+psql:backend/database/giam-con-15-bang.sql:6: NOTICE:  table "employee_activity_events" does not exist, skipping
 
 ApiTichHopHeThong — PASS
 Database ready.
 INSERT 0 1
 PASS registration, server pricing, conflict, ownership, cancellation, expiry, profile privilege protection, staff authorization, review eligibility, logout.
-PASS staff lifecycle, duplicate deposit protection, completed-trip review, duplicate review rejection, contact persistence.
+PASS staff lifecycle, duplicate deposit protection, retired review/contact APIs rejected.
 PASS confirmed cancellation request, manual refund, duplicate refund protection.
 PASS three roles, admin-only APIs, assignment ownership, duplicate acceptance, staff cancellation denial, customer receipt and last self-role protection.
 PASS admin assignment, reassignment and revoked worker access.
@@ -230,7 +233,7 @@ ApiHoiQuyNghiepVu — PASS
 Database ready.
 INSERT 0 1
 PASS registration, server pricing, conflict, ownership, cancellation, expiry, profile privilege protection, staff authorization, review eligibility, logout.
-PASS staff lifecycle, duplicate deposit protection, completed-trip review, duplicate review rejection, contact persistence.
+PASS staff lifecycle, duplicate deposit protection, retired review/contact APIs rejected.
 PASS confirmed cancellation request, manual refund, duplicate refund protection.
 PASS three roles, admin-only APIs, assignment ownership, duplicate acceptance, staff cancellation denial, customer receipt and last self-role protection.
 PASS admin assignment, reassignment and revoked worker access.
@@ -250,7 +253,7 @@ ApiAnhTinhTrangXe — PASS
 Database ready.
 INSERT 0 1
 PASS registration, server pricing, conflict, ownership, cancellation, expiry, profile privilege protection, staff authorization, review eligibility, logout.
-PASS staff lifecycle, duplicate deposit protection, completed-trip review, duplicate review rejection, contact persistence.
+PASS staff lifecycle, duplicate deposit protection, retired review/contact APIs rejected.
 PASS confirmed cancellation request, manual refund, duplicate refund protection.
 PASS three roles, admin-only APIs, assignment ownership, duplicate acceptance, staff cancellation denial, customer receipt and last self-role protection.
 PASS admin assignment, reassignment and revoked worker access.
@@ -260,12 +263,12 @@ ApiNoiDungVaQuanLyXe — PASS
 Database ready.
 INSERT 0 1
 PASS registration, server pricing, conflict, ownership, cancellation, expiry, profile privilege protection, staff authorization, review eligibility, logout.
-PASS staff lifecycle, duplicate deposit protection, completed-trip review, duplicate review rejection, contact persistence.
+PASS staff lifecycle, duplicate deposit protection, retired review/contact APIs rejected.
 PASS confirmed cancellation request, manual refund, duplicate refund protection.
 PASS three roles, admin-only APIs, assignment ownership, duplicate acceptance, staff cancellation denial, customer receipt and last self-role protection.
 PASS admin assignment, reassignment and revoked worker access.
 PASS content settings round-trip, FAQ validation, role protection, local photo upload, vehicle create/edit/archive and computed statistics.
-PASS support ticket ownership/private notes, customer-visible reply, cancellation rejection and authorized booking history.
+PASS retired support/review routes, cancellation rejection and authorized booking history.
 PASS administrator reauthentication for reset, old-password rejection and session revocation after password reset/change.
 PASS backend promotion lookup, minimum days, discount cap and disabled-code rejection.
 PASS unlimited discount cap matches frontend preview and conflicting discount types are rejected.
@@ -274,7 +277,7 @@ ApiThanhToanVaBienBan — PASS
 Database ready.
 INSERT 0 1
 PASS registration, server pricing, conflict, ownership, cancellation, expiry, profile privilege protection, staff authorization, review eligibility, logout.
-PASS staff lifecycle, duplicate deposit protection, completed-trip review, duplicate review rejection, contact persistence.
+PASS staff lifecycle, duplicate deposit protection, retired review/contact APIs rejected.
 PASS confirmed cancellation request, manual refund, duplicate refund protection.
 PASS three roles, admin-only APIs, assignment ownership, duplicate acceptance, staff cancellation denial, customer receipt and last self-role protection.
 PASS admin assignment, reassignment and revoked worker access.
@@ -355,5 +358,5 @@ PASS legacy ongoing booking can still be received and closed without fabricated 
 GiaoDienKhungTrang — PASS
 Database ready.
 INSERT 0 1
+PASS home catalog >8 cars, rented badge, car/motorbike/all filters.
 PASS guest shells 390/768/1440px, unified dashboard orders/vehicles/accounts/promotions, profile, and old-route redirects.
-

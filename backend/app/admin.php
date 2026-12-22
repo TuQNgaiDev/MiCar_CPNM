@@ -80,12 +80,8 @@ function adminAction(string $action, array $data): void
             }, query(
                 "SELECT id,email,phone,role,profile,logistics_active FROM users ORDER BY id",
             )->fetchAll(PDO::FETCH_ASSOC)),
-            "contacts" => query(
-                "SELECT * FROM contact_messages ORDER BY created_at DESC",
-            )->fetchAll(PDO::FETCH_ASSOC),
-            "reviews" => query(
-                "SELECT r.*,u.profile->>'fullName' AS author FROM reviews r JOIN users u ON u.id=r.user_id ORDER BY r.created_at DESC",
-            )->fetchAll(PDO::FETCH_ASSOC),
+            "contacts" => [],
+            "reviews" => [],
             "vehicles" => $catalog["vehicles"],
             "content" => siteContent(),
             "promotions" => $catalog["promos"],
@@ -124,33 +120,6 @@ function adminAction(string $action, array $data): void
         query("UPDATE vehicles SET data=?::jsonb WHERE id=?", [
             json_encode($car),
             $data["id"],
-        ]);
-    } elseif ($action === "adminContact") {
-        if (
-            !in_array(
-                $data["status"] ?? "",
-                ["new", "processing", "done"],
-                true,
-            )
-        ) {
-            fail("Trạng thái không hợp lệ.");
-        }
-        query(
-            "UPDATE contact_messages SET data=data || ?::jsonb,handled=? WHERE id=?",
-            [
-                json_encode([
-                    "status" => $data["status"],
-                    "note" => trim($data["note"] ?? ""),
-                    "reply" => trim($data["reply"] ?? ""),
-                ]),
-                $data["status"] === "done" ? "true" : "false",
-                $data["id"] ?? 0,
-            ],
-        );
-    } elseif ($action === "adminReview") {
-        query("UPDATE reviews SET hidden=? WHERE id=?", [
-            !empty($data["hidden"]) ? "true" : "false",
-            $data["id"] ?? 0,
         ]);
     } elseif ($action === "adminVerify") {
         $profile=query('SELECT profile FROM users WHERE id=?',[$data['id']??0])->fetchColumn();

@@ -90,8 +90,8 @@ op2=lambda active:a.call('logistics',dict(operation='employeeActive',employeeId=
 op2(False);bid=create();sql(f"UPDATE bookings SET created_at=now()-interval '61 minutes' WHERE id='{bid}'");assert get(bid)['assignedTo']!=str(wid);sql(f"UPDATE bookings SET created_at=now() WHERE id='{bid}'");tid=get(bid)['tasks'][0]['id'];assert str(wid) not in [str(e['id']) for e in get(bid)['tasks'][0]['availableEmployees']]
 a.call('deliveryFlow',dict(operation='assign',taskId=tid,employeeId=wid),409);op2(True);op(a,'assign',taskId=tid,employeeId=wid)
 a.call('logistics',dict(operation='employeeActive',employeeId=wid,active=False),409);x.call('logistics',dict(operation='employeeActive',employeeId=wid,active=False),403)
-assert int(sql(f"SELECT count(*) FROM employee_activity_events WHERE employee_id={wid} AND actor_id={aid}"))==2
-print('PASS EX-07 employee inactive excluded, admin-only audited toggle and busy-worker protection.',flush=True)
+assert sql(f"SELECT logistics_active FROM users WHERE id={wid}")=="t"
+print('PASS EX-07 employee inactive excluded, admin-only availability toggle and busy-worker protection.',flush=True)
 # Competing start/cancel: only one can win; pending cancellation must never coexist with a started task.
 o2=clone('owner');w2=clone('worker')
 with concurrent.futures.ThreadPoolExecutor() as pool:

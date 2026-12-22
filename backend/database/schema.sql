@@ -26,16 +26,6 @@ CREATE TABLE IF NOT EXISTS payments (
  actor_id bigint NOT NULL REFERENCES users(id), created_at timestamptz NOT NULL DEFAULT now(),
  UNIQUE(booking_id,kind)
 );
-CREATE TABLE IF NOT EXISTS reviews (
- id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, booking_id text NOT NULL UNIQUE REFERENCES bookings(id),
- user_id bigint NOT NULL REFERENCES users(id), car_id text NOT NULL REFERENCES vehicles(id),
- rating integer NOT NULL CHECK(rating BETWEEN 1 AND 5), comment text NOT NULL, created_at timestamptz NOT NULL DEFAULT now()
-);
-CREATE TABLE IF NOT EXISTS contact_messages (
- id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, data jsonb NOT NULL, handled boolean NOT NULL DEFAULT false,
- created_at timestamptz NOT NULL DEFAULT now()
-);
-ALTER TABLE reviews ADD COLUMN IF NOT EXISTS hidden boolean NOT NULL DEFAULT false;
 CREATE TABLE IF NOT EXISTS promotions(code text PRIMARY KEY, data jsonb NOT NULL);
 
 ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check;
@@ -45,9 +35,6 @@ ALTER TABLE payments DROP CONSTRAINT IF EXISTS payments_kind_check;
 ALTER TABLE payments ADD CONSTRAINT payments_kind_check CHECK(kind IN ('deposit','balance','refund','surcharge'));
 ALTER TABLE users ALTER COLUMN phone DROP NOT NULL;
 CREATE TABLE IF NOT EXISTS site_content(key text PRIMARY KEY, data jsonb NOT NULL);
-ALTER TABLE contact_messages ADD COLUMN IF NOT EXISTS user_id bigint REFERENCES users(id);
-CREATE INDEX IF NOT EXISTS contact_messages_owner ON contact_messages(user_id);
-CREATE INDEX IF NOT EXISTS reviews_public_car ON reviews(car_id) WHERE hidden=false;
 CREATE INDEX IF NOT EXISTS bookings_completed_car ON bookings(car_id) WHERE status='completed';
 CREATE INDEX IF NOT EXISTS booking_events_history ON booking_events(booking_id,created_at,id);
 ALTER TABLE users ADD COLUMN IF NOT EXISTS auth_version integer NOT NULL DEFAULT 1;

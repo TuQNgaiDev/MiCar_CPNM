@@ -64,10 +64,6 @@ ALTER TABLE logistics_return_requests ADD COLUMN IF NOT EXISTS updated_at timest
 -- Customer withdrawal keeps the request as history instead of deleting it.
 ALTER TABLE logistics_return_requests DROP CONSTRAINT IF EXISTS logistics_return_requests_status_check;
 ALTER TABLE logistics_return_requests ADD CONSTRAINT logistics_return_requests_status_check CHECK(status IN ('PENDING','APPROVED','REJECTED','WITHDRAWN'));
-CREATE TABLE IF NOT EXISTS employee_activity_events (
- id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, employee_id bigint NOT NULL REFERENCES users(id),
- actor_id bigint NOT NULL REFERENCES users(id), active boolean NOT NULL, created_at timestamptz NOT NULL DEFAULT clock_timestamp()
-);
 
 CREATE UNIQUE INDEX IF NOT EXISTS logistics_pending_return ON logistics_return_requests(booking_id) WHERE status='PENDING';
 

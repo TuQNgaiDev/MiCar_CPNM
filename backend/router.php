@@ -69,9 +69,7 @@ try {
                     fn($promo) => ($promo["active"] ?? true) !== false,
                 ),
             );
-            $catalog["reviews"] = query(
-                "SELECT r.car_id,r.rating,r.comment,r.created_at AS date,u.profile->>'fullName' AS author FROM reviews r JOIN users u ON u.id=r.user_id WHERE r.hidden=false ORDER BY r.created_at DESC",
-            )->fetchAll(PDO::FETCH_ASSOC);
+            $catalog["reviews"] = [];
             respond([
                 "ok" => true,
                 "catalog" => $catalog,

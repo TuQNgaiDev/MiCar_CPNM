@@ -109,3 +109,19 @@ worker.request('deliveryFlow',dict(operation='submit',taskId=tid))
 worker.upload('logisticsPhoto',PNG,{'taskId':tid},409)
 assert sql(f'SELECT count(*) FROM logistics_photos WHERE task_id={int(tid)}')=='1'
 print('PASS HTTP-03 current 26h quote/deposit30%, single payment, report photo 5MiB boundary, private access and frozen evidence.',flush=True)
+
+expected={'users','vehicles','bookings','booking_events','payments','promotions','site_content','rental_orders','logistics_contracts','logistics_tasks','logistics_inspections','logistics_photos','logistics_confirmations','logistics_history','logistics_return_requests'}
+tables=lambda:set(sql("SELECT tablename FROM pg_tables WHERE schemaname='public'").splitlines())
+assert tables()==expected,tables()
+before=sql("SELECT md5(string_agg(to_jsonb(u)::text,'' ORDER BY id)) FROM users u")
+for table in ['reviews','contact_messages','employee_activity_events']:
+ sql('CREATE TABLE '+table+' (id bigint PRIMARY KEY)')
+ sql('INSERT INTO '+table+' VALUES (1)')
+for _ in range(2):
+ subprocess.run(['psql','-w','-h',HOST,'-p',PORT,os.getenv('MICAR_TEST_DATABASE','micar'),'-v','ON_ERROR_STOP=1','-f','backend/database/giam-con-15-bang.sql'],check=True,stdout=subprocess.DEVNULL)
+assert tables()==expected
+assert before==sql("SELECT md5(string_agg(to_jsonb(u)::text,'' ORDER BY id)) FROM users u")
+for action in ['contact','contacts','review','staffContacts']:owner.request(action,{} if action in ['contact','review'] else None,status=404)
+admin.request('adminContact',{},404);admin.request('adminReview',{},404)
+assert admin.request('adminData')['users']
+print('PASS HTTP-04 exactly 15 tables, repeatable legacy-table migration preserves users, retired APIs reject and dashboard still loads.',flush=True)

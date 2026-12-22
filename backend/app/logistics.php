@@ -742,7 +742,6 @@ function logisticsAction(array $data = []): never
     } else {
         fail("Không tìm thấy thao tác giao nhận.", 404);
     }
-    if ($op==='employeeActive') query("INSERT INTO employee_activity_events(employee_id,actor_id,active) VALUES(?,?,?)",[$data['employeeId'],$user['id'],$active ? 'true':'false']);
     db()->commit();
     respond(["ok" => true]);
 }

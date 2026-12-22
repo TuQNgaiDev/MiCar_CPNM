@@ -62,7 +62,7 @@ tương thích và kiểm thử hồi quy.
 | ------------- | ------------------------------------------------------------------------ |
 | Giao diện     | HTML, CSS, JavaScript; Tailwind qua CDN tại các trang sử dụng            |
 | Backend       | PHP thuần, session, PDO PostgreSQL                                       |
-| Cơ sở dữ liệu | PostgreSQL; kết hợp bảng quan hệ và JSONB                                |
+| Cơ sở dữ liệu | PostgreSQL; 15 bảng, kết hợp dữ liệu quan hệ và JSONB                    |
 | Kiểm thử      | PHP CLI cho unit test, Python cho API/tích hợp, Playwright cho giao diện |
 | Triển khai    | Nginx, PHP-FPM, cron, GitHub Actions                                     |
 
@@ -249,3 +249,14 @@ MiCar có thư mục release, database, PHP-FPM và cron riêng trên VPS dùng 
 `.env`, session, ảnh và bản sao lưu được giữ ngoài release; script triển khai
 sao lưu database trước cập nhật. Cấu hình mẫu nằm trong `deploy/`. Không đưa
 khóa SSH, tài khoản thật hoặc dump database vào repository.
+
+## 8. Nâng cấp database cũ từ 18 xuống 15 bảng
+
+Cài mới chỉ cần chạy setup như mục 5. Với database đã có từ bản cũ: sao lưu
+database, triển khai mã mới không còn dùng đánh giá/phiếu hỗ trợ, sau đó chạy
+`backend/database/giam-con-15-bang.sql` bằng `psql`/pgAdmin trên đúng database
+cần nâng cấp. Migration chỉ bỏ `reviews`, `contact_messages`,
+`employee_activity_events` và không dùng CASCADE. User, kho xe và 15 bảng còn
+lại được giữ nguyên. Setup không tự thực hiện thao tác xóa này. Danh sách và
+nhiệm vụ của 15 bảng nằm trong
+[Yêu cầu & Thiết kế](Tai_Lieu/YeuCauVaThietKe.md#10-cơ-sở-dữ-liệu-hiện-hành-15-bảng).
