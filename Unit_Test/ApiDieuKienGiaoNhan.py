@@ -131,6 +131,10 @@ prepare_task(tid)
 sql(f"UPDATE bookings SET pickup_at=now()+interval '2 hours 1 minute' WHERE id='{bid}'")
 w.call('deliveryFlow', dict(operation='start',taskId=tid),409)
 sql(f"UPDATE bookings SET pickup_at=now()+interval '1 hour' WHERE id='{bid}'")
+previous='previous-'+stamp
+sql(f"INSERT INTO bookings(id,user_id,car_id,pickup_at,return_at,status,data) SELECT '{previous}',user_id,car_id,now()-interval '1 hour',now()+interval '30 minutes','confirmed',data FROM bookings WHERE id='{bid}'")
+w.call('deliveryFlow',dict(operation='start',taskId=tid),409)
+sql(f"UPDATE bookings SET status='cancelled' WHERE id='{previous}'")
 op(w, "start", taskId=tid)
 
 

@@ -294,6 +294,18 @@ function flowAssertTaskTime(array $task, array $b): void
             409,
         );
     }
+    if ($task["type"] === "DELIVERY" && strtotime($b["pickup_at"]) > time()) {
+        $conflict = query(
+            "SELECT id FROM bookings WHERE car_id=? AND id<>? AND pickup_at<? AND return_at>clock_timestamp() AND (status IN ('confirmed','ongoing') OR (status='pending' AND expires_at>clock_timestamp())) LIMIT 1",
+            [$b["car_id"], $b["id"], $b["pickup_at"]],
+        )->fetchColumn();
+        if ($conflict) {
+            fail(
+                "Xe còn lịch giữ chỗ/thuê của đơn khác trong khoảng giao sớm. Chưa thể bàn giao.",
+                409,
+            );
+        }
+    }
 }
 
 function flowComplete(array $task, array $b, array $user): void
