@@ -650,5 +650,23 @@ test(
     "UT-LATE-2h-no-old-grace",
     fn() => same(rentalSurcharges(1, 0, 0, 0, 2 * 3600, rentalFeePolicy())["timeFee"], 200000),
 );
+test("UT-EARLY-2h-boundary", function () {
+    $at = logisticsEarliestStart("DELIVERY", 10000, 10000);
+    same($at <= 2799, false);
+    same($at <= 2800, true);
+});
+test(
+    "UT-EARLY-respects-later-task",
+    fn() => same(logisticsEarliestStart("DELIVERY", 13600, 10000), 6400),
+);
+test(
+    "UT-EARLY-respects-later-booking",
+    fn() => same(logisticsEarliestStart("DELIVERY", 10000, 13600), 6400),
+);
+test(
+    "UT-EARLY-no-early-pickup",
+    fn() => same(logisticsEarliestStart("PICKUP", 10000, 10000), 10000),
+);
+
 echo "RESULT passed=$passed failed=$failed\n";
 exit($failed ? 1 : 0);

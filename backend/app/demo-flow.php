@@ -279,10 +279,11 @@ function flowAssertTaskTime(array $task, array $b): void
         assertServiceHours($task["mode"], new DateTimeImmutable($task["scheduled_start"]));
         assertServiceHours($task["mode"], new DateTimeImmutable());
     }
-    $scheduled = strtotime($task["scheduled_start"]);
-    if ($task["type"] === "DELIVERY") {
-        $scheduled = max($scheduled, strtotime($b["pickup_at"]));
-    }
+    $scheduled = logisticsEarliestStart(
+        $task["type"],
+        strtotime($task["scheduled_start"]),
+        strtotime($b["pickup_at"]),
+    );
     if ($scheduled > time()) {
         fail(
             "Chưa đến lịch " .
@@ -300,9 +301,6 @@ function flowComplete(array $task, array $b, array $user): void
     flowAssertTaskTime($task, $b);
     $now = query("SELECT clock_timestamp()")->fetchColumn();
     if ($task["type"] === "DELIVERY") {
-        if (strtotime($b["pickup_at"]) > time()) {
-            fail("Chưa đến giờ bàn giao xe theo đơn thuê.", 409);
-        }
         assertVehicleRecovered($b["car_id"], $b["id"]);
         query(
             "UPDATE logistics_tasks SET status='COMPLETED',handover_at=?,completed_at=? WHERE id=?",

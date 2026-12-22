@@ -166,3 +166,7 @@ chiếu token/chuỗi SQL, cây cú pháp Python và cây cú pháp PHP chuẩn 
 đổi. Bộ kiểm thử local sau định dạng đạt 27/27 suite, gồm 130 phép kiểm tra đơn
 vị. Đợt định dạng chưa được push hoặc triển khai VPS; dữ liệu local/VPS không bị
 sửa.
+
+## Giao xe sớm tối đa hai tiếng
+
+Nhân viên được bắt đầu giao, gửi biên bản và khách xác nhận nhận xe từ thời điểm lịch hẹn trừ hai tiếng. Lịch và số tiền thuê gốc giữ nguyên. Thu hồi/trả xe không được tự bắt đầu sớm; trả sớm vẫn đi qua đề nghị đã duyệt. Giữ chặn xe chưa thu hồi, xe cần kiểm tra/bảo dưỡng, quyền người thực hiện và giờ cấm giao/nhận tận nơi.

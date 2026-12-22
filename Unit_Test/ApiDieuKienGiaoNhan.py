@@ -128,6 +128,9 @@ print("PASS GUARD-01 future delivery rejected without changing task/booking.", f
 from HoTroThietLapThoiGian import prepare_task
 
 prepare_task(tid)
+sql(f"UPDATE bookings SET pickup_at=now()+interval '2 hours 1 minute' WHERE id='{bid}'")
+w.call('deliveryFlow', dict(operation='start',taskId=tid),409)
+sql(f"UPDATE bookings SET pickup_at=now()+interval '1 hour' WHERE id='{bid}'")
 op(w, "start", taskId=tid)
 
 
@@ -148,11 +151,17 @@ def inspect(task, km):
 
 
 inspect(tid, 100)
-sql(f"UPDATE bookings SET pickup_at=now()+interval '10 minutes' WHERE id='{bid}'")
+sql(f"UPDATE bookings SET pickup_at=now()+interval '2 hours 1 minute' WHERE id='{bid}'")
 w.call("deliveryFlow", dict(operation="submit", taskId=tid), 409)
-sql(f"UPDATE bookings SET pickup_at=now()-interval '5 minutes' WHERE id='{bid}'")
+# A one-hour-early handover must now succeed and preserve the scheduled price.
+sql(f"UPDATE bookings SET pickup_at=now()+interval '1 hour' WHERE id='{bid}'")
+locked_total = get()['totalAmount']
+
 op(w, "submit", taskId=tid)
 op(o, "customerConfirm", taskId=tid)
+assert get()['status']=='ongoing' and get()['receivedAt'] and get()['totalAmount']==locked_total
+assert sql(f"SELECT pickup_at>now() FROM bookings WHERE id='{bid}'")=='t'
+
 early = (
     datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7)))
     + datetime.timedelta(days=1)

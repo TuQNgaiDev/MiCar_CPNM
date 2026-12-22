@@ -1,6 +1,13 @@
 <?php
 declare(strict_types=1);
 
+// Delivery may start and complete up to two hours before the booked handover.
+// Pickup/return jobs retain their approved schedule.
+function logisticsEarliestStart(string $type, int $scheduledAt, int $pickupAt): int
+{
+    return $type === "DELIVERY" ? max($scheduledAt, $pickupAt) - 2 * 3600 : $scheduledAt;
+}
+
 function logisticsSchedule(array $data): array
 {
     $tz = new DateTimeZone("Asia/Ho_Chi_Minh");

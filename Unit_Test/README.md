@@ -95,10 +95,10 @@ Kết quả mong đợi:
 
 ```text
 PASS UT-...
-RESULT passed=130 failed=0
+RESULT passed=134 failed=0
 ```
 
-Số 130 là số phép kiểm tra tại thời điểm tài liệu này. Khi thêm test, số lượng
+Số 134 là số phép kiểm tra tại thời điểm tài liệu này. Khi thêm test, số lượng
 có thể thay đổi; phải xem `failed=0` và mã thoát, không chỉ so số lượng. Khi
 lỗi, script trả mã thoát khác 0. Có thể chạy phần unit trên macOS/Linux/Windows
 nếu PHP CLI được cài đúng.
@@ -357,3 +357,5 @@ chọn và vẫn gồm bộ unit; không coi đó là kết quả chạy đủ 2
 `ApiHopDongVaTaiAnh.py` có thêm HTTP-04: kiểm tra đúng 15 bảng, tạo ba bảng cũ
 trong fixture, chạy migration hai lần, kiểm tra user không đổi và các API đã bỏ
 trả 404. Không dùng test này trên database vận hành.
+
+Cập nhật giao xe sớm: bộ unit hiện có 134 phép kiểm tra, thêm biên đúng hai giờ, trước biên và lịch thu hồi không áp dụng sớm. Minh chứng toàn bộ cũ ghi 130 phép kiểm tra là của phiên bản trước thay đổi này; ca bổ sung được chạy lại và CI kiểm chứng theo commit triển khai.

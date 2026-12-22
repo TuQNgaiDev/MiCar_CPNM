@@ -14,7 +14,8 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated local server only");
     browser.newPage({ timezoneId: "UTC" }),
   ]);
   const errors = [];
-  const go = (p, path) => p.goto(BASE + "/" + path, { waitUntil: "domcontentloaded" }),
+  const go = (p, path) =>
+      p.goto(BASE + "/" + path, { waitUntil: "domcontentloaded" }),
     api = (p, action, data) =>
       p.evaluate(({ action, data }) => MiCar.api(action, data), {
         action,
@@ -31,7 +32,8 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated local server only");
     await f.locator("[type=submit]").click();
     await f.page().waitForFunction((el) => !el.isConnected, e);
   };
-  const clock = (id) => execFileSync("python3", ["Unit_Test/HoTroThietLapThoiGian.py", String(id)]);
+  const clock = (id) =>
+    execFileSync("python3", ["Unit_Test/HoTroThietLapThoiGian.py", String(id)]);
   try {
     for (const p of [admin, owner, worker]) {
       p.on("pageerror", (e) => errors.push(e.message));
@@ -48,16 +50,20 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated local server only");
     await admin.waitForFunction(
       () => document.querySelector("#login-form")?.dataset.ready === "true",
     );
-    const signed = await admin.evaluate(({ email, password }) => MiCar.login(email, password), {
-      email: process.env.MICAR_TEST_ADMIN_EMAIL || "admin@gmail.com",
-      password: process.env.MICAR_TEST_ADMIN_PASSWORD || "12345678",
-    });
+    const signed = await admin.evaluate(
+      ({ email, password }) => MiCar.login(email, password),
+      {
+        email: process.env.MICAR_TEST_ADMIN_EMAIL || "admin@gmail.com",
+        password: process.env.MICAR_TEST_ADMIN_PASSWORD || "12345678",
+      },
+    );
     assert.ok(signed.ok);
     const stamp = Date.now();
     async function register(p, label) {
       await go(p, "register.html");
       await p.waitForFunction(
-        () => document.querySelector("#register-form")?.dataset.ready === "true",
+        () =>
+          document.querySelector("#register-form")?.dataset.ready === "true",
       );
       const r = await p.evaluate(
         ({ label, stamp }) =>
@@ -72,7 +78,8 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated local server only");
                 customer: "Nguyễn Minh An",
                 outsider: "Phạm Quang Minh",
               }[label] || "Nguyễn Minh An",
-            phone: "07" + String(stamp).slice(-7) + (label === "owner" ? "1" : "2"),
+            phone:
+              "07" + String(stamp).slice(-7) + (label === "owner" ? "1" : "2"),
             password: "GuardBrowser123",
           }),
         { label, stamp },
@@ -85,8 +92,9 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated local server only");
     await api(admin, "adminRole", { id: wid, role: "staff" });
     const car = await admin.evaluate(async (stamp) => {
       const source =
-        (await MiCar.api("bootstrap")).catalog.vehicles.find((v) => v.id === "vios-2023") ||
-        (await MiCar.api("bootstrap")).catalog.vehicles[0];
+        (await MiCar.api("bootstrap")).catalog.vehicles.find(
+          (v) => v.id === "vios-2023",
+        ) || (await MiCar.api("bootstrap")).catalog.vehicles[0];
       const { owner, reviews, ...d } = source;
       const id = "handover-ui-" + stamp;
       await MiCar.api("adminCreateVehicle", {
@@ -98,14 +106,22 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated local server only");
       });
       return id;
     }, stamp);
-    await go(owner, "booking.html?id=" + car + "&pickup=2075-01-01&return=2075-01-03");
+    await go(
+      owner,
+      "booking.html?id=" + car + "&pickup=2075-01-01&return=2075-01-03",
+    );
     await owner.locator("#agree-terms").check();
     await owner.locator("#booking-form [type=submit]").click();
     await owner.waitForSelector("#success-view:not(.hidden)");
     assert.ok(
-      !(await owner.locator("#step-3-ind").getAttribute("class")).includes("text-[#10a352]"),
+      !(await owner.locator("#step-3-ind").getAttribute("class")).includes(
+        "text-[#10a352]",
+      ),
     );
-    assert.equal(await owner.locator("#step-2-ind").getAttribute("aria-current"), "step");
+    assert.equal(
+      await owner.locator("#step-2-ind").getAttribute("aria-current"),
+      "step",
+    );
     assert.equal(
       await owner.locator("[data-report-payment]").innerText(),
       "Xác nhận đã chuyển khoản",
@@ -113,13 +129,16 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated local server only");
     const bid = (await api(owner, "bookings")).bookings[0].id;
     await owner.locator("[data-report-payment]").click();
     await owner.waitForFunction(
-      () => document.querySelector("#step-3-ind")?.getAttribute("aria-current") === "step",
+      () =>
+        document.querySelector("#step-3-ind")?.getAttribute("aria-current") ===
+        "step",
     );
     await owner.waitForURL("**/booking-status.html?**");
     console.log(
       "PASS UI stepper waits for transfer confirmation; payment action has no demo suffix.",
     );
-    const get = async () => (await api(admin, "deliveryFlow")).items.find((b) => b.id === bid);
+    const get = async () =>
+      (await api(admin, "deliveryFlow")).items.find((b) => b.id === bid);
     let b = await get(),
       tid = b.tasks[0].id;
     await api(admin, "deliveryFlow", {
@@ -131,13 +150,31 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated local server only");
     await owner.waitForSelector(".flow-timeline");
     assert.equal(await owner.locator(".flow-timeline li").count(), 7);
     assert.ok(
-      (await owner.locator(".flow-timeline li").nth(1).innerText()).includes("Đã phân công"),
+      (await owner.locator(".flow-timeline li").nth(1).innerText()).includes(
+        "Đã phân công",
+      ),
     );
     await go(worker, "manage.html?id=" + bid);
     await worker.waitForSelector("[data-task]");
     assert.equal(await worker.locator("[data-flow-op=start]").count(), 0);
-    assert.ok((await worker.locator("#flow-root").innerText()).includes("Chưa đến lịch"));
+    assert.ok(
+      (await worker.locator("#flow-root").innerText()).includes(
+        "Chưa đến lịch",
+      ),
+    );
     clock(tid);
+    execFileSync("psql", [
+      "-w",
+      "-h",
+      process.env.MICAR_TEST_PG_HOST || "/tmp",
+      "-p",
+      process.env.MICAR_TEST_PG_PORT || "55439",
+      "micar",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-c",
+      `UPDATE bookings SET pickup_at=now()+interval '1 hour',data=data || jsonb_build_object('pickupDate',to_char((now()+interval '1 hour') AT TIME ZONE 'Asia/Ho_Chi_Minh','YYYY-MM-DD'),'pickupTime',to_char((now()+interval '1 hour') AT TIME ZONE 'Asia/Ho_Chi_Minh','HH24:MI')) WHERE id='${bid}'; UPDATE logistics_tasks SET scheduled_start=now()+interval '1 hour',scheduled_end=now()+interval '2 hours' WHERE id=${tid};`,
+    ]);
     await worker.reload({ waitUntil: "domcontentloaded" });
     await worker.waitForSelector("[data-flow-op=start]");
     await click(worker, "start");
@@ -150,7 +187,9 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated local server only");
       await f.locator("[name=odometerKm]").fill(String(km));
       await f.locator("[name=fuelPercent]").fill("80");
       await f.locator("[name=conditionNote]").fill("Xe vận hành bình thường");
-      await f.locator("[name=accessoriesNote]").fill("Đủ chìa khóa và giấy tờ xe");
+      await f
+        .locator("[name=accessoriesNote]")
+        .fill("Đủ chìa khóa và giấy tờ xe");
       await f.locator("[name=damageNote]").fill("Existing scratch");
       await f.locator("[name=photos]").setInputFiles({
         name: "vehicle.png",
@@ -173,7 +212,9 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated local server only");
     );
     const host = process.env.MICAR_TEST_PG_HOST || "/tmp",
       port = process.env.MICAR_TEST_PG_PORT || "55439";
-    assert.ok(["/tmp", "localhost", "127.0.0.1"].includes(host) && port !== "5432");
+    assert.ok(
+      ["/tmp", "localhost", "127.0.0.1"].includes(host) && port !== "5432",
+    );
     const sql = (statement) =>
       execFileSync("psql", [
         "-w",
@@ -192,7 +233,9 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated local server only");
       `UPDATE bookings SET pickup_at=now()-interval '2 days',return_at=now()-interval '1 minute' WHERE id='${bid}'`,
     );
     await go(admin, "manage.html?id=" + bid);
-    const etaForm = admin.locator("form:has(input[name=operation][value=recoveryEta])");
+    const etaForm = admin.locator(
+      "form:has(input[name=operation][value=recoveryEta])",
+    );
     await etaForm.waitFor();
     const eta = await admin.evaluate(() => {
       const date = new Date(Date.now() + 2 * 3600000);
@@ -201,17 +244,25 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated local server only");
     await etaForm.locator("[name=recoveryExpectedAt]").fill(eta);
     await send(etaForm);
     await admin
-      .locator("form:has(input[name=operation][value=recoveryEta]) [name=recoveryExpectedAt]")
+      .locator(
+        "form:has(input[name=operation][value=recoveryEta]) [name=recoveryExpectedAt]",
+      )
       .waitFor();
     assert.equal(
       await admin
-        .locator("form:has(input[name=operation][value=recoveryEta]) [name=recoveryExpectedAt]")
+        .locator(
+          "form:has(input[name=operation][value=recoveryEta]) [name=recoveryExpectedAt]",
+        )
         .inputValue(),
       eta,
     );
     for (const width of [390, 1440]) {
       await admin.setViewportSize({ width, height: 1000 });
-      assert.ok(await admin.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      assert.ok(
+        await admin.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
     }
     sql(
       `UPDATE bookings SET pickup_at=now()-interval '5 minutes',return_at='2075-01-03T20:00+07',data=data-'recoveryExpectedAt' WHERE id='${bid}'`,
@@ -237,7 +288,10 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated local server only");
     await mode.selectOption("AT_STORE");
     assert.equal(await address.inputValue(), store);
     await mode.selectOption("AT_ADDRESS");
-    assert.equal(await address.inputValue(), "Cổng B, 85 Trần Thái Tông, Cầu Giấy, Hà Nội");
+    assert.equal(
+      await address.inputValue(),
+      "Cổng B, 85 Trần Thái Tông, Cầu Giấy, Hà Nội",
+    );
     await mode.selectOption("AT_STORE");
     await send(f);
     b = await get();
@@ -266,7 +320,9 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated local server only");
     let history = owner.locator(".flow-history").locator("..");
     await history.locator(":scope > summary").click();
     assert.ok((await history.innerText()).includes("Khách xác nhận đã trả xe"));
-    assert.ok((await history.innerText()).includes("Nhân viên tiếp nhận: Lê Hoàng Nam"));
+    assert.ok(
+      (await history.innerText()).includes("Nhân viên tiếp nhận: Lê Hoàng Nam"),
+    );
     console.log(
       "PASS UI return address switches immediately and preserves customer address; explicit condition, customer/staff receipt and automatic store history correct.",
     );
