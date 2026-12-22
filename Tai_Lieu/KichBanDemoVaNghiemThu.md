@@ -52,16 +52,16 @@ ngân hàng.
 
 ## 4. Ví dụ đối chiếu tiền
 
-| Trường hợp                                                | Kết quả theo điều khoản v2                                                                          |
-| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Thuê 26 giờ, giá ngày 680.000đ, chưa có phí giao/giảm giá | 680.000 + 2 × 100.000 = 880.000đ. Giữ chỗ 30% = 264.000đ; còn lại 616.000đ trước phụ phí phát sinh. |
-| Thuê 1 ngày, đi 512 km                                    | Vượt 12 km, thu 12 × 20.000 = 240.000đ.                                                             |
-| Trả trễ 2 giờ 10 phút                                     | Tính 2 giờ × 100.000 = 200.000đ; v2 không miễn 2 giờ.                                               |
-| Ô tô nhiên liệu 80% → 40%                                 | Hụt 40 điểm %, thu 40 × 20.000 = 800.000đ.                                                          |
-| Xe máy nhiên liệu 80% → 40%                               | Hụt 40 điểm %, thu 40 × 10.000 = 400.000đ.                                                          |
-| Hụt đúng 30 điểm %                                        | Chưa tính phụ phí nhiên liệu.                                                                       |
-| Xe bẩn                                                    | 200.000đ vệ sinh nếu được ghi nhận theo biên bản.                                                   |
-| Có vết xước mới                                           | Ghi mô tả, ảnh, số tiền đánh giá; không tự áp giá cố định.                                          |
+| Trường hợp                                                | Kết quả theo điều khoản v2                                                                                      |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Thuê 26 giờ, giá ngày 680.000đ, chưa có phí giao/giảm giá | 680.000 + round(680.000 × 2 ÷ 24) = 736.667đ. Giữ chỗ 30% = 221.000đ; còn lại 515.667đ trước phụ phí phát sinh. |
+| Thuê 1 ngày, đi 512 km                                    | Vượt 12 km, thu 12 × 20.000 = 240.000đ.                                                                         |
+| Trả trễ 2 giờ 10 phút                                     | Tính 2 giờ × 100.000 = 200.000đ; v2 không miễn 2 giờ.                                                           |
+| Ô tô nhiên liệu 80% → 40%                                 | Hụt 40 điểm %, thu 40 × 20.000 = 800.000đ.                                                                      |
+| Xe máy nhiên liệu 80% → 40%                               | Hụt 40 điểm %, thu 40 × 10.000 = 400.000đ.                                                                      |
+| Hụt đúng 30 điểm %                                        | Chưa tính phụ phí nhiên liệu.                                                                                   |
+| Xe bẩn                                                    | 200.000đ vệ sinh nếu được ghi nhận theo biên bản.                                                               |
+| Có vết xước mới                                           | Ghi mô tả, ảnh, số tiền đánh giá; không tự áp giá cố định.                                                      |
 
 ## 5. Ghi nhận nghiệm thu
 

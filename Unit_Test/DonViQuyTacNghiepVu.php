@@ -111,7 +111,9 @@ test('UT-SUMMARY-cancelled-no-collect',fn()=>same(bookingFinancialSummary(array_
 test('UT-SUMMARY-refund-due',fn()=>same(bookingFinancialSummary(array_merge($approved,['status'=>'cancelled','refundAmount'=>300000]),['deposit'=>300000,'refund'=>100000])['refundRemaining'],200000));
 test('UT-SUMMARY-expired-no-collect',fn()=>same(bookingFinancialSummary(array_merge($approved,['status'=>'expired']),[])['remaining'],0));
 
-foreach([[24,1,0],[26,1,2],[48,2,0],[50,2,2],[12,1,0]] as [$hours,$days,$extra])test('UT-24H-'.$hours,function()use($hours,$days,$extra,$at){$p=$at('2027-01-01 08:00');$d=rentalDuration($p,$p->modify('+'.$hours.' hours'),500000);same($d['days'],$days);same($d['rentalHours'],$extra);same($d['subtotal'],$days*500000+$extra*100000);});
+foreach([[24,1,0],[26,1,2],[48,2,0],[50,2,2],[12,1,0]] as [$hours,$days,$extra])test('UT-24H-'.$hours,function()use($hours,$days,$extra,$at){$p=$at('2027-01-01 08:00');$d=rentalDuration($p,$p->modify('+'.$hours.' hours'),500000);same($d['days'],$days);same($d['rentalHours'],$extra);same($d['subtotal'],$days*500000+(int)round(500000*$extra/24));});
+test('UT-HOUR-motorbike-60h',function()use($at){$p=$at('2027-01-01 08:00');$d=rentalDuration($p,$p->modify('+60 hours'),150000);same($d['hourFee'],75000);same($d['subtotal'],375000);});
+test('UT-HOUR-single-rounding',function()use($at){$p=$at('2027-01-01 08:00');$d=rentalDuration($p,$p->modify('+26 hours'),680000);same($d['hourFee'],56667);same($d['subtotal'],736667);});
 foreach([[30,0],[31,620000],[40,800000],[0,0]] as [$loss,$fee])test('UT-FUEL-car-'.$loss,fn()=>same(fuelSurcharge(80,80-$loss,['fuelRate'=>20000])['fuelFee'],$fee));
 test('UT-FUEL-motorbike',fn()=>same(fuelSurcharge(80,40,['fuelRate'=>10000])['fuelFee'],400000));
 foreach(['21:59'=>true,'22:00'=>false,'04:59'=>false,'05:00'=>true] as $time=>$open)test('UT-SERVICE-'.$time,function()use($time,$open,$at){if($open)assertServiceHours('AT_ADDRESS',$at('2027-01-01 '.$time));else rejects(fn()=>assertServiceHours('AT_ADDRESS',$at('2027-01-01 '.$time)));});

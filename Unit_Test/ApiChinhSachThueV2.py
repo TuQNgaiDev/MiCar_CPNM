@@ -21,7 +21,12 @@ fixture=json.loads(Path(__file__).with_name('DuLieuKiemThu.json').read_text())
 for kind,rate in [('car',20000),('motorbike',10000)]:
  v={**fixture,'id':'policy-'+kind+'-'+stamp,'vehicleType':kind,'pricePerDay':500000,'delivery':True};sql("INSERT INTO vehicles(id,data) VALUES('"+v['id']+"','"+json.dumps(v).replace("'","''")+"')")
  p=dict(carId=v['id'],pickupDate='2088-01-01',returnDate='2088-01-02',pickupTime='08:00',returnTime='10:00',renterName='Nguyễn Minh An',renterPhone='0909123456',renterEmail='nguyenminhan@example.com',paymentMethod='VietQR',deliveryMode='pickup')
- q=o.call('quote',p)['quote'];assert (q['days'],q['rentalHours'],q['hourFee'],q['subtotal'],q['depositAmount'])==(1,2,200000,700000,210000),q
+ for price,extra,expected in [(150000,12,375000),(680000,2,736667)]:
+  sql("UPDATE vehicles SET data=jsonb_set(data,'{pricePerDay}','"+str(price)+"'::jsonb) WHERE id='"+v['id']+"'")
+  check={**p,'returnDate':'2088-01-03' if extra==12 else '2088-01-02','returnTime':'20:00' if extra==12 else '10:00'}
+  priced=o.call('quote',check)['quote'];assert priced['subtotal']==expected,(kind,priced)
+ sql("UPDATE vehicles SET data=jsonb_set(data,'{pricePerDay}','500000'::jsonb) WHERE id='"+v['id']+"'")
+ q=o.call('quote',p)['quote'];assert (q['days'],q['rentalHours'],q['hourFee'],q['subtotal'],q['depositAmount'])==(1,2,41667,541667,162500),q
  for at in ['22:00','04:59']:
   o.call('quote',{**p,'deliveryMode':'delivery','pickupTime':at},422)
  for at in ['05:00','21:59']:assert o.call('quote',{**p,'deliveryMode':'delivery','pickupTime':at})['quote']

@@ -212,7 +212,7 @@ Các bài API/trình duyệt tạo dữ liệu trong môi trường riêng. Xem
 chạy vào database vận hành.
 
 Đợt nghiệm thu ngày 22/12/2026 ghi nhận **27/27 bộ kiểm thử đạt**, gồm một bộ
-unit với 128 phép kiểm tra, 15 bộ API/tích hợp và 11 bộ giao diện. Sáu bài giao
+unit với 130 phép kiểm tra, 15 bộ API/tích hợp và 11 bộ giao diện. Sáu bài giao
 diện lịch sử trả `SKIP`, không tính vào số đạt. Xem
 [báo cáo kết quả](Unit_Test/KetQuaKiemThu.json) và
 [nhật ký](Unit_Test/NhatKyKiemThu.txt).

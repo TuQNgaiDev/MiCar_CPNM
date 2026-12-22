@@ -7,7 +7,8 @@ function rentalDuration(DateTimeImmutable $pickup, DateTimeImmutable $return, in
     if($seconds<=0)throw new DomainException('Giờ trả xe phải sau giờ nhận xe.');
     $days=max(1,intdiv($seconds,86400));
     $hours=$seconds>=86400 ? intdiv($seconds%86400,3600) : 0;
-    return ['days'=>$days,'rentalHours'=>$hours,'hourFee'=>$hours*100000,'subtotal'=>$days*$price+$hours*100000];
+    $hourFee=(int)round($price*$hours/24);
+    return ['days'=>$days,'rentalHours'=>$hours,'hourFee'=>$hourFee,'subtotal'=>$days*$price+$hourFee];
 }
 function rentalDays(DateTimeImmutable $pickup, DateTimeImmutable $return): int
 {

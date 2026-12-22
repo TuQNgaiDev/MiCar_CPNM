@@ -88,11 +88,11 @@ print('PASS HTTP-02 document and vehicle images accept 5MiB, reject 5MiB+1/fake 
 
 fixture=json.loads(Path(__file__).with_name('DuLieuKiemThu.json').read_text())
 p=dict(carId='vios-2023',pickupDate='2089-01-01',returnDate='2089-01-02',pickupTime='08:00',returnTime='10:00',renterName='Nguyễn Minh An',renterPhone='0909123456',renterEmail='nguyenminhan@example.com',deliveryMode='pickup',paymentMethod='VietQR')
-q=owner.request('quote',p)['quote'];assert q['totalAmount']==880000 and q['depositAmount']==264000
+q=owner.request('quote',p)['quote'];assert q['totalAmount']==736667 and q['depositAmount']==221000
 bid=owner.request('createBooking',{**p,**q},201)['booking']['id']
 owner.request('reportPayment',{'id':bid});owner.request('reportPayment',{'id':bid})
 bundle=owner.request('deliveryFlow');booking=next(b for b in bundle['items'] if b['id']==bid)
-assert booking['depositAmount']==264000 and sql("SELECT count(*) FROM payments WHERE booking_id='"+bid+"' AND kind='deposit'")=='1'
+assert booking['depositAmount']==221000 and sql("SELECT count(*) FROM payments WHERE booking_id='"+bid+"' AND kind='deposit'")=='1'
 tid=booking['tasks'][0]['id']
 admin.request('deliveryFlow',dict(operation='assign',taskId=tid,employeeId=wid))
 prepare_task(tid)

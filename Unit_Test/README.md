@@ -22,7 +22,7 @@ riêng; không phải mọi ca đều là kiểm thử hộp đen thuần túy.
 
 ### 2.1. Unit test
 
-`DonViQuyTacNghiepVu.php`: 128 phép kiểm tra về giá, voucher, giữ chỗ 30%, hoàn
+`DonViQuyTacNghiepVu.php`: 130 phép kiểm tra về giá, voucher, giữ chỗ 30%, hoàn
 tiền, trạng thái, dữ liệu biên bản, tài khoản, tổng kết tiền, ngày thuê 24 giờ,
 thời gian phục vụ, km và nhiên liệu. Có ca cho điều khoản cũ để bảo đảm tương
 thích; không dùng ca cũ để thay quy tắc v2.
@@ -95,10 +95,10 @@ Kết quả mong đợi:
 
 ```text
 PASS UT-...
-RESULT passed=128 failed=0
+RESULT passed=130 failed=0
 ```
 
-Số 128 là số phép kiểm tra tại thời điểm tài liệu này. Khi thêm test, số lượng
+Số 130 là số phép kiểm tra tại thời điểm tài liệu này. Khi thêm test, số lượng
 có thể thay đổi; phải xem `failed=0` và mã thoát, không chỉ so số lượng. Khi
 lỗi, script trả mã thoát khác 0. Có thể chạy phần unit trên macOS/Linux/Windows
 nếu PHP CLI được cài đúng.
@@ -120,7 +120,7 @@ export NODE_PATH=/tmp/micar-cnpm-browser/node_modules
 python3 Unit_Test/ChayToanBo.py
 ```
 
-Script chạy **1 bộ unit (128 phép kiểm tra), 15 suite API/tích hợp và 11 suite
+Script chạy **1 bộ unit (130 phép kiểm tra), 15 suite API/tích hợp và 11 suite
 trình duyệt**, tổng 27 suite. Có thể chọn phạm vi để tìm lỗi:
 
 ```sh
@@ -294,7 +294,7 @@ hai file minh chứng đã bàn giao.
 
 | Phạm vi                   | Kết quả đã ghi nhận                                                                                  |
 | ------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `DonViQuyTacNghiepVu.php` | 128 phép kiểm tra đạt, 0 lỗi                                                                         |
+| `DonViQuyTacNghiepVu.php` | 130 phép kiểm tra đạt, 0 lỗi                                                                         |
 | 15 suite API/tích hợp     | Mỗi suite đạt trên database riêng; bao gồm chín suite chính và sáu suite hồi quy                     |
 | 11 suite giao diện        | Đều đạt; 10 bài dùng server/database test, một bài giả lập API để kiểm tra đơn cũ không ghi database |
 | Sáu bài `LichSu*.cjs`     | Đã kiểm tra trả `SKIP`; không tính vào 27 suite đạt                                                  |

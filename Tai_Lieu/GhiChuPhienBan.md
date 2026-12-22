@@ -59,7 +59,7 @@ chạm `.env`, database hoặc ảnh của local/VPS đang vận hành.
 
 | Phạm vi                       | Kết quả                                                         | Minh chứng                                                                    |
 | ----------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Unit PHP                      | 128 phép kiểm tra đạt, 0 lỗi                                    | `DonViQuyTacNghiepVu` trong báo cáo JSON và nhật ký                           |
+| Unit PHP                      | 130 phép kiểm tra đạt, 0 lỗi                                    | `DonViQuyTacNghiepVu` trong báo cáo JSON và nhật ký                           |
 | Chín suite API chính          | 46 nhóm đạt                                                     | Giao/thu hồi, thời gian, phụ phí và ca HTTP/upload mới                        |
 | Sáu suite API/hồi quy bổ sung | Tất cả đạt                                                      | Tài khoản, CRUD, nội dung, hỗ trợ, tương thích, thanh toán và đồng thời       |
 | 11 suite Playwright hiện hành | Tất cả đạt                                                      | Tài khoản, giao/thu hồi, ngoại lệ, điều kiện, v2, ưu đãi, phân loại và đơn cũ |
@@ -120,4 +120,22 @@ GitHub Actions, không chạy test tạo dữ liệu vào database VPS.
 
 ## 7. Kiểm tra triển khai bổ sung
 
-Lần CI đầu của commit `013c6e8` chạy 22/27 bộ đạt; bước triển khai tự động bị chặn. Đã sửa việc giao diện diễn giải giờ nhận xe theo múi giờ trình duyệt, thống nhất lịch giao/thu hồi theo giờ Việt Nam và bỏ phụ thuộc server local cổng 8099 của bài đơn cũ. Bốn bài giao nhận được cấu hình trình duyệt UTC để kiểm tra chênh lệch múi giờ. Kết quả GitHub Actions của bản sửa cần đối chiếu theo commit triển khai; không coi kết quả CI đầu là thành công.
+Lần CI đầu của commit `013c6e8` chạy 22/27 bộ đạt; bước triển khai tự động bị
+chặn. Đã sửa việc giao diện diễn giải giờ nhận xe theo múi giờ trình duyệt,
+thống nhất lịch giao/thu hồi theo giờ Việt Nam và bỏ phụ thuộc server local cổng
+8099 của bài đơn cũ. Bốn bài giao nhận được cấu hình trình duyệt UTC để kiểm tra
+chênh lệch múi giờ. Kết quả GitHub Actions của bản sửa cần đối chiếu theo commit
+triển khai; không coi kết quả CI đầu là thành công.
+
+## 8. Đơn giá giờ thuê và lựa chọn giờ nhận/trả
+
+- Bổ sung đủ 24 mốc giờ từ 00:00 đến 23:00 cho cả nhận và trả tại trang chi tiết
+  xe; giữ chặn giao/nhận tận nơi 22:00–trước 05:00.
+- Thuê tối thiểu một ngày 24 giờ. Phần giờ thuê thêm bằng giá ngày × số giờ tròn
+  ÷ 24, làm tròn tiền đến đồng một lần. Áp dụng chung ô tô và xe máy.
+- Phí 100.000đ/giờ chỉ tính cho trả trễ theo điều khoản đã lưu; tiền và điều
+  khoản đơn cũ giữ nguyên. Cọc vẫn 30%.
+- Ví dụ xe máy 150.000đ/ngày thuê 60 giờ: 300.000 + 75.000 = 375.000đ. Ô tô
+  680.000đ/ngày thuê 26 giờ: 680.000 + 56.667 = 736.667đ.
+- Bổ sung ca làm tròn tiền và giá xe máy, kiểm tra báo giá API cho hai loại xe
+  và danh sách đầy đủ giờ trên trình duyệt.

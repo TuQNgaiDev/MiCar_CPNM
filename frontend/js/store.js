@@ -71,8 +71,8 @@
     return {
       days,
       rentalHours,
-      hourFee: rentalHours * 100000,
-      subtotal: days * price + rentalHours * 100000,
+      hourFee: Math.round((price * rentalHours) / 24),
+      subtotal: days * price + Math.round((price * rentalHours) / 24),
     };
   }
   function calcRentalDays(

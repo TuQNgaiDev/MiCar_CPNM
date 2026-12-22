@@ -94,7 +94,10 @@ const BASE = "http://127.0.0.1:8098";
     await owner.waitForFunction(
       () => document.querySelector("#proceed-booking-btn") && !document.querySelector("#proceed-booking-btn").disabled,
     );
-    assert.equal(await owner.locator("#calc-total").innerText(), "700.000đ");
+    assert.equal(await owner.locator("#calc-total").innerText(), "541.667đ");
+    for (const id of ['bk-pickup-time', 'bk-return-time']) {
+      assert.deepEqual(await owner.locator('#'+id+' option').allTextContents(), Array.from({length:24},(_,h)=>String(h).padStart(2,'0')+':00'));
+    }
     assert.ok(
       (await owner.locator("#calc-days-label").innerText()).includes(
         "1 ngày + 2 giờ",
@@ -116,7 +119,7 @@ const BASE = "http://127.0.0.1:8098";
     await owner.locator("#bk-return-time").selectOption("10:00");
     await owner.waitForFunction(
       () =>
-        document.querySelector("#calc-total").textContent === "700.000đ" &&
+        document.querySelector("#calc-total").textContent === "541.667đ" &&
         !document.querySelector("#proceed-booking-btn").disabled,
     );
     await owner.locator("#proceed-booking-btn").click();
@@ -128,7 +131,7 @@ const BASE = "http://127.0.0.1:8098";
       ),
     );
     assert.ok(
-      (await owner.locator("#order-summary").innerText()).includes("700.000"),
+      (await owner.locator("#order-summary").innerText()).includes("541.667"),
     );
     await owner.locator("#agree-terms").check();
     await owner.locator("#booking-form [type=submit]").click();
@@ -216,11 +219,11 @@ const BASE = "http://127.0.0.1:8098";
     await click(owner, "customerConfirm");
     const data = await get();
     assert.equal(data.feeAssessment.fuelFee, 800000);
-    assert.equal(data.financialSummary.remaining, 1290000);
+    assert.equal(data.financialSummary.remaining, 1179167);
     await api(admin, "deliveryFlow", {
       operation: "balance",
       bookingId: bid,
-      expectedAmount: 1290000,
+      expectedAmount: 1179167,
     });
     assert.equal((await get()).status, "completed");
     await go(owner, "booking-summary.html?id=" + bid);
@@ -238,9 +241,20 @@ const BASE = "http://127.0.0.1:8098";
         ),
       );
     }
+    const bike = await admin.evaluate(async (stamp) => {
+      const source = (await MiCar.api("bootstrap")).catalog.vehicles.find(v => (v.vehicleType || "car") === "car");
+      const {owner, reviews, ...fields} = source;
+      const id = "hourly-bike-" + stamp;
+      await MiCar.api("adminCreateVehicle", {...fields, id, name: "Honda Vision Tiêu chuẩn", brand: "Honda", vehicleType: "motorbike", bodyType: "Xe tay ga", transmission: "Tay ga", seats: 2, pricePerDay: 150000, deliveryFee: 0, features: fields.features.join(", "), ownerName: "MiCar Hà Nội"});
+      return id;
+    }, stamp);
+    await go(owner, "vehicle-detail.html?id=" + bike + "&pickup=2089-02-01&return=2089-02-03&pickupTime=08:00&returnTime=20:00");
+    await owner.waitForFunction(() => document.querySelector("#calc-total")?.textContent === "375.000đ");
+    assert.ok((await owner.locator("#calc-days-label").innerText()).includes("2 ngày + 12 giờ"));
+    assert.equal(await owner.evaluate(() => MiCar.rentalDuration("2089-02-01", "2089-02-03", "08:00", "20:00", 150000).subtotal), 375000);
     assert.deepEqual(errors, []);
     console.log(
-      "PASS UI 26h quote/checkout=1 day+2h, night delivery blocked, store flow v2, 80-to-40 fuel charge 800k, customer approval, ledger settlement and printable summary at 390/1440.",
+      "PASS UI 26h quote/checkout=1 day+2h at daily price/24, night delivery blocked, store flow v2, 80-to-40 fuel charge 800k, customer approval, ledger settlement and printable summary at 390/1440.",
     );
   } finally {
     await b.close();
