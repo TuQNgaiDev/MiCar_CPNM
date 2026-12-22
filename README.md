@@ -8,6 +8,7 @@ và tất toán đơn.
 - **Website của nhóm:** [micar.tuqngaidev.site](https://micar.tuqngaidev.site)
 - **Mã nguồn:**
   [TuQNgaiDev/MiCar_CPNM](https://github.com/TuQNgaiDev/MiCar_CPNM)
+- [**Báo cáo cuối kỳ Công nghệ phần mềm – Nhóm 04 (Word)**](Tai_Lieu/Nhom04_BaoCao_CNPM_DaRaSoat.docx)
 - **Tài liệu yêu cầu và thiết kế:**
   [Tai_Lieu/YeuCauVaThietKe.md](Tai_Lieu/YeuCauVaThietKe.md)
 - **Bộ kiểm thử và hướng dẫn chạy:** [Unit_Test/README.md](Unit_Test/README.md)
@@ -91,7 +92,7 @@ MiCar_CNPM/
 │   ├── dispatch.php          Hết hạn giữ chỗ và tự phân công
 │   └── storage/              Dữ liệu riêng; không đưa lên Git
 ├── Unit_Test/                Unit, API, trình duyệt, dữ liệu và helper
-├── Tai_Lieu/                 Yêu cầu & thiết kế, kịch bản nghiệm thu, Release Notes
+├── Tai_Lieu/                 Báo cáo nhóm, yêu cầu và thiết kế, kịch bản nghiệm thu, Release Notes
 ├── deploy/                   Script triển khai, cấu hình Nginx/PHP-FPM/cron
 ├── .github/workflows/        Quy trình kiểm thử và triển khai
 ├── .env.example              Mẫu cấu hình database
