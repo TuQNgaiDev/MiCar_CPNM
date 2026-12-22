@@ -2,8 +2,7 @@
 const { chromium } = require("playwright"),
   assert = require("node:assert/strict");
 const BASE = process.env.MICAR_TEST_URL || "http://127.0.0.1:8098";
-if (BASE !== "http://127.0.0.1:8098")
-  throw Error("Isolated local test server only");
+if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated local test server only");
 (async () => {
   const b = await chromium.launch({
     executablePath: process.env.MICAR_TEST_CHROME,
@@ -25,8 +24,7 @@ if (BASE !== "http://127.0.0.1:8098")
     }
     let accept = true;
     admin.on("dialog", (d) => (accept ? d.accept() : d.dismiss()));
-    const go = (p, path) =>
-      p.goto(BASE + "/" + path, { waitUntil: "domcontentloaded" });
+    const go = (p, path) => p.goto(BASE + "/" + path, { waitUntil: "domcontentloaded" });
     const api = (p, action, data) =>
       p.evaluate(({ action, data }) => MiCar.api(action, data), {
         action,
@@ -38,17 +36,13 @@ if (BASE !== "http://127.0.0.1:8098")
         el.requestSubmit();
       });
     await go(admin, "login.html?redirect=manage.html");
-    await admin
-      .locator("#login-id")
-      .fill(process.env.MICAR_TEST_ADMIN_EMAIL || "admin@gmail.com");
+    await admin.locator("#login-id").fill(process.env.MICAR_TEST_ADMIN_EMAIL || "admin@gmail.com");
     const adminPassword = process.env.MICAR_TEST_ADMIN_PASSWORD || "12345678";
     await admin.locator("#login-password").fill(adminPassword);
     await admin.route("**/api/index.php?action=login", (r) => r.abort());
     await admin.locator("#login-form [type=submit]").click();
     await admin.waitForFunction(() =>
-      document
-        .querySelector("#login-error")
-        .textContent.includes("Không kết nối"),
+      document.querySelector("#login-error").textContent.includes("Không kết nối"),
     );
     assert.ok(await admin.locator("#login-form [type=submit]").isEnabled());
     await admin.unroute("**/api/index.php?action=login");
@@ -72,7 +66,7 @@ if (BASE !== "http://127.0.0.1:8098")
     await customer.locator("#reg-pw").fill(password);
     await customer.locator("#reg-pw2").fill(password);
     await customer.locator("#reg-terms").check();
-  let registrations = 0;
+    let registrations = 0;
     customer.on("request", (r) => {
       if (r.url().endsWith("action=register")) registrations++;
     });
@@ -86,9 +80,7 @@ if (BASE !== "http://127.0.0.1:8098")
     );
     const open = async (uid) => {
       await go(admin, "manage.html?testOpen=" + Date.now() + "#customers");
-      await admin
-        .locator('[data-action=customer][data-id="' + uid + '"]')
-        .click();
+      await admin.locator('[data-action=customer][data-id="' + uid + '"]').click();
       await admin.waitForSelector("#account-role");
     };
     await open(id);
@@ -97,11 +89,7 @@ if (BASE !== "http://127.0.0.1:8098")
     assert.ok(await admin.locator("#account-role button").isDisabled());
     for (const width of [390, 768, 1440]) {
       await admin.setViewportSize({ width, height: 1000 });
-      assert.ok(
-        await admin.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
-      );
+      assert.ok(await admin.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await admin.screenshot({
         path: "/tmp/micar-account-modal-" + width + ".png",
       });
@@ -121,8 +109,7 @@ if (BASE !== "http://127.0.0.1:8098")
     await admin.locator("#account-role button").click();
     assert.ok(await admin.locator("#detail").evaluate((el) => el.open));
     assert.equal(
-      (await api(admin, "adminData")).users.find((u) => String(u.id) === id)
-        .role,
+      (await api(admin, "adminData")).users.find((u) => String(u.id) === id).role,
       "customer",
     );
     accept = true;
@@ -130,26 +117,21 @@ if (BASE !== "http://127.0.0.1:8098")
     await admin.locator("#account-role button").click();
     await admin.waitForSelector("#account-role [data-dialog-error]");
     assert.ok(
-      (
-        await admin.locator("#account-role [data-dialog-error]").innerText()
-      ).includes("Không kết nối"),
+      (await admin.locator("#account-role [data-dialog-error]").innerText()).includes(
+        "Không kết nối",
+      ),
     );
-    assert.equal(
-      await admin.locator("#account-role select").inputValue(),
-      "staff",
-    );
+    assert.equal(await admin.locator("#account-role select").inputValue(), "staff");
     await admin.unroute("**/api/index.php?action=adminRole");
     let rolePosts = 0;
     admin.on("request", (r) => {
-      if (r.url().endsWith("action=adminRole") && r.method() === "POST")
-        rolePosts++;
+      if (r.url().endsWith("action=adminRole") && r.method() === "POST") rolePosts++;
     });
     await duplicateSubmit(admin.locator("#account-role"));
     await admin.waitForFunction(() => !document.querySelector("#detail").open);
     assert.equal(rolePosts, 1);
     assert.equal(
-      (await api(admin, "adminData")).users.find((u) => String(u.id) === id)
-        .role,
+      (await api(admin, "adminData")).users.find((u) => String(u.id) === id).role,
       "staff",
     );
     console.log(
@@ -161,20 +143,15 @@ if (BASE !== "http://127.0.0.1:8098")
     await pf.locator("[name=newPassword]").fill("NewAccountPass123");
     await pf.locator("[type=submit]").click();
     await admin.waitForSelector("#account-password [data-dialog-error]");
-    assert.ok(
-      (await pf.locator("[data-dialog-error]").innerText()).includes(
-        "không đúng",
-      ),
-    );
+    assert.ok((await pf.locator("[data-dialog-error]").innerText()).includes("không đúng"));
     assert.ok(await pf.locator("[type=submit]").isEnabled());
     await pf.locator("[name=currentAdminPassword]").fill(adminPassword);
     await duplicateSubmit(pf);
     await admin.waitForFunction(() => !document.querySelector("#detail").open);
     assert.equal((await api(customer, "bootstrap")).user, null);
-    const login = await customer.evaluate(
-      ({ email }) => MiCar.login(email, "NewAccountPass123"),
-      { email },
-    );
+    const login = await customer.evaluate(({ email }) => MiCar.login(email, "NewAccountPass123"), {
+      email,
+    });
     assert.ok(login.ok);
     await open(id);
     await admin.locator("#account-role select").selectOption("customer");
@@ -192,26 +169,15 @@ if (BASE !== "http://127.0.0.1:8098")
         (c) => c.charCodeAt(0),
       );
       for (const kind of ["identity", "license"])
-        await MiCar.uploadDocument(
-          kind,
-          new File([bytes], "evidence.png", { type: "image/png" }),
-        );
+        await MiCar.uploadDocument(kind, new File([bytes], "evidence.png", { type: "image/png" }));
     });
-    const evidence = (await api(admin, "adminData")).users.find(
-      (u) => String(u.id) === id,
-    );
+    const evidence = (await api(admin, "adminData")).users.find((u) => String(u.id) === id);
     assert.equal(evidence.hasIdentityDocument, true, JSON.stringify(evidence));
     assert.equal(evidence.hasLicenseDocument, true);
     await open(id);
     assert.equal(await admin.locator('a[href*="action=documents"]').count(), 2);
-    assert.ok(
-      !(await admin
-        .locator("#account-verification [name=note]")
-        .getAttribute("required")),
-    );
-    await admin
-      .locator("#account-verification [name=status]")
-      .selectOption("verified");
+    assert.ok(!(await admin.locator("#account-verification [name=note]").getAttribute("required")));
+    await admin.locator("#account-verification [name=status]").selectOption("verified");
     await admin.locator("#account-verification [type=submit]").click();
     await admin.waitForFunction(() => !document.querySelector("#detail").open);
     const data = await api(admin, "adminData");
@@ -223,21 +189,16 @@ if (BASE !== "http://127.0.0.1:8098")
     );
     await go(customer, "profile.html");
     await customer.waitForSelector("#info-form");
-    await customer.route("**/api/index.php?action=updateProfile", (r) =>
-      r.abort(),
-    );
+    await customer.route("**/api/index.php?action=updateProfile", (r) => r.abort());
     await customer.locator("#info-form [type=submit]").click();
     await customer.waitForFunction(() =>
-      document
-        .querySelector("#info-error")
-        .textContent.includes("Không kết nối"),
+      document.querySelector("#info-error").textContent.includes("Không kết nối"),
     );
     assert.ok(await customer.locator("#info-form [type=submit]").isEnabled());
     await customer.unroute("**/api/index.php?action=updateProfile");
     let profiles = 0;
     customer.on("request", (r) => {
-      if (r.url().endsWith("action=updateProfile") && r.method() === "POST")
-        profiles++;
+      if (r.url().endsWith("action=updateProfile") && r.method() === "POST") profiles++;
     });
     await customer.locator("#pf-name").fill("Nguyễn Minh Anh");
     await duplicateSubmit(customer.locator("#info-form"));
@@ -251,8 +212,7 @@ if (BASE !== "http://127.0.0.1:8098")
     await customer.locator("#new-pw2").fill("FinalAccountPass123");
     let pwPosts = 0;
     customer.on("request", (r) => {
-      if (r.url().endsWith("action=changePassword") && r.method() === "POST")
-        pwPosts++;
+      if (r.url().endsWith("action=changePassword") && r.method() === "POST") pwPosts++;
     });
     await duplicateSubmit(customer.locator("#pw-form"));
     await customer.waitForFunction(() =>

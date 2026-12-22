@@ -6,6 +6,7 @@ function logisticsTransaction(array $user): void
     query("SELECT pg_advisory_xact_lock(7246001)");
     query("SELECT set_config('micar.actor',?,true)", [$user["id"]]);
 }
+
 function logisticsBooking(string $id, array $user, bool $manager = false): array
 {
     $row = query(
@@ -20,20 +21,19 @@ function logisticsBooking(string $id, array $user, bool $manager = false): array
         (!$manager && (string) $row["user_id"] === $user["id"]) ||
         (!$manager &&
             $user["role"] === "staff" &&
-            query(
-                "SELECT id FROM logistics_tasks WHERE booking_id=? AND employee_id=? LIMIT 1",
-                [$id, $user["id"]],
-            )->fetchColumn());
+            query("SELECT id FROM logistics_tasks WHERE booking_id=? AND employee_id=? LIMIT 1", [
+                $id,
+                $user["id"],
+            ])->fetchColumn());
     if (!$can) {
         fail("Không có quyền với công việc này.", 403);
     }
     return $row;
 }
+
 function logisticsTask(string $id, array $user, bool $manager = false): array
 {
-    $task = query("SELECT * FROM logistics_tasks WHERE id=?", [$id])->fetch(
-        PDO::FETCH_ASSOC,
-    );
+    $task = query("SELECT * FROM logistics_tasks WHERE id=?", [$id])->fetch(PDO::FETCH_ASSOC);
     if (!$task) {
         fail("Không tìm thấy công việc.", 404);
     }
@@ -47,6 +47,7 @@ function logisticsTask(string $id, array $user, bool $manager = false): array
     }
     return [$task, $booking];
 }
+
 function logisticsBundle(array $user): array
 {
     $rows = query(
@@ -76,9 +77,9 @@ function logisticsBundle(array $user): array
                 continue;
             }
             $task["inspection"] =
-                query("SELECT * FROM logistics_inspections WHERE task_id=?", [
-                    $task["id"],
-                ])->fetch(PDO::FETCH_ASSOC) ?:
+                query("SELECT * FROM logistics_inspections WHERE task_id=?", [$task["id"]])->fetch(
+                    PDO::FETCH_ASSOC,
+                ) ?:
                 null;
             $task["photos"] = query(
                 "SELECT id,caption,created_at,actor_id FROM logistics_photos WHERE task_id=? ORDER BY created_at,id",
@@ -103,17 +104,17 @@ function logisticsBundle(array $user): array
     }
     $orders = [];
     foreach (array_keys($orderIds) as $orderId) {
-        $p = query("SELECT * FROM logistics_progress WHERE order_id=?", [
-            $orderId,
-        ])->fetch(PDO::FETCH_ASSOC);
+        $p = query("SELECT * FROM logistics_progress WHERE order_id=?", [$orderId])->fetch(
+            PDO::FETCH_ASSOC,
+        );
         if (!$p) {
             continue;
         }
         $p["label"] = logisticsProgressLabel($p);
         $p["contract"] =
-            query("SELECT * FROM logistics_contracts WHERE order_id=?", [
-                $orderId,
-            ])->fetch(PDO::FETCH_ASSOC) ?:
+            query("SELECT * FROM logistics_contracts WHERE order_id=?", [$orderId])->fetch(
+                PDO::FETCH_ASSOC,
+            ) ?:
             null;
         $orders[] = $p;
     }
@@ -135,16 +136,12 @@ function logisticsBundle(array $user): array
                 : [],
     ];
 }
+
 function createRentalOrder(array $data, array $user, bool $multiple): never
 {
     expireBookings();
     $items = $multiple ? $data["items"] ?? null : [$data];
-    if (
-        !is_array($items) ||
-        !array_is_list($items) ||
-        count($items) < 1 ||
-        count($items) > 5
-    ) {
+    if (!is_array($items) || !array_is_list($items) || count($items) < 1 || count($items) > 5) {
         fail("Một đơn cần từ 1 đến 5 xe.");
     }
     $requestKey = trim((string) ($data["requestKey"] ?? ""));
@@ -154,18 +151,17 @@ function createRentalOrder(array $data, array $user, bool $multiple): never
     $hash = hash("sha256", json_encode($items));
     logisticsTransaction($user);
     if ($requestKey !== "") {
-        $old = query(
-            "SELECT * FROM rental_orders WHERE user_id=? AND request_key=?",
-            [$user["id"], $requestKey],
-        )->fetch(PDO::FETCH_ASSOC);
+        $old = query("SELECT * FROM rental_orders WHERE user_id=? AND request_key=?", [
+            $user["id"],
+            $requestKey,
+        ])->fetch(PDO::FETCH_ASSOC);
         if ($old) {
             if ($old["request_hash"] !== $hash) {
                 fail("Mã yêu cầu đã dùng với nội dung khác.", 409);
             }
-            $saved = query(
-                "SELECT * FROM bookings WHERE rental_order_id=? ORDER BY id",
-                [$old["id"]],
-            )->fetchAll(PDO::FETCH_ASSOC);
+            $saved = query("SELECT * FROM bookings WHERE rental_order_id=? ORDER BY id", [
+                $old["id"],
+            ])->fetchAll(PDO::FETCH_ASSOC);
             db()->commit();
             respond([
                 "ok" => true,
@@ -198,9 +194,11 @@ function createRentalOrder(array $data, array $user, bool $multiple): never
     foreach ($items as $item) {
         $price = quote($item);
         required($item, ["renterName", "renterPhone", "renterEmail"]);
-        $item['renterName']=accountField('renterName',$item['renterName']);
-        $item['renterPhone']=accountField('renterPhone',$item['renterPhone']);
-        if(!filter_var($item['renterEmail'],FILTER_VALIDATE_EMAIL)) fieldError('renterEmail','Email liên hệ không hợp lệ.');
+        $item["renterName"] = accountField("renterName", $item["renterName"]);
+        $item["renterPhone"] = accountField("renterPhone", $item["renterPhone"]);
+        if (!filter_var($item["renterEmail"], FILTER_VALIDATE_EMAIL)) {
+            fieldError("renterEmail", "Email liên hệ không hợp lệ.");
+        }
         if ($price["deliveryMode"] === "delivery") {
             required($item, ["deliveryAddress"]);
         }
@@ -221,8 +219,7 @@ function createRentalOrder(array $data, array $user, bool $multiple): never
                     "code" => "QUOTE_CHANGED",
                     "quote" => $price,
                     "carId" => $item["carId"],
-                    "message" =>
-                        "Báo giá đã thay đổi. Kiểm tra lại và xác nhận số tiền mới.",
+                    "message" => "Báo giá đã thay đổi. Kiểm tra lại và xác nhận số tiền mới.",
                 ],
                 409,
             );
@@ -253,10 +250,12 @@ function createRentalOrder(array $data, array $user, bool $multiple): never
         $priced[] = [$price, $safe, $start, $end];
     }
     $orderId = "VR-" . date("ymd") . "-" . bin2hex(random_bytes(5));
-    query(
-        "INSERT INTO rental_orders(id,user_id,request_key,request_hash) VALUES(?,?,?,?)",
-        [$orderId, $user["id"], $requestKey ?: null, $hash],
-    );
+    query("INSERT INTO rental_orders(id,user_id,request_key,request_hash) VALUES(?,?,?,?)", [
+        $orderId,
+        $user["id"],
+        $requestKey ?: null,
+        $hash,
+    ]);
     $bookings = [];
     foreach ($priced as [$price, $safe, $start, $end]) {
         $id = "MC-" . date("ymd") . "-" . bin2hex(random_bytes(5));
@@ -268,14 +267,32 @@ function createRentalOrder(array $data, array $user, bool $multiple): never
                 $price["carId"],
                 $start,
                 $end,
-                json_encode(array_merge($safe, $price,["flowVersion"=>2,"feePolicy"=>array_merge(rentalFeePolicy(),['pricePerDay'=>$price['pricePerDay'],'fuelRate'=>((json_decode(query('SELECT data FROM vehicles WHERE id=?',[$price['carId']])->fetchColumn(),true)['vehicleType'] ?? 'car')==='motorbike' ? 10000 : 20000)])])),
+                json_encode(
+                    array_merge($safe, $price, [
+                        "flowVersion" => 2,
+                        "feePolicy" => array_merge(rentalFeePolicy(), [
+                            "pricePerDay" => $price["pricePerDay"],
+                            "fuelRate" =>
+                                (json_decode(
+                                    query("SELECT data FROM vehicles WHERE id=?", [
+                                        $price["carId"],
+                                    ])->fetchColumn(),
+                                    true,
+                                )["vehicleType"] ??
+                                    "car") ===
+                                "motorbike"
+                                    ? 10000
+                                    : 20000,
+                        ]),
+                    ]),
+                ),
                 $orderId,
             ],
         )->fetch(PDO::FETCH_ASSOC);
-        query(
-            "INSERT INTO booking_events(booking_id,actor_id,action) VALUES(?,?,'created')",
-            [$id, $user["id"]],
-        );
+        query("INSERT INTO booking_events(booking_id,actor_id,action) VALUES(?,?,'created')", [
+            $id,
+            $user["id"],
+        ]);
         $bookings[] = bookingView($row);
     }
     db()->commit();
@@ -286,6 +303,7 @@ function createRentalOrder(array $data, array $user, bool $multiple): never
         201,
     );
 }
+
 function logisticsAction(array $data = []): never
 {
     $user = requireUser();
@@ -294,20 +312,35 @@ function logisticsAction(array $data = []): never
     }
     $op = $data["operation"] ?? "";
     logisticsTransaction($user);
-    if(in_array($op,['plan','reschedule','ready','contract'],true)){
-        $target=null;
-        if(!empty($data['bookingId']))$target=query('SELECT * FROM bookings WHERE id=?',[$data['bookingId']])->fetch(PDO::FETCH_ASSOC);
-        elseif(!empty($data['taskId']))$target=query('SELECT b.* FROM bookings b JOIN logistics_tasks t ON t.booking_id=b.id WHERE t.id=?',[$data['taskId']])->fetch(PDO::FETCH_ASSOC);
-        elseif(!empty($data['orderId']))$target=query('SELECT * FROM bookings WHERE rental_order_id=? LIMIT 1',[$data['orderId']])->fetch(PDO::FETCH_ASSOC);
-        if($target && simpleFlow($target))fail('Đơn demo tự lấy lịch/địa chỉ và điều kiện sẵn sàng. Chỉ cần phân công trong Trang làm việc.',409);
+    if (in_array($op, ["plan", "reschedule", "ready", "contract"], true)) {
+        $target = null;
+        if (!empty($data["bookingId"])) {
+            $target = query("SELECT * FROM bookings WHERE id=?", [$data["bookingId"]])->fetch(
+                PDO::FETCH_ASSOC,
+            );
+        } elseif (!empty($data["taskId"])) {
+            $target = query(
+                "SELECT b.* FROM bookings b JOIN logistics_tasks t ON t.booking_id=b.id WHERE t.id=?",
+                [$data["taskId"]],
+            )->fetch(PDO::FETCH_ASSOC);
+        } elseif (!empty($data["orderId"])) {
+            $target = query("SELECT * FROM bookings WHERE rental_order_id=? LIMIT 1", [
+                $data["orderId"],
+            ])->fetch(PDO::FETCH_ASSOC);
+        }
+        if ($target && simpleFlow($target)) {
+            fail(
+                "Đơn demo tự lấy lịch/địa chỉ và điều kiện sẵn sàng. Chỉ cần phân công trong Trang làm việc.",
+                409,
+            );
+        }
     }
     if ($op === "vehicleReady") {
         requireAdmin();
         if (
-            !query(
-                "UPDATE vehicles SET availability_state='READY' WHERE id=? RETURNING id",
-                [$data["carId"] ?? ""],
-            )->fetchColumn()
+            !query("UPDATE vehicles SET availability_state='READY' WHERE id=? RETURNING id", [
+                $data["carId"] ?? "",
+            ])->fetchColumn()
         ) {
             fail("Không tìm thấy xe.", 404);
         }
@@ -339,19 +372,15 @@ function logisticsAction(array $data = []): never
         }
     } elseif ($op === "contract") {
         requireAdmin();
-        $order = query("SELECT * FROM rental_orders WHERE id=?", [
-            $data["orderId"] ?? "",
-        ])->fetch(PDO::FETCH_ASSOC);
+        $order = query("SELECT * FROM rental_orders WHERE id=?", [$data["orderId"] ?? ""])->fetch(
+            PDO::FETCH_ASSOC,
+        );
         if (!$order) {
             fail("Không tìm thấy đơn.", 404);
         }
         required($data, ["reference", "status"]);
         if (
-            !in_array(
-                $data["status"],
-                ["DRAFT", "PENDING", "SIGNED", "CANCELLED"],
-                true,
-            ) ||
+            !in_array($data["status"], ["DRAFT", "PENDING", "SIGNED", "CANCELLED"], true) ||
             strlen($data["reference"]) > 100
         ) {
             fail("Tham chiếu hợp đồng không hợp lệ.");
@@ -392,20 +421,12 @@ function logisticsAction(array $data = []): never
         requireAdmin();
         $old = null;
         if ($op === "reschedule") {
-            [$old, $b] = logisticsTask(
-                (string) ($data["taskId"] ?? ""),
-                $user,
-                true,
-            );
+            [$old, $b] = logisticsTask((string) ($data["taskId"] ?? ""), $user, true);
             if (!in_array($old["status"], ["PLANNED", "ASSIGNED"], true)) {
                 fail("Chỉ đổi lịch trước khi bắt đầu.", 409);
             }
         } else {
-            $b = logisticsBooking(
-                (string) ($data["bookingId"] ?? ""),
-                $user,
-                true,
-            );
+            $b = logisticsBooking((string) ($data["bookingId"] ?? ""), $user, true);
         }
         [$start, $end] = logisticsSchedule($data);
         $type = $old ? $old["type"] : $data["type"] ?? "";
@@ -503,10 +524,7 @@ function logisticsAction(array $data = []): never
             }
         }
     } elseif (in_array($op, ["requestReturn", "requestReturns"], true)) {
-        $ids =
-            $op === "requestReturns"
-                ? $data["bookingIds"] ?? null
-                : [$data["bookingId"] ?? ""];
+        $ids = $op === "requestReturns" ? $data["bookingIds"] ?? null : [$data["bookingId"] ?? ""];
         if (
             !is_array($ids) ||
             !array_is_list($ids) ||
@@ -523,7 +541,7 @@ function logisticsAction(array $data = []): never
         if (!in_array($data["mode"] ?? "", ["AT_STORE", "AT_ADDRESS"], true)) {
             fail("Hình thức trả xe không hợp lệ.");
         }
-        assertServiceHours($data['mode'],new DateTimeImmutable($start));
+        assertServiceHours($data["mode"], new DateTimeImmutable($start));
         required($data, ["address"]);
         if (
             mb_strlen($data["address"]) > 2000 ||
@@ -552,15 +570,24 @@ function logisticsAction(array $data = []): never
             ) {
                 fail("Xe chưa giao thành công.", 409);
             }
-            $existingPickup = query("SELECT status FROM logistics_tasks WHERE booking_id=? AND type='PICKUP' AND status NOT IN ('FAILED','CANCELLED') ORDER BY id DESC LIMIT 1",[$b['id']])->fetchColumn();
-            if ($b['status']!=='ongoing' || ($existingPickup && (!simpleFlow($b) || !in_array($existingPickup,['PLANNED','ASSIGNED'],true)))) {
-                fail(
-                    "Xe đã có lịch thu hồi; liên hệ điều phối để đổi lịch.",
-                    409,
-                );
+            $existingPickup = query(
+                "SELECT status FROM logistics_tasks WHERE booking_id=? AND type='PICKUP' AND status NOT IN ('FAILED','CANCELLED') ORDER BY id DESC LIMIT 1",
+                [$b["id"]],
+            )->fetchColumn();
+            if (
+                $b["status"] !== "ongoing" ||
+                ($existingPickup &&
+                    (!simpleFlow($b) || !in_array($existingPickup, ["PLANNED", "ASSIGNED"], true)))
+            ) {
+                fail("Xe đã có lịch thu hồi; liên hệ điều phối để đổi lịch.", 409);
             }
-            $returnAddress=$data['mode']==='AT_STORE' ? trim(json_decode($b['vehicle_data'],true)['address'] ?? '') : trim($data['address']);
-            if ($returnAddress==='') fail('Cần địa chỉ giao nhận hợp lệ.');
+            $returnAddress =
+                $data["mode"] === "AT_STORE"
+                    ? trim(json_decode($b["vehicle_data"], true)["address"] ?? "")
+                    : trim($data["address"]);
+            if ($returnAddress === "") {
+                fail("Cần địa chỉ giao nhận hợp lệ.");
+            }
             query(
                 "INSERT INTO logistics_return_requests(booking_id,scheduled_start,scheduled_end,mode,address,note) VALUES(?,?,?,?,?,?)",
                 [
@@ -572,13 +599,26 @@ function logisticsAction(array $data = []): never
                     trim((string) ($data["note"] ?? "")),
                 ],
             );
-            flowEvent($b['id'],'return_requested',['scheduledStart'=>$start,'scheduledEnd'=>$end,'address'=>$returnAddress],$user['id']);
+            flowEvent(
+                $b["id"],
+                "return_requested",
+                ["scheduledStart" => $start, "scheduledEnd" => $end, "address" => $returnAddress],
+                $user["id"],
+            );
         }
     } elseif ($op === "rejectReturn") {
         requireAdmin();
         $reason = flowReason($data);
-        $request = query("SELECT * FROM logistics_return_requests WHERE id=?",[$data['requestId'] ?? 0])->fetch(PDO::FETCH_ASSOC);
-        if ($request && isset($data['requestUpdatedAt']) && $data['requestUpdatedAt']!==$request['updated_at']) fail('Đề nghị đã thay đổi; hãy tải lại trước khi xử lý.',409);
+        $request = query("SELECT * FROM logistics_return_requests WHERE id=?", [
+            $data["requestId"] ?? 0,
+        ])->fetch(PDO::FETCH_ASSOC);
+        if (
+            $request &&
+            isset($data["requestUpdatedAt"]) &&
+            $data["requestUpdatedAt"] !== $request["updated_at"]
+        ) {
+            fail("Đề nghị đã thay đổi; hãy tải lại trước khi xử lý.", 409);
+        }
         if (
             !query(
                 "UPDATE logistics_return_requests SET status='REJECTED',resolution=?,resolved_at=now() WHERE id=? AND status='PENDING' RETURNING id",
@@ -587,13 +627,20 @@ function logisticsAction(array $data = []): never
         ) {
             fail("Yêu cầu không còn chờ xử lý.", 409);
         }
-        flowEvent($request['booking_id'],'return_rejected',['reason'=>$reason,'requestId'=>$request['id']],$user['id']);
+        flowEvent(
+            $request["booking_id"],
+            "return_rejected",
+            ["reason" => $reason, "requestId" => $request["id"]],
+            $user["id"],
+        );
     } elseif (in_array($op, ["inspection", "confirm", "transition"], true)) {
         [$task, $b] = logisticsTask((string) ($data["taskId"] ?? ""), $user);
         $employee =
             (string) $task["employee_id"] === $user["id"] &&
             in_array($user["role"], ["staff", "admin"], true);
-        if (simpleFlow($b) && in_array($op,["confirm","transition"],true)) fail("Dùng thao tác tiếp theo trong trang công việc hoặc Chi tiết trạng thái.",409);
+        if (simpleFlow($b) && in_array($op, ["confirm", "transition"], true)) {
+            fail("Dùng thao tác tiếp theo trong trang công việc hoặc Chi tiết trạng thái.", 409);
+        }
         if ($op === "inspection") {
             if (!$employee) {
                 fail("Chỉ nhân viên được phân công lập biên bản.", 403);
@@ -609,8 +656,7 @@ function logisticsAction(array $data = []): never
             }
             $role = $data["role"] ?? "";
             if (
-                ($role === "CUSTOMER" &&
-                    (string) $b["user_id"] !== $user["id"]) ||
+                ($role === "CUSTOMER" && (string) $b["user_id"] !== $user["id"]) ||
                 ($role === "EMPLOYEE" && !$employee) ||
                 !in_array($role, ["CUSTOMER", "EMPLOYEE"], true)
             ) {
@@ -623,12 +669,7 @@ function logisticsAction(array $data = []): never
             if (!$exists) {
                 query(
                     "INSERT INTO logistics_confirmations(task_id,role,user_id,actor_name) VALUES(?,?,?,?)",
-                    [
-                        $task["id"],
-                        $role,
-                        $user["id"],
-                        $user["fullName"] ?? $user["email"],
-                    ],
+                    [$task["id"], $role, $user["id"], $user["fullName"] ?? $user["email"]],
                 );
             }
         } else {
@@ -637,21 +678,12 @@ function logisticsAction(array $data = []): never
             if (!$employee && !$adminCancel) {
                 fail("Chỉ nhân viên được phân công thực hiện bước này.", 403);
             }
-            $allowed = [
-                "IN_PROGRESS",
-                "RECEIVED",
-                "COMPLETED",
-                "FAILED",
-                "CANCELLED",
-            ];
+            $allowed = ["IN_PROGRESS", "RECEIVED", "COMPLETED", "FAILED", "CANCELLED"];
             if (!in_array($next, $allowed, true)) {
                 fail("Trạng thái không hợp lệ.");
             }
             $reason = trim((string) ($data["reason"] ?? ""));
-            if (
-                in_array($next, ["FAILED", "CANCELLED"], true) &&
-                $reason === ""
-            ) {
+            if (in_array($next, ["FAILED", "CANCELLED"], true) && $reason === "") {
                 fail("Thất bại hoặc hủy cần lý do.");
             }
             $started = $task["started_at"];
@@ -662,10 +694,7 @@ function logisticsAction(array $data = []): never
             if ($next === "IN_PROGRESS") {
                 $started = $now;
             }
-            if (
-                $next === "RECEIVED" ||
-                ($next === "COMPLETED" && $task["type"] === "DELIVERY")
-            ) {
+            if ($next === "RECEIVED" || ($next === "COMPLETED" && $task["type"] === "DELIVERY")) {
                 $handed = $now;
             }
             if ($next === "COMPLETED") {
@@ -673,11 +702,7 @@ function logisticsAction(array $data = []): never
                 if ($task["type"] === "PICKUP") {
                     $depot = $data["depotCondition"] ?? "";
                     if (
-                        !in_array(
-                            $depot,
-                            ["READY", "NEEDS_INSPECTION", "NEEDS_MAINTENANCE"],
-                            true,
-                        )
+                        !in_array($depot, ["READY", "NEEDS_INSPECTION", "NEEDS_MAINTENANCE"], true)
                     ) {
                         fail("Chọn tình trạng xe khi về kho.");
                     }
@@ -685,15 +710,7 @@ function logisticsAction(array $data = []): never
             }
             query(
                 "UPDATE logistics_tasks SET status=?,started_at=?,handover_at=?,completed_at=?,depot_condition=?,reason=? WHERE id=?",
-                [
-                    $next,
-                    $started,
-                    $handed,
-                    $completed,
-                    $depot,
-                    $reason ?: null,
-                    $task["id"],
-                ],
+                [$next, $started, $handed, $completed, $depot, $reason ?: null, $task["id"]],
             );
             if ($next === "COMPLETED" && $task["type"] === "DELIVERY") {
                 query(
@@ -708,18 +725,15 @@ function logisticsAction(array $data = []): never
                 ]);
             }
             if ($next === "COMPLETED" && $task["type"] === "PICKUP") {
-                query(
-                    "UPDATE bookings SET dispatch_ready=?,data=data || ?::jsonb WHERE id=?",
-                    [
-                        $depot === "READY" ? "true" : "false",
-                        json_encode([
-                            "returnedAt" => $completed,
-                            "returnedBy" => $user["id"],
-                            "depotCondition" => $depot,
-                        ]),
-                        $b["id"],
-                    ],
-                );
+                query("UPDATE bookings SET dispatch_ready=?,data=data || ?::jsonb WHERE id=?", [
+                    $depot === "READY" ? "true" : "false",
+                    json_encode([
+                        "returnedAt" => $completed,
+                        "returnedBy" => $user["id"],
+                        "depotCondition" => $depot,
+                    ]),
+                    $b["id"],
+                ]);
                 query("UPDATE vehicles SET availability_state=? WHERE id=?", [
                     $depot,
                     $b["car_id"],
@@ -745,6 +759,7 @@ function logisticsAction(array $data = []): never
     db()->commit();
     respond(["ok" => true]);
 }
+
 function logisticsPhotoAction(): never
 {
     $user = requireUser();
@@ -752,25 +767,20 @@ function logisticsPhotoAction(): never
     if (!$upload && $_SERVER["REQUEST_METHOD"] !== "GET") {
         fail("Phương thức không hỗ trợ.", 405);
     }
-    if (
-        $upload &&
-        !hash_equals($_SESSION["csrf"], $_SERVER["HTTP_X_CSRF_TOKEN"] ?? "")
-    ) {
+    if ($upload && !hash_equals($_SESSION["csrf"], $_SERVER["HTTP_X_CSRF_TOKEN"] ?? "")) {
         fail("Phiên làm việc không hợp lệ.", 403);
     }
-    $taskId = (string) ($upload
-        ? $_POST["taskId"] ?? ""
-        : $_GET["taskId"] ?? "");
+    $taskId = (string) ($upload ? $_POST["taskId"] ?? "" : $_GET["taskId"] ?? "");
     if ($upload) {
         logisticsTransaction($user);
     }
     [$task, $b] = logisticsTask($taskId, $user);
     $directory = dirname(__DIR__) . "/storage/logistics-photos";
     if (!$upload) {
-        $photo = query(
-            "SELECT * FROM logistics_photos WHERE id=? AND task_id=?",
-            [$_GET["photoId"] ?? "", $taskId],
-        )->fetch(PDO::FETCH_ASSOC);
+        $photo = query("SELECT * FROM logistics_photos WHERE id=? AND task_id=?", [
+            $_GET["photoId"] ?? "",
+            $taskId,
+        ])->fetch(PDO::FETCH_ASSOC);
         if (!$photo || !is_file($directory . "/" . $photo["id"])) {
             fail("Không tìm thấy ảnh.", 404);
         }
@@ -788,10 +798,9 @@ function logisticsPhotoAction(): never
     }
     if (
         $task["status"] !== "IN_PROGRESS" ||
-        query(
-            "SELECT role FROM logistics_confirmations WHERE task_id=? LIMIT 1",
-            [$taskId],
-        )->fetchColumn()
+        query("SELECT role FROM logistics_confirmations WHERE task_id=? LIMIT 1", [
+            $taskId,
+        ])->fetchColumn()
     ) {
         fail("Biên bản chưa mở hoặc đã khóa.", 409);
     }
@@ -802,13 +811,11 @@ function logisticsPhotoAction(): never
     ) {
         fail("Lưu biên bản trước khi thêm ảnh.", 409);
     }
-    if (mb_strlen((string)($_POST["caption"] ?? "")) > 1000) fail("Mô tả ảnh tối đa 1000 ký tự.");
+    if (mb_strlen((string) ($_POST["caption"] ?? "")) > 1000) {
+        fail("Mô tả ảnh tối đa 1000 ký tự.");
+    }
     $file = $_FILES["photo"] ?? null;
-    if (
-        !$file ||
-        $file["error"] !== UPLOAD_ERR_OK ||
-        $file["size"] > 5 * 1024 * 1024
-    ) {
+    if (!$file || $file["error"] !== UPLOAD_ERR_OK || $file["size"] > 5 * 1024 * 1024) {
         fail("Ảnh JPG/PNG/WebP tối đa 5 MB.");
     }
     $mime = new finfo(FILEINFO_MIME_TYPE)->file($file["tmp_name"]);
@@ -828,16 +835,13 @@ function logisticsPhotoAction(): never
     }
     chmod($path, 0600);
     try {
-        query(
-            "INSERT INTO logistics_photos(id,task_id,mime,caption,actor_id) VALUES(?,?,?,?,?)",
-            [
-                $id,
-                $taskId,
-                $mime,
-                trim((string) ($_POST["caption"] ?? "")),
-                $user["id"],
-            ],
-        );
+        query("INSERT INTO logistics_photos(id,task_id,mime,caption,actor_id) VALUES(?,?,?,?,?)", [
+            $id,
+            $taskId,
+            $mime,
+            trim((string) ($_POST["caption"] ?? "")),
+            $user["id"],
+        ]);
         db()->commit();
     } catch (Throwable $error) {
         if (is_file($path)) {

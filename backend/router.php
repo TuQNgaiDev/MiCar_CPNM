@@ -14,8 +14,12 @@ require __DIR__ . "/app/demo-flow.php";
 try {
     $_SESSION["csrf"] ??= bin2hex(random_bytes(24));
     $action = $_GET["action"] ?? "bootstrap";
-    if ($action === "logisticsPhoto") logisticsPhotoAction();
-    if ($action === "conditionPhotos") conditionPhotosAction();
+    if ($action === "logisticsPhoto") {
+        logisticsPhotoAction();
+    }
+    if ($action === "conditionPhotos") {
+        conditionPhotosAction();
+    }
     if ($action === "vehiclePhoto") {
         uploadVehiclePhoto();
     }
@@ -23,8 +27,12 @@ try {
         documentsAction();
     }
     if ($_SERVER["REQUEST_METHOD"] === "GET") {
-        if ($action === "deliveryFlow") flowAction();
-        if ($action === "logistics") logisticsAction();
+        if ($action === "deliveryFlow") {
+            flowAction();
+        }
+        if ($action === "logistics") {
+            logisticsAction();
+        }
         if ($action === "contacts") {
             supportAction($action, []);
         }
@@ -35,24 +43,12 @@ try {
             adminAction($action, []);
         }
         if ($action === "availability") {
-            $start =
-                ($_GET["pickup"] ?? "") .
-                " " .
-                ($_GET["pickupTime"] ?? "08:00") .
-                "+07";
-            $end =
-                ($_GET["return"] ?? "") .
-                " " .
-                ($_GET["returnTime"] ?? "20:00") .
-                "+07";
-            if (
-                !strtotime($start) ||
-                !strtotime($end) ||
-                strtotime($end) <= strtotime($start)
-            ) {
+            $start = ($_GET["pickup"] ?? "") . " " . ($_GET["pickupTime"] ?? "08:00") . "+07";
+            $end = ($_GET["return"] ?? "") . " " . ($_GET["returnTime"] ?? "20:00") . "+07";
+            if (!strtotime($start) || !strtotime($end) || strtotime($end) <= strtotime($start)) {
                 fail("Ngày giờ không hợp lệ.");
             }
-            respond(availabilityFor($start,$end));
+            respond(availabilityFor($start, $end));
         }
         if ($action === "bootstrap") {
             expireBookings();
@@ -60,7 +56,8 @@ try {
             $catalog["vehicles"] = array_values(
                 array_filter(
                     $catalog["vehicles"],
-                    fn($car) => ($car["active"] ?? true) !== false && ($car["availabilityState"]??"READY")==="READY",
+                    fn($car) => ($car["active"] ?? true) !== false &&
+                        ($car["availabilityState"] ?? "READY") === "READY",
                 ),
             );
             $catalog["promos"] = array_values(
@@ -94,12 +91,7 @@ try {
     if ((int) ($_SERVER["CONTENT_LENGTH"] ?? 0) > 1048576) {
         fail("Dữ liệu gửi quá lớn.", 413);
     }
-    $data = json_decode(
-        file_get_contents("php://input"),
-        true,
-        512,
-        JSON_THROW_ON_ERROR,
-    );
+    $data = json_decode(file_get_contents("php://input"), true, 512, JSON_THROW_ON_ERROR);
     if (!is_array($data) || (array_is_list($data) && $data !== [])) {
         fail("Dữ liệu không hợp lệ.");
     }
@@ -112,11 +104,15 @@ try {
             fail("Định dạng trường " . $field . " không hợp lệ.");
         }
     }
-    if (in_array($action,["logistics","createRentalOrder"],true)) {
-        if ($action === "logistics") logisticsAction($data);
-        createRentalOrder($data,requireUser(),true);
+    if (in_array($action, ["logistics", "createRentalOrder"], true)) {
+        if ($action === "logistics") {
+            logisticsAction($data);
+        }
+        createRentalOrder($data, requireUser(), true);
     }
-    if ($action === "deliveryFlow") flowAction($data);
+    if ($action === "deliveryFlow") {
+        flowAction($data);
+    }
     if (str_starts_with($action, "admin")) {
         adminAction($action, $data);
     }
@@ -124,11 +120,7 @@ try {
         respond(["ok" => true, "quote" => quote($data)]);
     }
     if (
-        in_array(
-            $action,
-            ["login", "register", "logout", "updateProfile", "changePassword"],
-            true,
-        )
+        in_array($action, ["login", "register", "logout", "updateProfile", "changePassword"], true)
     ) {
         authAction($action, $data);
     }
@@ -143,8 +135,10 @@ try {
     }
     supportAction($action, $data);
 } catch (DomainException $error) {
-    if(db()->inTransaction())db()->rollBack();
-    fail($error->getMessage(),422);
+    if (db()->inTransaction()) {
+        db()->rollBack();
+    }
+    fail($error->getMessage(), 422);
 } catch (JsonException $error) {
     fail("Dữ liệu JSON không hợp lệ.", 400);
 } catch (Throwable $error) {
@@ -157,9 +151,9 @@ try {
     if ($error instanceof PDOException && $error->getCode() === "23505") {
         fail("Dữ liệu đã tồn tại hoặc thao tác đã được xử lý.", 409);
     }
-    if ($error instanceof PDOException && str_contains($error->getMessage(),'VR6:')) {
-        preg_match('/VR6: ([^\n]+)/u',$error->getMessage(),$match);
-        fail($match[1]??'Quy tắc giao nhận chưa thỏa mãn.',409);
+    if ($error instanceof PDOException && str_contains($error->getMessage(), "VR6:")) {
+        preg_match('/VR6: ([^\n]+)/u', $error->getMessage(), $match);
+        fail($match[1] ?? "Quy tắc giao nhận chưa thỏa mãn.", 409);
     }
     error_log((string) $error);
     fail("Không thể xử lý yêu cầu. Vui lòng thử lại.", 500);

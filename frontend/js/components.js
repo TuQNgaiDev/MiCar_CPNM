@@ -120,10 +120,7 @@
         userPanel.classList.toggle("hidden");
       });
       document.addEventListener("click", (e) => {
-        if (
-          !userPanel.classList.contains("hidden") &&
-          !e.target.closest("#user-menu-wrap")
-        ) {
+        if (!userPanel.classList.contains("hidden") && !e.target.closest("#user-menu-wrap")) {
           userPanel.classList.add("hidden");
         }
       });
@@ -391,8 +388,7 @@
       button.textContent = "Đơn đã xác nhận";
       const complete = document.getElementById("step-3-ind");
       if (complete) {
-        complete.className =
-          "flex items-center gap-2 text-[#10a352] font-semibold";
+        complete.className = "flex items-center gap-2 text-[#10a352] font-semibold";
         complete.querySelector("span").className =
           "w-6 h-6 rounded-full bg-[#10a352] text-white text-xs flex items-center justify-center";
         document.getElementById("step-2-ind")?.removeAttribute("aria-current");
@@ -403,8 +399,7 @@
       setTimeout(
         () =>
           (location.href =
-            "booking-status.html?id=" +
-            encodeURIComponent(button.dataset.reportPayment)),
+            "booking-status.html?id=" + encodeURIComponent(button.dataset.reportPayment)),
         700,
       );
     } catch (error) {
@@ -414,11 +409,7 @@
   });
   setInterval(() => {
     document.querySelectorAll("[data-payment-panel]").forEach((panel) => {
-      if (
-        !panel.dataset.expires ||
-        Date.parse(panel.dataset.expires) > Date.now()
-      )
-        return;
+      if (!panel.dataset.expires || Date.parse(panel.dataset.expires) > Date.now()) return;
       const button = panel.querySelector("[data-report-payment]");
       button.disabled = true;
       button.textContent = "Đã hết thời gian giữ chỗ";

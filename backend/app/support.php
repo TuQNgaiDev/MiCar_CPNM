@@ -7,8 +7,15 @@ function supportAction(string $action, array $data): void
     }
     requireAdmin();
     if ($action === "staffUsers") {
-        respond(["ok" => true, "users" => query("SELECT id,email,phone,profile FROM users ORDER BY id")->fetchAll(PDO::FETCH_ASSOC)]);
+        respond([
+            "ok" => true,
+            "users" => query("SELECT id,email,phone,profile FROM users ORDER BY id")->fetchAll(
+                PDO::FETCH_ASSOC,
+            ),
+        ]);
     }
-    if ($action === "staffVerify") adminAction("adminVerify", array_merge($data, ["status" => "verified"]));
+    if ($action === "staffVerify") {
+        adminAction("adminVerify", array_merge($data, ["status" => "verified"]));
+    }
     fail("Không tìm thấy chức năng.", 404);
 }

@@ -1167,13 +1167,34 @@ dialog::backdrop {
 }
 
 /* Group related account actions and keep buttons aligned with their fields. */
-.admin .account-section { margin-top: 24px; padding-top: 20px; border-top: 1px solid #e3ebe6; }
-.admin .account-section h3 { margin: 0 0 4px; font-size: 15px; }
-.admin .account-section.form-grid { align-items: end; }
-.admin .account-section button { align-self: end; min-height: 40px; }
-.admin .action-error { color: #a53c2c; margin: 8px 0 0; }
-.admin button:disabled { opacity: .5; cursor: not-allowed; }
-.admin .document-links { flex-wrap: wrap; align-items: center; }
+.admin .account-section {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #e3ebe6;
+}
+.admin .account-section h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+.admin .account-section.form-grid {
+  align-items: end;
+}
+.admin .account-section button {
+  align-self: end;
+  min-height: 40px;
+}
+.admin .action-error {
+  color: #a53c2c;
+  margin: 8px 0 0;
+}
+.admin button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.admin .document-links {
+  flex-wrap: wrap;
+  align-items: center;
+}
 
 /* Unslop spacing pass: local controls only; preserve the MiCar shell and palette. */
 .admin .dialog-heading {

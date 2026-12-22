@@ -72,9 +72,7 @@
       <div class="summary-title">
         <h1>MiCar</h1>
         <div id="print-actions">
-          <button type="button" id="print-summary" disabled>
-            In / lưu PDF
-          </button>
+          <button type="button" id="print-summary" disabled>In / lưu PDF</button>
         </div>
       </div>
       <div id="summary-root" aria-live="polite">Đang tải tổng kết đơn…</div>
@@ -160,10 +158,7 @@
             '<section class="flow-panel"><h2>Chi tiết phụ phí</h2><div class="flow-info">' +
             field("Vượt km", money(a.kmFee)) +
             field("Trễ giờ trả", money(a.timeFee)) +
-            field(
-              "Nhiên liệu hụt",
-              (a.fuelLoss || 0) + " điểm % · " + money(a.fuelFee || 0),
-            ) +
+            field("Nhiên liệu hụt", (a.fuelLoss || 0) + " điểm % · " + money(a.fuelFee || 0)) +
             field("Vệ sinh xe", money(a.cleaningFee || 0)) +
             field("Thiệt hại", money(a.damageFee || 0)) +
             field("Mô tả thiệt hại", a.damageReason || "Không có") +
@@ -191,9 +186,7 @@
           for (const c of t.confirmations || [])
             html +=
               "<p>" +
-              esc(
-                c.role === "EMPLOYEE" ? "Nhân viên xác nhận" : "Khách xác nhận",
-              ) +
+              esc(c.role === "EMPLOYEE" ? "Nhân viên xác nhận" : "Khách xác nhận") +
               ": " +
               esc(c.actor_name) +
               " · " +

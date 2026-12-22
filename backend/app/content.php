@@ -2,14 +2,12 @@
 function siteContent(): array
 {
     $content = [];
-    foreach (
-        query("SELECT key,data FROM site_content")->fetchAll(PDO::FETCH_ASSOC)
-        as $row
-    ) {
+    foreach (query("SELECT key,data FROM site_content")->fetchAll(PDO::FETCH_ASSOC) as $row) {
         $content[$row["key"]] = json_decode($row["data"], true);
     }
     return $content;
 }
+
 function saveSiteContent(array $data): void
 {
     requireAdmin();
@@ -35,10 +33,7 @@ function saveSiteContent(array $data): void
             fail("Thông tin website không hợp lệ.");
         }
     }
-    if (
-        !empty($site["email"]) &&
-        !filter_var($site["email"], FILTER_VALIDATE_EMAIL)
-    ) {
+    if (!empty($site["email"]) && !filter_var($site["email"], FILTER_VALIDATE_EMAIL)) {
         fail("Email hỗ trợ không hợp lệ.");
     }
     $faqs = $data["faqs"] ?? [];

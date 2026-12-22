@@ -1,8 +1,7 @@
 const { chromium } = require("playwright"),
   assert = require("node:assert/strict");
 const BASE = process.env.MICAR_TEST_URL || "http://127.0.0.1:8098";
-if (BASE !== "http://127.0.0.1:8098")
-  throw Error("Use isolated test server only");
+if (BASE !== "http://127.0.0.1:8098") throw Error("Use isolated test server only");
 (async () => {
   const b = await chromium.launch({
     executablePath: process.env.MICAR_TEST_CHROME,
@@ -23,17 +22,14 @@ if (BASE !== "http://127.0.0.1:8098")
           }),
         );
     }
-    const go = (p, path) =>
-      p.goto(BASE + "/" + path, { waitUntil: "domcontentloaded" });
+    const go = (p, path) => p.goto(BASE + "/" + path, { waitUntil: "domcontentloaded" });
     const api = (p, action, data) =>
       p.evaluate(({ action, data }) => MiCar.api(action, data), {
         action,
         data,
       });
     await go(admin, "login.html?redirect=manage.html");
-    await admin
-      .locator("#login-id")
-      .fill(process.env.MICAR_TEST_ADMIN_EMAIL || "admin@gmail.com");
+    await admin.locator("#login-id").fill(process.env.MICAR_TEST_ADMIN_EMAIL || "admin@gmail.com");
     await admin
       .locator("#login-password")
       .fill(process.env.MICAR_TEST_ADMIN_PASSWORD || "12345678");
@@ -47,15 +43,11 @@ if (BASE !== "http://127.0.0.1:8098")
     await admin.locator('[data-action=promotion][data-id=""]').click();
     await admin.locator("[name=code]").fill(code);
     await admin.locator("[name=title]").fill("Ưu đãi cuối tuần");
-    await admin
-      .locator("[name=desc]")
-      .fill("Giảm 10% tiền thuê, tối đa 200.000đ");
+    await admin.locator("[name=desc]").fill("Giảm 10% tiền thuê, tối đa 200.000đ");
     await admin.locator("[name=validUntil]").fill("31/12/2069");
     await admin.locator("#dialog-content [type=submit]").click();
     await admin.waitForFunction(() => !document.querySelector("dialog").open);
-    assert.ok(
-      (await api(admin, "adminData")).promotions.some((p) => p.code === code),
-    );
+    assert.ok((await api(admin, "adminData")).promotions.some((p) => p.code === code));
     const car = await admin.evaluate(async (stamp) => {
       const source = (await MiCar.api("bootstrap")).catalog.vehicles.find(
         (v) => (v.vehicleType || "car") === "car",
@@ -98,32 +90,34 @@ if (BASE !== "http://127.0.0.1:8098")
     }
     await owner.locator("#promo-code").fill("INVALID-VOUCHER");
     await owner.locator("#apply-promo").click();
-    await owner.waitForFunction(() => document.querySelector("#promo-feedback").classList.contains("text-red-600"));
+    await owner.waitForFunction(() =>
+      document.querySelector("#promo-feedback").classList.contains("text-red-600"),
+    );
     assert.ok(await owner.locator("#calc-discount-row").isHidden());
     await owner.locator("#promo-code").fill(code.toLowerCase());
     await owner.locator("#apply-promo").click();
-    await owner.waitForFunction(() => document.getElementById("promo-feedback").textContent.includes("Đã áp dụng"));
+    await owner.waitForFunction(() =>
+      document.getElementById("promo-feedback").textContent.includes("Đã áp dụng"),
+    );
     assert.equal(await owner.locator("#calc-total").innerText(), "180.000đ");
     await owner.locator("#proceed-booking-btn").click();
     await owner.waitForURL("**/booking.html?**");
-    await owner.waitForFunction(() => document.getElementById("promo-feedback").textContent.includes("Đã áp dụng"));
+    await owner.waitForFunction(() =>
+      document.getElementById("promo-feedback").textContent.includes("Đã áp dụng"),
+    );
     assert.equal(await owner.locator("#promo-code").inputValue(), code);
     assert.ok(new URL(owner.url()).searchParams.get("code") === code);
-    console.log("PASS UI detail voucher visible on mobile/desktop, invalid rejection, server discount and automatic transfer to checkout.");
-    assert.equal(await owner.locator("#renter-gplx,#renter-cccd").count(), 0);
-    assert.ok(
-      await owner.locator('a[href="policies.html"][target="_blank"]').count(),
+    console.log(
+      "PASS UI detail voucher visible on mobile/desktop, invalid rejection, server discount and automatic transfer to checkout.",
     );
+    assert.equal(await owner.locator("#renter-gplx,#renter-cccd").count(), 0);
+    assert.ok(await owner.locator('a[href="policies.html"][target="_blank"]').count());
     await owner.locator("#promo-code").fill(code);
     await owner.locator("#apply-promo").click();
     await owner.waitForFunction(() =>
-      document
-        .getElementById("promo-feedback")
-        .textContent.includes("Đã áp dụng"),
+      document.getElementById("promo-feedback").textContent.includes("Đã áp dụng"),
     );
-    assert.ok(
-      (await owner.locator("#order-summary").innerText()).includes("180.000"),
-    );
+    assert.ok((await owner.locator("#order-summary").innerText()).includes("180.000"));
     // Applying/clearing repeatedly must never post the cached quote object as input.
     await owner.locator("#promo-code").fill("");
     await owner.locator("#apply-promo").click();
@@ -133,9 +127,7 @@ if (BASE !== "http://127.0.0.1:8098")
     await owner.locator("#promo-code").fill(code);
     await owner.locator("#apply-promo").click();
     await owner.waitForFunction(() =>
-      document
-        .getElementById("promo-feedback")
-        .textContent.includes("Đã áp dụng"),
+      document.getElementById("promo-feedback").textContent.includes("Đã áp dụng"),
     );
     await api(admin, "adminVehicle", {
       id: car,
@@ -146,9 +138,7 @@ if (BASE !== "http://127.0.0.1:8098")
     await owner.locator("#agree-terms").check();
     const count = (await api(owner, "bookings")).bookings.length;
     await owner.locator("#booking-form [type=submit]").click();
-    await owner.waitForFunction(() =>
-      document.body.innerText.includes("Báo giá đã thay đổi"),
-    );
+    await owner.waitForFunction(() => document.body.innerText.includes("Báo giá đã thay đổi"));
     assert.equal((await api(owner, "bookings")).bookings.length, count);
     await owner.locator("#booking-form [type=submit]").click();
     await owner.waitForSelector("#success-view:not(.hidden)");
@@ -163,20 +153,12 @@ if (BASE !== "http://127.0.0.1:8098")
       "PASS UI admin promotion create/description, apply/clear/reapply, stale-price consent, correct booking discount, no GPLX inputs and readable policies.",
     );
     await go(admin, "manage.html#promotions");
-    await admin.waitForSelector(
-      '[data-action=promotion][data-id="' + code + '"]',
-    );
-    await admin
-      .locator('[data-action=promotion][data-id="' + code + '"]')
-      .click();
+    await admin.waitForSelector('[data-action=promotion][data-id="' + code + '"]');
+    await admin.locator('[data-action=promotion][data-id="' + code + '"]').click();
     await admin.locator("[name=active]").selectOption("false");
     await admin.locator("#dialog-content [type=submit]").click();
     await admin.waitForFunction(() => !document.querySelector("dialog").open);
-    assert.ok(
-      !(await api(owner, "bootstrap")).catalog.promos.some(
-        (p) => p.code === code,
-      ),
-    );
+    assert.ok(!(await api(owner, "bootstrap")).catalog.promos.some((p) => p.code === code));
     const original = await api(owner, "bootstrap");
     const vehicles = Array.from({ length: 140 }, (_, i) => ({
       ...original.catalog.vehicles[0],
@@ -198,42 +180,32 @@ if (BASE !== "http://127.0.0.1:8098")
     );
     assert.equal(await owner.locator('a[href*="topic=partner"]').count(), 0);
     assert.ok(await owner.locator("#guide").count());
-    assert.ok(
-      !(await owner.locator("main").innerText()).includes("bảo hiểm mở rộng"),
-    );
-    await owner.setViewportSize({width:1440,height:950});await owner.screenshot({path:'/tmp/micar-polish-home-1440.png',fullPage:true});
-    await owner.setViewportSize({width:390,height:844});await owner.screenshot({path:'/tmp/micar-polish-home-390.png',fullPage:true});
+    assert.ok(!(await owner.locator("main").innerText()).includes("bảo hiểm mở rộng"));
+    await owner.setViewportSize({ width: 1440, height: 950 });
+    await owner.screenshot({ path: "/tmp/micar-polish-home-1440.png", fullPage: true });
+    await owner.setViewportSize({ width: 390, height: 844 });
+    await owner.screenshot({ path: "/tmp/micar-polish-home-390.png", fullPage: true });
     await go(owner, "vehicles.html");
     await owner.waitForSelector("#pagination button");
     for (const width of [320, 390, 768, 1440]) {
       await owner.setViewportSize({ width, height: 950 });
-      assert.ok(
-        await owner.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
-      );
+      assert.ok(await owner.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       assert.ok((await owner.locator("#pagination button").count()) <= 7);
       const widths = await owner
         .locator("#pagination button")
-        .evaluateAll((nodes) =>
-          nodes.map((n) => n.getBoundingClientRect().width),
-        );
+        .evaluateAll((nodes) => nodes.map((n) => n.getBoundingClientRect().width));
       assert.ok(widths.every((w) => w >= 35));
     }
     await owner.locator('#pagination [data-page="16"]').click();
     await owner.waitForFunction(
-      () =>
-        document.querySelector("#pagination [aria-current=page]")
-          ?.textContent === "16",
+      () => document.querySelector("#pagination [aria-current=page]")?.textContent === "16",
     );
     assert.ok(await owner.locator('#pagination [data-page="15"]').count());
     await owner.unroute("**/api/index.php?action=bootstrap");
     await go(owner, "policies.html");
     await owner.waitForSelector("#site-header header");
     assert.ok((await owner.locator("main").innerText()).includes("200.000đ"));
-    assert.ok(
-      (await owner.locator("main").innerText()).includes("bỏ phần phút lẻ"),
-    );
+    assert.ok((await owner.locator("main").innerText()).includes("bỏ phần phút lẻ"));
     assert.deepEqual(errors, []);
     console.log(
       "PASS UI promotion deactivate, empty promotions hidden, original home structure, valid guide/policy, mobile pagination minimum target size and last/previous page.",

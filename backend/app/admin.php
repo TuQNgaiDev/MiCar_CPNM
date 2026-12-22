@@ -8,9 +8,7 @@ function adminAction(string $action, array $data): void
         if ((string) $data["id"] === $admin["id"]) {
             fail("Hãy dùng chức năng đổi mật khẩu trong hồ sơ của bạn.");
         }
-        $hash = query("SELECT password_hash FROM users WHERE id=?", [
-            $admin["id"],
-        ])->fetchColumn();
+        $hash = query("SELECT password_hash FROM users WHERE id=?", [$admin["id"]])->fetchColumn();
         if (!password_verify($data["currentAdminPassword"], $hash)) {
             fail("Mật khẩu quản trị viên không đúng.", 403);
         }
@@ -19,10 +17,7 @@ function adminAction(string $action, array $data): void
         }
         $changed = query(
             "UPDATE users SET password_hash=?,auth_version=auth_version+1 WHERE id=? RETURNING id",
-            [
-                password_hash($data["newPassword"], PASSWORD_DEFAULT),
-                $data["id"],
-            ],
+            [password_hash($data["newPassword"], PASSWORD_DEFAULT), $data["id"]],
         )->fetchColumn();
         if (!$changed) {
             fail("Không tìm thấy tài khoản.", 404);
@@ -37,11 +32,17 @@ function adminAction(string $action, array $data): void
             fail("Vai trò không hợp lệ.");
         }
         if ((string) $data["id"] === $admin["id"]) {
-            fail(
-                "Bạn cần dùng quản trị viên khác để thay đổi quyền của chính mình.",
-            );
+            fail("Bạn cần dùng quản trị viên khác để thay đổi quyền của chính mình.");
         }
-        if(!in_array($data['role'],['staff','admin'],true) && query("SELECT id FROM logistics_tasks WHERE employee_id=? AND status IN ('ASSIGNED','IN_PROGRESS','RECEIVED') LIMIT 1",[$data['id']])->fetchColumn())fail('Nhân viên còn công việc giao nhận đang mở.',409);
+        if (
+            !in_array($data["role"], ["staff", "admin"], true) &&
+            query(
+                "SELECT id FROM logistics_tasks WHERE employee_id=? AND status IN ('ASSIGNED','IN_PROGRESS','RECEIVED') LIMIT 1",
+                [$data["id"]],
+            )->fetchColumn()
+        ) {
+            fail("Nhân viên còn công việc giao nhận đang mở.", 409);
+        }
         $target = query("UPDATE users SET role=? WHERE id=? RETURNING id", [
             $data["role"],
             $data["id"],
@@ -68,9 +69,9 @@ function adminAction(string $action, array $data): void
             "ok" => true,
             "bookings" => array_map(
                 "bookingView",
-                query(
-                    "SELECT * FROM bookings ORDER BY created_at DESC",
-                )->fetchAll(PDO::FETCH_ASSOC),
+                query("SELECT * FROM bookings ORDER BY created_at DESC")->fetchAll(
+                    PDO::FETCH_ASSOC,
+                ),
             ),
             "users" => array_map(function (array $row): array {
                 $directory = dirname(__DIR__) . "/storage/documents/";
@@ -92,9 +93,7 @@ function adminAction(string $action, array $data): void
     }
     if ($action === "adminVehicle") {
         required($data, ["id", "name", "pricePerDay"]);
-        $raw = query("SELECT data FROM vehicles WHERE id=?", [
-            $data["id"],
-        ])->fetchColumn();
+        $raw = query("SELECT data FROM vehicles WHERE id=?", [$data["id"]])->fetchColumn();
         if (!$raw) {
             fail("Không tìm thấy xe.", 404);
         }
@@ -107,27 +106,29 @@ function adminAction(string $action, array $data): void
             fail("Giá xe và phí giao phải là số không âm.");
         }
         $car = json_decode($raw, true);
-        foreach (
-            ["name", "address", "pricePerDay", "deliveryFee", "active"]
-            as $key
-        ) {
+        foreach (["name", "address", "pricePerDay", "deliveryFee", "active"] as $key) {
             if (array_key_exists($key, $data)) {
                 $car[$key] = $data[$key];
             }
         }
         $car["pricePerDay"] = (int) $car["pricePerDay"];
         $car["deliveryFee"] = (int) $car["deliveryFee"];
-        query("UPDATE vehicles SET data=?::jsonb WHERE id=?", [
-            json_encode($car),
-            $data["id"],
-        ]);
+        query("UPDATE vehicles SET data=?::jsonb WHERE id=?", [json_encode($car), $data["id"]]);
     } elseif ($action === "adminVerify") {
-        $profile=query('SELECT profile FROM users WHERE id=?',[$data['id']??0])->fetchColumn();
-        if(!$profile)fail('Không tìm thấy tài khoản.',404);
-        if(($data['status']??'')==='verified') {
-            $directory=dirname(__DIR__).'/storage/documents/';
-            $error=verificationError(json_decode($profile,true),is_file($directory.$data['id'].'-identity'),is_file($directory.$data['id'].'-license'));
-            if($error)fail($error);
+        $profile = query("SELECT profile FROM users WHERE id=?", [$data["id"] ?? 0])->fetchColumn();
+        if (!$profile) {
+            fail("Không tìm thấy tài khoản.", 404);
+        }
+        if (($data["status"] ?? "") === "verified") {
+            $directory = dirname(__DIR__) . "/storage/documents/";
+            $error = verificationError(
+                json_decode($profile, true),
+                is_file($directory . $data["id"] . "-identity"),
+                is_file($directory . $data["id"] . "-license"),
+            );
+            if ($error) {
+                fail($error);
+            }
         }
 
         if (!in_array($data["status"] ?? "", ["verified", "rejected"], true)) {
@@ -145,26 +146,16 @@ function adminAction(string $action, array $data): void
         required($data, ["code", "title", "validUntil"]);
         if (
             isset($data["desc"]) &&
-            (!is_string($data["desc"]) ||
-                preg_match_all("/./us", $data["desc"]) > 2000)
+            (!is_string($data["desc"]) || preg_match_all("/./us", $data["desc"]) > 2000)
         ) {
             fail("Mô tả mã giảm giá tối đa 2.000 ký tự.");
         }
-        $date = DateTimeImmutable::createFromFormat(
-            "!d/m/Y",
-            $data["validUntil"],
-        );
+        $date = DateTimeImmutable::createFromFormat("!d/m/Y", $data["validUntil"]);
         if (!$date || $date->format("d/m/Y") !== $data["validUntil"]) {
             fail("Hạn dùng cần theo định dạng ngày/tháng/năm.");
         }
-        foreach (
-            ["discountPercent", "discountFixed", "maxDiscount", "minDays"]
-            as $field
-        ) {
-            if (
-                isset($data[$field]) &&
-                (!is_numeric($data[$field]) || $data[$field] < 0)
-            ) {
+        foreach (["discountPercent", "discountFixed", "maxDiscount", "minDays"] as $field) {
+            if (isset($data[$field]) && (!is_numeric($data[$field]) || $data[$field] < 0)) {
                 fail("Thông số giảm giá không hợp lệ.");
             }
         }
@@ -176,11 +167,7 @@ function adminAction(string $action, array $data): void
         if ($percent > 0 && $fixed > 0) {
             fail("Chọn giảm phần trăm hoặc giảm số tiền cố định.");
         }
-        if (
-            ($data["active"] ?? true) !== false &&
-            $percent <= 0 &&
-            $fixed <= 0
-        ) {
+        if (($data["active"] ?? true) !== false && $percent <= 0 && $fixed <= 0) {
             fail("Nhập mức giảm trước khi bật mã khuyến mãi.");
         }
         $safe = array_intersect_key(
@@ -201,10 +188,7 @@ function adminAction(string $action, array $data): void
             $safe["desc"] = trim($safe["desc"]);
         }
         $safe["code"] = strtoupper(trim($safe["code"]));
-        foreach (
-            ["discountPercent", "discountFixed", "maxDiscount", "minDays"]
-            as $field
-        ) {
+        foreach (["discountPercent", "discountFixed", "maxDiscount", "minDays"] as $field) {
             if (isset($safe[$field])) {
                 $safe[$field] = (int) $safe[$field];
             }

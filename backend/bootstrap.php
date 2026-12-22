@@ -29,12 +29,14 @@ function db(): PDO
         [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION],
     );
 }
+
 function query(string $sql, array $params = []): PDOStatement
 {
     $statement = db()->prepare($sql);
     $statement->execute($params);
     return $statement;
 }
+
 function respond(array $data, int $status = 200): never
 {
     http_response_code($status);
@@ -43,18 +45,18 @@ function respond(array $data, int $status = 200): never
     echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
     exit();
 }
+
 function fail(string $message, int $status = 422): never
 {
     respond(["ok" => false, "message" => $message], $status);
 }
+
 function currentUser(): ?array
 {
     if (empty($_SESSION["uid"])) {
         return null;
     }
-    $row = query("SELECT * FROM users WHERE id=?", [$_SESSION["uid"]])->fetch(
-        PDO::FETCH_ASSOC,
-    );
+    $row = query("SELECT * FROM users WHERE id=?", [$_SESSION["uid"]])->fetch(PDO::FETCH_ASSOC);
     if (!$row) {
         return null;
     }
@@ -69,6 +71,7 @@ function currentUser(): ?array
         "role" => $row["role"],
     ]);
 }
+
 function requireUser(bool $staff = false): array
 {
     $user = currentUser();
@@ -80,6 +83,7 @@ function requireUser(bool $staff = false): array
     }
     return $user;
 }
+
 function requireAdmin(): array
 {
     $user = requireUser();
@@ -88,48 +92,109 @@ function requireAdmin(): array
     }
     return $user;
 }
+
 function fieldError(string $field, string $message): never
 {
-    respond(['ok'=>false,'message'=>$message,'errors'=>[$field=>$message]],422);
+    respond(["ok" => false, "message" => $message, "errors" => [$field => $message]], 422);
 }
+
 function accountField(string $field, mixed $value): string
 {
-    try { return match($field) { 'fullName','renterName'=>accountName($value), 'phone','renterPhone'=>accountPhone($value), 'dob'=>accountDob($value) }; }
-    catch (DomainException $error) { fieldError($field,$error->getMessage()); }
-}
-function required(array $data, array $fields): void
-{
-    $labels=['fullName'=>'họ tên','renterName'=>'họ tên người thuê','phone'=>'số điện thoại','renterPhone'=>'số điện thoại người thuê','email'=>'email','renterEmail'=>'email liên hệ','dob'=>'ngày sinh','deliveryAddress'=>'địa chỉ giao xe','pickupDate'=>'ngày nhận xe','returnDate'=>'ngày trả xe','pickupTime'=>'giờ nhận xe','returnTime'=>'giờ trả xe','password'=>'mật khẩu','identifier'=>'email hoặc số điện thoại','currentPassword'=>'mật khẩu hiện tại','newPassword'=>'mật khẩu mới','currentAdminPassword'=>'mật khẩu Admin hiện tại','carId'=>'xe cần thuê','id'=>'mã đối tượng','code'=>'mã ưu đãi','title'=>'tên chương trình','validUntil'=>'hạn dùng','name'=>'tên xe','brand'=>'hãng xe','bodyType'=>'kiểu xe','year'=>'năm sản xuất','seats'=>'số chỗ','transmission'=>'hộp số','fuel'=>'nhiên liệu','pricePerDay'=>'giá thuê','cityId'=>'thành phố','district'=>'quận/huyện','address'=>'địa chỉ','images'=>'ảnh xe','ownerName'=>'đơn vị cho thuê','reason'=>'lý do'];
-    foreach ($fields as $field) {
-        $value=$data[$field] ?? null;
-        if ($value===null || (is_array($value) ? count($value)===0 : preg_match('/^\s*$/u',(string)$value))) fieldError($field,isset($labels[$field]) ? 'Vui lòng nhập '.$labels[$field].'.' : 'Vui lòng nhập đầy đủ thông tin bắt buộc.');
+    try {
+        return match ($field) {
+            "fullName", "renterName" => accountName($value),
+            "phone", "renterPhone" => accountPhone($value),
+            "dob" => accountDob($value),
+        };
+    } catch (DomainException $error) {
+        fieldError($field, $error->getMessage());
     }
 }
+
+function required(array $data, array $fields): void
+{
+    $labels = [
+        "fullName" => "họ tên",
+        "renterName" => "họ tên người thuê",
+        "phone" => "số điện thoại",
+        "renterPhone" => "số điện thoại người thuê",
+        "email" => "email",
+        "renterEmail" => "email liên hệ",
+        "dob" => "ngày sinh",
+        "deliveryAddress" => "địa chỉ giao xe",
+        "pickupDate" => "ngày nhận xe",
+        "returnDate" => "ngày trả xe",
+        "pickupTime" => "giờ nhận xe",
+        "returnTime" => "giờ trả xe",
+        "password" => "mật khẩu",
+        "identifier" => "email hoặc số điện thoại",
+        "currentPassword" => "mật khẩu hiện tại",
+        "newPassword" => "mật khẩu mới",
+        "currentAdminPassword" => "mật khẩu Admin hiện tại",
+        "carId" => "xe cần thuê",
+        "id" => "mã đối tượng",
+        "code" => "mã ưu đãi",
+        "title" => "tên chương trình",
+        "validUntil" => "hạn dùng",
+        "name" => "tên xe",
+        "brand" => "hãng xe",
+        "bodyType" => "kiểu xe",
+        "year" => "năm sản xuất",
+        "seats" => "số chỗ",
+        "transmission" => "hộp số",
+        "fuel" => "nhiên liệu",
+        "pricePerDay" => "giá thuê",
+        "cityId" => "thành phố",
+        "district" => "quận/huyện",
+        "address" => "địa chỉ",
+        "images" => "ảnh xe",
+        "ownerName" => "đơn vị cho thuê",
+        "reason" => "lý do",
+    ];
+    foreach ($fields as $field) {
+        $value = $data[$field] ?? null;
+        if (
+            $value === null ||
+            (is_array($value) ? count($value) === 0 : preg_match('/^\s*$/u', (string) $value))
+        ) {
+            fieldError(
+                $field,
+                isset($labels[$field])
+                    ? "Vui lòng nhập " . $labels[$field] . "."
+                    : "Vui lòng nhập đầy đủ thông tin bắt buộc.",
+            );
+        }
+    }
+}
+
 function expireBookings(): void
 {
     query(
         "WITH expired AS (UPDATE bookings SET status='expired' WHERE status='pending' AND expires_at<=now() RETURNING id) INSERT INTO booking_events(booking_id,action) SELECT id,'expired' FROM expired",
     );
 }
+
 function bookingView(array $row): array
 {
     return array_merge(json_decode($row["data"], true), [
         "id" => $row["id"],
         "rentalOrderId" => $row["rental_order_id"] ?? null,
-        "logisticsEnabled" => (bool)($row["logistics_enabled"]??false),
+        "logisticsEnabled" => (bool) ($row["logistics_enabled"] ?? false),
         "userId" => (string) $row["user_id"],
         "status" => $row["status"],
         "expiresAt" => $row["expires_at"],
         "createdAt" => $row["created_at"],
-        "vehicle" => isset($row["vehicle_data"])
-            ? json_decode($row["vehicle_data"], true)
-            : null,
+        "vehicle" => isset($row["vehicle_data"]) ? json_decode($row["vehicle_data"], true) : null,
         "paymentStatus" => $row["payment_status"],
-        "paymentInstructions" => ["bank"=>"MB Bank","bankBin"=>"970422","account"=>"07999999991","accountName"=>"TRAN VAN TU","content"=>str_replace('-', '', $row['id'])],
+        "paymentInstructions" => [
+            "bank" => "MB Bank",
+            "bankBin" => "970422",
+            "account" => "07999999991",
+            "accountName" => "TRAN VAN TU",
+            "content" => str_replace("-", "", $row["id"]),
+        ],
         "deliveryStatus" => $row["delivery_status"],
         "cancelRequested" => (bool) $row["cancel_requested"],
-        "assignedTo" => isset($row["assigned_to"])
-            ? (string) $row["assigned_to"]
-            : null,
+        "assignedTo" => isset($row["assigned_to"]) ? (string) $row["assigned_to"] : null,
     ]);
 }

@@ -8,9 +8,9 @@ const BASE = "http://127.0.0.1:8098";
     headless: true,
   });
   const [admin, owner, staff] = await Promise.all([
-    b.newPage({timezoneId:"UTC"}),
-    b.newPage({timezoneId:"UTC"}),
-    b.newPage({timezoneId:"UTC"}),
+    b.newPage({ timezoneId: "UTC" }),
+    b.newPage({ timezoneId: "UTC" }),
+    b.newPage({ timezoneId: "UTC" }),
   ]);
   const errors = [];
   try {
@@ -25,8 +25,7 @@ const BASE = "http://127.0.0.1:8098";
           }),
         );
     }
-    const go = (p, path) =>
-        p.goto(BASE + "/" + path, { waitUntil: "domcontentloaded" }),
+    const go = (p, path) => p.goto(BASE + "/" + path, { waitUntil: "domcontentloaded" }),
       api = (p, action, data) =>
         p.evaluate(({ action, data }) => MiCar.api(action, data), {
           action,
@@ -38,24 +37,32 @@ const BASE = "http://127.0.0.1:8098";
       () => document.querySelector("#login-form")?.dataset.ready === "true",
     );
     assert.ok(
-      (await admin.evaluate(({ email, password }) => MiCar.login(email, password), {
-        email: process.env.MICAR_TEST_ADMIN_EMAIL || "admin@gmail.com",
-        password: process.env.MICAR_TEST_ADMIN_PASSWORD || "12345678",
-      }))
-        .ok,
+      (
+        await admin.evaluate(({ email, password }) => MiCar.login(email, password), {
+          email: process.env.MICAR_TEST_ADMIN_EMAIL || "admin@gmail.com",
+          password: process.env.MICAR_TEST_ADMIN_PASSWORD || "12345678",
+        })
+      ).ok,
     );
     async function register(p, name, n) {
       await go(p, "register.html");
       await p.waitForFunction(
-        () =>
-          document.querySelector("#register-form")?.dataset.ready === "true",
+        () => document.querySelector("#register-form")?.dataset.ready === "true",
       );
       const r = await p.evaluate(
         ({ name, n, stamp }) =>
           MiCar.register({
             email: name + stamp + "@example.com",
             phone: "09" + String(stamp).slice(-7) + n,
-            fullName: (({admin:'Trần Quốc Huy',staff:'Lê Hoàng Nam',worker:'Lê Hoàng Nam',owner:'Nguyễn Minh An',customer:'Nguyễn Minh An',outsider:'Phạm Quang Minh'})[name] || 'Nguyễn Minh An'),
+            fullName:
+              {
+                admin: "Trần Quốc Huy",
+                staff: "Lê Hoàng Nam",
+                worker: "Lê Hoàng Nam",
+                owner: "Nguyễn Minh An",
+                customer: "Nguyễn Minh An",
+                outsider: "Phạm Quang Minh",
+              }[name] || "Nguyễn Minh An",
             password: "PolicyBrowser123",
           }),
         { name, n, stamp },
@@ -92,29 +99,26 @@ const BASE = "http://127.0.0.1:8098";
         "&pickup=2089-01-01&return=2089-01-02&pickupTime=08:00&returnTime=10:00",
     );
     await owner.waitForFunction(
-      () => document.querySelector("#proceed-booking-btn") && !document.querySelector("#proceed-booking-btn").disabled,
+      () =>
+        document.querySelector("#proceed-booking-btn") &&
+        !document.querySelector("#proceed-booking-btn").disabled,
     );
     assert.equal(await owner.locator("#calc-total").innerText(), "541.667đ");
-    for (const id of ['bk-pickup-time', 'bk-return-time']) {
-      assert.deepEqual(await owner.locator('#'+id+' option').allTextContents(), Array.from({length:24},(_,h)=>String(h).padStart(2,'0')+':00'));
+    for (const id of ["bk-pickup-time", "bk-return-time"]) {
+      assert.deepEqual(
+        await owner.locator("#" + id + " option").allTextContents(),
+        Array.from({ length: 24 }, (_, h) => String(h).padStart(2, "0") + ":00"),
+      );
     }
-    assert.ok(
-      (await owner.locator("#calc-days-label").innerText()).includes(
-        "1 ngày + 2 giờ",
-      ),
-    );
+    assert.ok((await owner.locator("#calc-days-label").innerText()).includes("1 ngày + 2 giờ"));
     await owner.locator("[name=deliveryMode][value=delivery]").check();
     await owner.locator("#bk-return-time").selectOption("22:00");
     await owner.waitForFunction(() =>
-      document
-        .querySelector("#availability-feedback")
-        .textContent.includes("22:00"),
+      document.querySelector("#availability-feedback").textContent.includes("22:00"),
     );
     assert.ok(await owner.locator("#proceed-booking-btn").isDisabled());
     await owner.locator("#bk-return-time").selectOption("20:00");
-    await owner.waitForFunction(
-      () => !document.querySelector("#proceed-booking-btn").disabled,
-    );
+    await owner.waitForFunction(() => !document.querySelector("#proceed-booking-btn").disabled);
     await owner.locator("[name=deliveryMode][value=pickup]").check();
     await owner.locator("#bk-return-time").selectOption("10:00");
     await owner.waitForFunction(
@@ -124,23 +128,18 @@ const BASE = "http://127.0.0.1:8098";
     );
     await owner.locator("#proceed-booking-btn").click();
     await owner.waitForURL("**/booking.html?**");
-    await owner.waitForFunction(()=>document.querySelector('#order-summary')?.textContent.includes('Tóm tắt đơn thuê'));
-    assert.ok(
-      (await owner.locator("#order-summary").innerText()).includes(
-        "1 ngày + 2 giờ",
-      ),
+    await owner.waitForFunction(() =>
+      document.querySelector("#order-summary")?.textContent.includes("Tóm tắt đơn thuê"),
     );
-    assert.ok(
-      (await owner.locator("#order-summary").innerText()).includes("541.667"),
-    );
+    assert.ok((await owner.locator("#order-summary").innerText()).includes("1 ngày + 2 giờ"));
+    assert.ok((await owner.locator("#order-summary").innerText()).includes("541.667"));
     await owner.locator("#agree-terms").check();
     await owner.locator("#booking-form [type=submit]").click();
     await owner.waitForSelector("[data-report-payment]");
     await owner.locator("[data-report-payment]").click();
     await owner.waitForURL("**/booking-status.html?**");
     const bid = (await api(owner, "bookings")).bookings[0].id,
-      get = async () =>
-        (await api(admin, "deliveryFlow")).items.find((i) => i.id === bid);
+      get = async () => (await api(admin, "deliveryFlow")).items.find((i) => i.id === bid);
     let task = (await get()).tasks[0].id;
     await api(admin, "deliveryFlow", {
       operation: "assign",
@@ -148,10 +147,7 @@ const BASE = "http://127.0.0.1:8098";
       employeeId: wid,
     });
     const clock = (id) =>
-      execFileSync("python3", [
-        "Unit_Test/HoTroThietLapThoiGian.py",
-        String(id),
-      ]);
+      execFileSync("python3", ["Unit_Test/HoTroThietLapThoiGian.py", String(id)]);
     const click = async (p, op) => {
       const e = await p
         .locator("[data-flow-op=" + op + "]")
@@ -170,16 +166,14 @@ const BASE = "http://127.0.0.1:8098";
       await f.locator("[name=conditionNote]").fill("Bình thường");
       await f.locator("[name=accessoriesNote]").fill("Đủ");
       await f.locator("[name=damageNote]").fill("Không có");
-      await f
-        .locator("[name=photos]")
-        .setInputFiles({
-          name: "car.png",
-          mimeType: "image/png",
-          buffer: Buffer.from(
-            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jN1sAAAAASUVORK5CYII=",
-            "base64",
-          ),
-        });
+      await f.locator("[name=photos]").setInputFiles({
+        name: "car.png",
+        mimeType: "image/png",
+        buffer: Buffer.from(
+          "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jN1sAAAAASUVORK5CYII=",
+          "base64",
+        ),
+      });
       if (await f.locator("[name=condition]").count())
         await f.locator("[name=condition]").selectOption("READY");
       const e = await f.elementHandle();
@@ -211,11 +205,7 @@ const BASE = "http://127.0.0.1:8098";
     await inspect(40);
     await go(owner, "booking-status.html?id=" + bid);
     await owner.waitForSelector("[data-flow-op=customerConfirm]");
-    assert.ok(
-      (await owner.locator("#flow-root").innerText()).includes(
-        "40 điểm % · 800.000đ",
-      ),
-    );
+    assert.ok((await owner.locator("#flow-root").innerText()).includes("40 điểm % · 800.000đ"));
     await click(owner, "customerConfirm");
     const data = await get();
     assert.equal(data.feeAssessment.fuelFee, 800000);
@@ -228,30 +218,49 @@ const BASE = "http://127.0.0.1:8098";
     assert.equal((await get()).status, "completed");
     await go(owner, "booking-summary.html?id=" + bid);
     await owner.waitForSelector("#print-summary:not([disabled])");
-    assert.ok(
-      (await owner.locator("#summary-root").innerText()).includes(
-        "40 điểm % · 800.000đ",
-      ),
-    );
+    assert.ok((await owner.locator("#summary-root").innerText()).includes("40 điểm % · 800.000đ"));
     for (const width of [390, 1440]) {
       await owner.setViewportSize({ width, height: 1000 });
-      assert.ok(
-        await owner.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
-      );
+      assert.ok(await owner.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     }
     const bike = await admin.evaluate(async (stamp) => {
-      const source = (await MiCar.api("bootstrap")).catalog.vehicles.find(v => (v.vehicleType || "car") === "car");
-      const {owner, reviews, ...fields} = source;
+      const source = (await MiCar.api("bootstrap")).catalog.vehicles.find(
+        (v) => (v.vehicleType || "car") === "car",
+      );
+      const { owner, reviews, ...fields } = source;
       const id = "hourly-bike-" + stamp;
-      await MiCar.api("adminCreateVehicle", {...fields, id, name: "Honda Vision Tiêu chuẩn", brand: "Honda", vehicleType: "motorbike", bodyType: "Xe tay ga", transmission: "Tay ga", seats: 2, pricePerDay: 150000, deliveryFee: 0, features: fields.features.join(", "), ownerName: "MiCar Hà Nội"});
+      await MiCar.api("adminCreateVehicle", {
+        ...fields,
+        id,
+        name: "Honda Vision Tiêu chuẩn",
+        brand: "Honda",
+        vehicleType: "motorbike",
+        bodyType: "Xe tay ga",
+        transmission: "Tay ga",
+        seats: 2,
+        pricePerDay: 150000,
+        deliveryFee: 0,
+        features: fields.features.join(", "),
+        ownerName: "MiCar Hà Nội",
+      });
       return id;
     }, stamp);
-    await go(owner, "vehicle-detail.html?id=" + bike + "&pickup=2089-02-01&return=2089-02-03&pickupTime=08:00&returnTime=20:00");
-    await owner.waitForFunction(() => document.querySelector("#calc-total")?.textContent === "375.000đ");
+    await go(
+      owner,
+      "vehicle-detail.html?id=" +
+        bike +
+        "&pickup=2089-02-01&return=2089-02-03&pickupTime=08:00&returnTime=20:00",
+    );
+    await owner.waitForFunction(
+      () => document.querySelector("#calc-total")?.textContent === "375.000đ",
+    );
     assert.ok((await owner.locator("#calc-days-label").innerText()).includes("2 ngày + 12 giờ"));
-    assert.equal(await owner.evaluate(() => MiCar.rentalDuration("2089-02-01", "2089-02-03", "08:00", "20:00", 150000).subtotal), 375000);
+    assert.equal(
+      await owner.evaluate(
+        () => MiCar.rentalDuration("2089-02-01", "2089-02-03", "08:00", "20:00", 150000).subtotal,
+      ),
+      375000,
+    );
     assert.deepEqual(errors, []);
     console.log(
       "PASS UI 26h quote/checkout=1 day+2h at daily price/24, night delivery blocked, store flow v2, 80-to-40 fuel charge 800k, customer approval, ledger settlement and printable summary at 390/1440.",

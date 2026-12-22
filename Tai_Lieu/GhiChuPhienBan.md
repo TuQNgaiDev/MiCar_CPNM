@@ -156,3 +156,13 @@ ký riêng tương ứng. Giữ nguyên tài khoản, kho xe, các đơn hiện 
 toàn bộ luồng giao/thu hồi; trạng thái nhận việc vẫn nằm trong
 `users.logistics_active`. API cũ của hai chức năng đã bỏ trả 404. Migration áp
 dụng sau khi triển khai mã mới và sao lưu, không dùng CASCADE.
+
+## 11. Chuẩn hóa cách trình bày mã nguồn
+
+Đã ngắt dòng, thụt lề và thêm khoảng cách giữa các khối SQL, PHP, HTML/CSS,
+JavaScript và Python; giữ nguyên cấu trúc thư mục và nghiệp vụ. `.editorconfig`
+quy định thụt lề 4 dấu cách cho PHP/Python/SQL, 2 dấu cách cho phần còn lại. Đối
+chiếu token/chuỗi SQL, cây cú pháp Python và cây cú pháp PHP chuẩn hóa không
+đổi. Bộ kiểm thử local sau định dạng đạt 27/27 suite, gồm 130 phép kiểm tra đơn
+vị. Đợt định dạng chưa được push hoặc triển khai VPS; dữ liệu local/VPS không bị
+sửa.

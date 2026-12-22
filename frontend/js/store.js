@@ -26,8 +26,7 @@
     const num = Number(amount) || 0;
     if (num >= 1000000) {
       const tr = num / 1000000;
-      const fixed =
-        tr % 1 === 0 ? tr.toFixed(0) : tr.toFixed(2).replace(/0$/, "");
+      const fixed = tr % 1 === 0 ? tr.toFixed(0) : tr.toFixed(2).replace(/0$/, "");
       return fixed + "tr";
     }
     return Math.round(num / 1000) + "K";
@@ -75,12 +74,7 @@
       subtotal: days * price + Math.round((price * rentalHours) / 24),
     };
   }
-  function calcRentalDays(
-    pickupDate,
-    returnDate,
-    pickupTime = "08:00",
-    returnTime = "20:00",
-  ) {
+  function calcRentalDays(pickupDate, returnDate, pickupTime = "08:00", returnTime = "20:00") {
     return rentalDuration(pickupDate, returnDate, pickupTime, returnTime).days;
   }
   function serviceOpen(value) {
@@ -98,14 +92,10 @@
       .trim()
       .toUpperCase();
     if (!clean) return { valid: false, discount: 0, message: "" };
-    const promo = (window.MICAR_DATA.promos || []).find(
-      (p) => p.code === clean,
-    );
+    const promo = (window.MICAR_DATA.promos || []).find((p) => p.code === clean);
     const parts = promo?.validUntil?.split("/");
     const expired =
-      parts &&
-      new Date(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0]) + 1) <=
-        new Date();
+      parts && new Date(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0]) + 1) <= new Date();
     if (!promo || expired) {
       return {
         valid: false,
@@ -152,11 +142,7 @@
           ? "bg-neutral-900 text-white border-neutral-800"
           : "bg-neutral-900 text-white border-neutral-800";
     const dotClass =
-      type === "error"
-        ? "bg-red-300"
-        : type === "info"
-          ? "bg-sky-300"
-          : "bg-emerald-400";
+      type === "error" ? "bg-red-300" : type === "info" ? "bg-sky-300" : "bg-emerald-400";
 
     toast.className = `toast-item flex items-center gap-2.5 px-4 py-3 rounded-lg border text-sm font-medium shadow-lg ${toneClass}`;
     toast.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0 ${dotClass}"></span><span>${escapeHTML(
@@ -198,8 +184,7 @@
           .replace(/\s+/gu, " ")
           .trim();
         if (!name || [...name].length > 100)
-          errors[key] =
-            "Họ tên cần từ 1 đến 100 ký tự, không chỉ gồm khoảng trắng.";
+          errors[key] = "Họ tên cần từ 1 đến 100 ký tự, không chỉ gồm khoảng trắng.";
         clean[key] = name;
       }
     for (const key of ["phone", "renterPhone"])
@@ -232,9 +217,7 @@
     if (!form || !errors) return;
     let first;
     for (const [key, message] of Object.entries(errors)) {
-      const field =
-        form.elements.namedItem(key) ||
-        document.getElementById(map[key] || key);
+      const field = form.elements.namedItem(key) || document.getElementById(map[key] || key);
       if (!field || !form.contains(field)) continue;
       field.setAttribute("aria-invalid", "true");
       field.setCustomValidity(message);
@@ -259,18 +242,13 @@
   async function api(action, payload) {
     let response;
     try {
-      response = await fetch(
-        "api/index.php?action=" + encodeURIComponent(action),
-        {
-          method: payload === undefined ? "GET" : "POST",
-          headers:
-            payload === undefined
-              ? {}
-              : { "Content-Type": "application/json", "X-CSRF-Token": csrf },
-          credentials: "same-origin",
-          body: payload === undefined ? undefined : JSON.stringify(payload),
-        },
-      );
+      response = await fetch("api/index.php?action=" + encodeURIComponent(action), {
+        method: payload === undefined ? "GET" : "POST",
+        headers:
+          payload === undefined ? {} : { "Content-Type": "application/json", "X-CSRF-Token": csrf },
+        credentials: "same-origin",
+        body: payload === undefined ? undefined : JSON.stringify(payload),
+      });
     } catch (cause) {
       throw new Error("Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.");
     }
@@ -297,10 +275,9 @@
   async function getAvailability(params) {
     let response;
     try {
-      response = await fetch(
-        "api/index.php?action=availability&" + new URLSearchParams(params),
-        { credentials: "same-origin" },
-      );
+      response = await fetch("api/index.php?action=availability&" + new URLSearchParams(params), {
+        credentials: "same-origin",
+      });
     } catch {
       throw Error("Không kiểm tra được lịch xe. Kiểm tra kết nối và thử lại.");
     }
@@ -315,8 +292,7 @@
     currentUser = result.user;
     Object.assign(window.MICAR_DATA, result.catalog);
     document.querySelectorAll("[data-site]").forEach((element) => {
-      element.textContent =
-        window.MICAR_DATA.site?.[element.dataset.site] || "Chưa cập nhật";
+      element.textContent = window.MICAR_DATA.site?.[element.dataset.site] || "Chưa cập nhật";
     });
     if (currentUser) bookings = (await api("bookings")).bookings;
   }
@@ -427,10 +403,8 @@
   }
 
   function prepareDocumentFile(file) {
-    if (!["image/jpeg", "image/png"].includes(file.type))
-      throw new Error("Chọn ảnh JPG hoặc PNG.");
-    if (file.size > 5 * 1024 * 1024)
-      throw new Error("Mỗi ảnh tối đa 5 MB. Hãy chọn ảnh nhỏ hơn.");
+    if (!["image/jpeg", "image/png"].includes(file.type)) throw new Error("Chọn ảnh JPG hoặc PNG.");
+    if (file.size > 5 * 1024 * 1024) throw new Error("Mỗi ảnh tối đa 5 MB. Hãy chọn ảnh nhỏ hơn.");
     return file;
   }
 
@@ -516,8 +490,7 @@
         lateThresholdMinutes: 120,
         hourRate: 100000,
       },
-    vehicleTypeLabel: (car) =>
-      car?.vehicleType === "motorbike" ? "Xe máy" : "Ô tô",
+    vehicleTypeLabel: (car) => (car?.vehicleType === "motorbike" ? "Xe máy" : "Ô tô"),
     getAvailability,
     accountToday,
     normalizePhone,

@@ -4,17 +4,15 @@ function bookingsAction(string $action, array $data): void
     $user = requireUser(str_starts_with($action, "staff"));
     expireBookings();
     if ($action === "bookingEvents") {
-        $booking = query(
-            "SELECT user_id,assigned_to FROM bookings WHERE id=?",
-            [$data["id"] ?? ""],
-        )->fetch(PDO::FETCH_ASSOC);
+        $booking = query("SELECT user_id,assigned_to FROM bookings WHERE id=?", [
+            $data["id"] ?? "",
+        ])->fetch(PDO::FETCH_ASSOC);
         if (
             !$booking ||
             !(
                 $user["role"] === "admin" ||
                 (string) $booking["user_id"] === $user["id"] ||
-                ($user["role"] === "staff" &&
-                    (string) $booking["assigned_to"] === $user["id"])
+                ($user["role"] === "staff" && (string) $booking["assigned_to"] === $user["id"])
             )
         ) {
             fail("Không tìm thấy đơn.", 404);
@@ -32,13 +30,15 @@ function bookingsAction(string $action, array $data): void
         )->fetchAll(PDO::FETCH_ASSOC);
         respond(["ok" => true, "bookings" => array_map("bookingView", $rows)]);
     }
-    if ($action === "createBooking") createRentalOrder($data,$user,false);
+    if ($action === "createBooking") {
+        createRentalOrder($data, $user, false);
+    }
     if ($action === "staffBookings") {
         $rows =
             $user["role"] === "admin"
-                ? query(
-                    "SELECT * FROM bookings ORDER BY created_at DESC",
-                )->fetchAll(PDO::FETCH_ASSOC)
+                ? query("SELECT * FROM bookings ORDER BY created_at DESC")->fetchAll(
+                    PDO::FETCH_ASSOC,
+                )
                 : query(
                     "SELECT * FROM bookings WHERE assigned_to=? OR (assigned_to IS NULL AND status='pending') ORDER BY created_at DESC",
                     [$user["id"]],
@@ -46,9 +46,9 @@ function bookingsAction(string $action, array $data): void
         respond(["ok" => true, "bookings" => array_map("bookingView", $rows)]);
     }
     logisticsTransaction($user);
-    $row = query("SELECT * FROM bookings WHERE id=? FOR UPDATE", [
-        $data["id"] ?? "",
-    ])->fetch(PDO::FETCH_ASSOC);
+    $row = query("SELECT * FROM bookings WHERE id=? FOR UPDATE", [$data["id"] ?? ""])->fetch(
+        PDO::FETCH_ASSOC,
+    );
     if (
         !$row ||
         (in_array($action, ["cancelBooking", "receiveBooking", "reportPayment"], true) &&
@@ -59,25 +59,42 @@ function bookingsAction(string $action, array $data): void
     }
     $status = $row["status"];
     if ($action === "reportPayment") {
-        if(simpleFlow($row))flowPayment($row,$user);
-        if ($status !== 'pending' || strtotime($row['expires_at']) <= time()) {
-            db()->rollBack(); fail('Đơn không còn thời gian giữ chỗ. Nếu đã chuyển tiền, hãy liên hệ hỗ trợ để đối soát.',409);
+        if (simpleFlow($row)) {
+            flowPayment($row, $user);
         }
-        $booking=bookingView($row);
-        if (empty($booking['paymentReportedAt'])) {
-            query('UPDATE bookings SET data=data || ?::jsonb WHERE id=?',[json_encode(['paymentReportedAt'=>date(DATE_ATOM)]),$row['id']]);
-            query('INSERT INTO booking_events(booking_id,actor_id,action) VALUES(?,?,?)',[$row['id'],$user['id'],'payment_reported']);
-        }
-        db()->commit();respond(['ok'=>true,'message'=>'Đã thông báo. Chờ nhân viên kiểm tra tiền vào; lịch giữ xe vẫn hết hạn sau 15 phút.']);
-    }
-    if ($action === "receiveBooking") {
-        if($row["logistics_enabled"])fail("Mở Chi tiết trạng thái để kiểm tra và xác nhận biên bản.",409);
-        if ($status !== "ongoing") {
+        if ($status !== "pending" || strtotime($row["expires_at"]) <= time()) {
             db()->rollBack();
             fail(
-                "Nhân viên cần bàn giao xe trước khi bạn xác nhận nhận xe.",
+                "Đơn không còn thời gian giữ chỗ. Nếu đã chuyển tiền, hãy liên hệ hỗ trợ để đối soát.",
                 409,
             );
+        }
+        $booking = bookingView($row);
+        if (empty($booking["paymentReportedAt"])) {
+            query("UPDATE bookings SET data=data || ?::jsonb WHERE id=?", [
+                json_encode(["paymentReportedAt" => date(DATE_ATOM)]),
+                $row["id"],
+            ]);
+            query("INSERT INTO booking_events(booking_id,actor_id,action) VALUES(?,?,?)", [
+                $row["id"],
+                $user["id"],
+                "payment_reported",
+            ]);
+        }
+        db()->commit();
+        respond([
+            "ok" => true,
+            "message" =>
+                "Đã thông báo. Chờ nhân viên kiểm tra tiền vào; lịch giữ xe vẫn hết hạn sau 15 phút.",
+        ]);
+    }
+    if ($action === "receiveBooking") {
+        if ($row["logistics_enabled"]) {
+            fail("Mở Chi tiết trạng thái để kiểm tra và xác nhận biên bản.", 409);
+        }
+        if ($status !== "ongoing") {
+            db()->rollBack();
+            fail("Nhân viên cần bàn giao xe trước khi bạn xác nhận nhận xe.", 409);
         }
         $booking = bookingView($row);
         if (empty($booking["receivedAt"])) {
@@ -85,77 +102,92 @@ function bookingsAction(string $action, array $data): void
                 json_encode(["receivedAt" => date(DATE_ATOM)]),
                 $row["id"],
             ]);
-            query(
-                "INSERT INTO booking_events(booking_id,actor_id,action) VALUES(?,?,?)",
-                [$row["id"], $user["id"], "customer_received"],
-            );
+            query("INSERT INTO booking_events(booking_id,actor_id,action) VALUES(?,?,?)", [
+                $row["id"],
+                $user["id"],
+                "customer_received",
+            ]);
         }
         db()->commit();
         respond(["ok" => true]);
     }
     if ($action === "cancelBooking") {
-        if (simpleFlow($row)) { flowRequestCancel($row,$user,$data); db()->commit(); respond(['ok'=>true]); }
+        if (simpleFlow($row)) {
+            flowRequestCancel($row, $user, $data);
+            db()->commit();
+            respond(["ok" => true]);
+        }
         if ($status === "pending") {
-            query(
-                "UPDATE bookings SET status='cancelled',data=data || ?::jsonb WHERE id=?",
-                [
-                    json_encode([
-                        "cancelReason" => trim($data["reason"] ?? ""),
-                        "cancelResolution" => null,
-                        "cancelRequestedAt" => date(DATE_ATOM),
-                    ]),
-                    $row["id"],
-                ],
-            );
+            query("UPDATE bookings SET status='cancelled',data=data || ?::jsonb WHERE id=?", [
+                json_encode([
+                    "cancelReason" => trim($data["reason"] ?? ""),
+                    "cancelResolution" => null,
+                    "cancelRequestedAt" => date(DATE_ATOM),
+                ]),
+                $row["id"],
+            ]);
         } elseif ($status === "confirmed") {
-            query(
-                "UPDATE bookings SET cancel_requested=true,data=data || ?::jsonb WHERE id=?",
-                [
-                    json_encode([
-                        "cancelReason" => trim($data["reason"] ?? ""),
-                        "cancelResolution" => null,
-                        "cancelRequestedAt" => date(DATE_ATOM),
-                    ]),
-                    $row["id"],
-                ],
-            );
+            query("UPDATE bookings SET cancel_requested=true,data=data || ?::jsonb WHERE id=?", [
+                json_encode([
+                    "cancelReason" => trim($data["reason"] ?? ""),
+                    "cancelResolution" => null,
+                    "cancelRequestedAt" => date(DATE_ATOM),
+                ]),
+                $row["id"],
+            ]);
         } else {
             db()->rollBack();
             fail("Đơn này không thể hủy.");
         }
     } elseif ($action === "staffUpdate") {
         $operation = $data["operation"] ?? "";
-        if (simpleFlow($row) && $operation==='balance' && $row['cancel_requested']) fail('Đơn đang chờ xử lý yêu cầu hủy.',409);
-        if (simpleFlow($row) && in_array($operation,['cancel','rejectCancel','refund'],true)) {
-            if ($operation==='refund') flowRefund($row,$user);
-            else flowCancelDecision($row,$user,['decision'=>$operation==='cancel'?'approve':'reject','reason'=>$data['reason'] ?? 'Admin duyệt yêu cầu hủy']);
-            db()->commit(); respond(['ok'=>true]);
+        if (simpleFlow($row) && $operation === "balance" && $row["cancel_requested"]) {
+            fail("Đơn đang chờ xử lý yêu cầu hủy.", 409);
         }
-        if(simpleFlow($row)&&$operation==='balance'&&!empty(json_decode($row['data'],true)['feePolicy']))fail('Ghi nhận thanh toán tại Chi tiết trạng thái để đối chiếu phụ phí.',409);
-        if(simpleFlow($row)&&in_array($operation,["accept","assign","confirm","start","delivery","complete"],true))fail("Đơn demo được cập nhật tự động theo bước xác nhận. Dùng Trang làm việc.",409);
-        if($row['logistics_enabled'] && in_array($operation,['start','delivery'],true))fail('Thực hiện công việc và xác nhận biên bản trong Giao nhận xe.',409);
+        if (simpleFlow($row) && in_array($operation, ["cancel", "rejectCancel", "refund"], true)) {
+            if ($operation === "refund") {
+                flowRefund($row, $user);
+            } else {
+                flowCancelDecision($row, $user, [
+                    "decision" => $operation === "cancel" ? "approve" : "reject",
+                    "reason" => $data["reason"] ?? "Admin duyệt yêu cầu hủy",
+                ]);
+            }
+            db()->commit();
+            respond(["ok" => true]);
+        }
+        if (
+            simpleFlow($row) &&
+            $operation === "balance" &&
+            !empty(json_decode($row["data"], true)["feePolicy"])
+        ) {
+            fail("Ghi nhận thanh toán tại Chi tiết trạng thái để đối chiếu phụ phí.", 409);
+        }
+        if (
+            simpleFlow($row) &&
+            in_array(
+                $operation,
+                ["accept", "assign", "confirm", "start", "delivery", "complete"],
+                true,
+            )
+        ) {
+            fail("Đơn demo được cập nhật tự động theo bước xác nhận. Dùng Trang làm việc.", 409);
+        }
+        if ($row["logistics_enabled"] && in_array($operation, ["start", "delivery"], true)) {
+            fail("Thực hiện công việc và xác nhận biên bản trong Giao nhận xe.", 409);
+        }
         if ($user["role"] === "staff") {
             if (
                 !in_array(
                     $operation,
-                    [
-                        "accept",
-                        "confirm",
-                        "start",
-                        "complete",
-                        "delivery",
-                        "balance",
-                    ],
+                    ["accept", "confirm", "start", "complete", "delivery", "balance"],
                     true,
                 )
             ) {
                 db()->rollBack();
                 fail("Chức năng này cần quản trị viên xử lý.", 403);
             }
-            if (
-                $operation !== "accept" &&
-                (string) $row["assigned_to"] !== $user["id"]
-            ) {
+            if ($operation !== "accept" && (string) $row["assigned_to"] !== $user["id"]) {
                 db()->rollBack();
                 fail("Bạn cần tiếp nhận đơn này trước.", 403);
             }
@@ -165,22 +197,19 @@ function bookingsAction(string $action, array $data): void
                 db()->rollBack();
                 fail("Chỉ phân công đơn đang xử lý.", 409);
             }
-            $worker = query(
-                "SELECT id FROM users WHERE id=? AND role='staff'",
-                [$data["staffId"] ?? 0],
-            )->fetchColumn();
+            $worker = query("SELECT id FROM users WHERE id=? AND role='staff'", [
+                $data["staffId"] ?? 0,
+            ])->fetchColumn();
             if (!$worker) {
                 db()->rollBack();
                 fail("Nhân viên không hợp lệ.");
             }
-            query("UPDATE bookings SET assigned_to=? WHERE id=?", [
-                $worker,
+            query("UPDATE bookings SET assigned_to=? WHERE id=?", [$worker, $row["id"]]);
+            query("INSERT INTO booking_events(booking_id,actor_id,action) VALUES(?,?,?)", [
                 $row["id"],
+                $user["id"],
+                "assigned:" . $worker,
             ]);
-            query(
-                "INSERT INTO booking_events(booking_id,actor_id,action) VALUES(?,?,?)",
-                [$row["id"], $user["id"], "assigned:" . $worker],
-            );
             db()->commit();
             respond(["ok" => true]);
         }
@@ -189,14 +218,12 @@ function bookingsAction(string $action, array $data): void
                 db()->rollBack();
                 fail("Đơn đã được tiếp nhận hoặc hết hiệu lực.", 409);
             }
-            query("UPDATE bookings SET assigned_to=? WHERE id=?", [
-                $user["id"],
+            query("UPDATE bookings SET assigned_to=? WHERE id=?", [$user["id"], $row["id"]]);
+            query("INSERT INTO booking_events(booking_id,actor_id,action) VALUES(?,?,?)", [
                 $row["id"],
+                $user["id"],
+                "accepted",
             ]);
-            query(
-                "INSERT INTO booking_events(booking_id,actor_id,action) VALUES(?,?,?)",
-                [$row["id"], $user["id"], "accepted"],
-            );
             db()->commit();
             respond(["ok" => true]);
         }
@@ -206,16 +233,18 @@ function bookingsAction(string $action, array $data): void
                 fail("Đơn không có yêu cầu hủy đang chờ.", 409);
             }
             required($data, ["reason"]);
-            query(
-                "UPDATE bookings SET cancel_requested=false,data=data || ?::jsonb WHERE id=?",
-                [
-                    json_encode(["cancelResolution" => trim($data["reason"])]),
-                    $row["id"],
-                ],
-            );
+            query("UPDATE bookings SET cancel_requested=false,data=data || ?::jsonb WHERE id=?", [
+                json_encode(["cancelResolution" => trim($data["reason"])]),
+                $row["id"],
+            ]);
             query(
                 "INSERT INTO booking_events(booking_id,actor_id,action,data) VALUES(?,?,?,?::jsonb)",
-                [$row["id"], $user["id"], "cancel_rejected",json_encode(["reason"=>$data["reason"]])],
+                [
+                    $row["id"],
+                    $user["id"],
+                    "cancel_rejected",
+                    json_encode(["reason" => $data["reason"]]),
+                ],
             );
             db()->commit();
             respond(["ok" => true]);
@@ -229,14 +258,12 @@ function bookingsAction(string $action, array $data): void
                 db()->rollBack();
                 fail("Đơn không thể ghi nhận thanh toán còn lại.", 409);
             }
-            $amount = max(
-                0,
-                $booking["totalAmount"] - $booking["depositAmount"],
-            );
-            query(
-                "INSERT INTO payments(booking_id,kind,amount,actor_id) VALUES(?,'balance',?,?)",
-                [$row["id"], $amount, $user["id"]],
-            );
+            $amount = max(0, $booking["totalAmount"] - $booking["depositAmount"]);
+            query("INSERT INTO payments(booking_id,kind,amount,actor_id) VALUES(?,'balance',?,?)", [
+                $row["id"],
+                $amount,
+                $user["id"],
+            ]);
             query("UPDATE bookings SET data=data || ?::jsonb WHERE id=?", [
                 json_encode([
                     "balancePaid" => true,
@@ -244,10 +271,11 @@ function bookingsAction(string $action, array $data): void
                 ]),
                 $row["id"],
             ]);
-            query(
-                "INSERT INTO booking_events(booking_id,actor_id,action) VALUES(?,?,?)",
-                [$row["id"], $user["id"], "balance_received"],
-            );
+            query("INSERT INTO booking_events(booking_id,actor_id,action) VALUES(?,?,?)", [
+                $row["id"],
+                $user["id"],
+                "balance_received",
+            ]);
             db()->commit();
             respond(["ok" => true]);
         }
@@ -256,15 +284,19 @@ function bookingsAction(string $action, array $data): void
             "start" => ["confirmed", "ongoing"],
             "complete" => ["ongoing", "completed"],
         ];
-        if (
-            isset($transitions[$operation]) &&
-            $status === $transitions[$operation][0]
-        ) {
-            $transitionError=rentalTransitionError($operation,bookingView($row),$row['delivery_status']);
-            if($transitionError){db()->rollBack();fail($transitionError,409);}
+        if (isset($transitions[$operation]) && $status === $transitions[$operation][0]) {
+            $transitionError = rentalTransitionError(
+                $operation,
+                bookingView($row),
+                $row["delivery_status"],
+            );
+            if ($transitionError) {
+                db()->rollBack();
+                fail($transitionError, 409);
+            }
             if (
                 $operation === "confirm" &&
-                !holdIsActive((int)strtotime($row["expires_at"]),time())
+                !holdIsActive((int) strtotime($row["expires_at"]), time())
             ) {
                 db()->rollBack();
                 fail("Đơn đã hết thời gian giữ chỗ.", 409);
@@ -273,30 +305,52 @@ function bookingsAction(string $action, array $data): void
                 $transitions[$operation][1],
                 $row["id"],
             ]);
-            if($operation==='complete')query('UPDATE bookings SET data=data || ?::jsonb WHERE id=?',[json_encode($row['logistics_enabled']?['settledAt'=>date(DATE_ATOM),'settledBy'=>$user['id']]:['returnedAt'=>date(DATE_ATOM),'returnedBy'=>$user['id']]),$row['id']]);
+            if ($operation === "complete") {
+                query("UPDATE bookings SET data=data || ?::jsonb WHERE id=?", [
+                    json_encode(
+                        $row["logistics_enabled"]
+                            ? ["settledAt" => date(DATE_ATOM), "settledBy" => $user["id"]]
+                            : ["returnedAt" => date(DATE_ATOM), "returnedBy" => $user["id"]],
+                    ),
+                    $row["id"],
+                ]);
+            }
             if ($operation === "confirm") {
                 $booking = bookingView($row);
                 query(
                     "INSERT INTO payments(booking_id,kind,amount,actor_id) VALUES(?,'deposit',?,?)",
                     [$row["id"], $booking["depositAmount"], $user["id"]],
                 );
-                query("UPDATE bookings SET payment_status='paid' WHERE id=?", [
-                    $row["id"],
-                ]);
+                query("UPDATE bookings SET payment_status='paid' WHERE id=?", [$row["id"]]);
             }
-        } elseif (
-            $operation === "cancel" &&
-            in_array($status, ["pending", "confirmed"], true)
-        ) {
+        } elseif ($operation === "cancel" && in_array($status, ["pending", "confirmed"], true)) {
             $booking = bookingView($row);
-            $received=query("SELECT COALESCE(sum(amount) FILTER(WHERE kind='deposit'),0) AS deposit,COALESCE(sum(amount) FILTER(WHERE kind='balance'),0) AS balance FROM payments WHERE booking_id=?",[$row['id']])->fetch(PDO::FETCH_ASSOC);
-            $reference=time();
-            if($row['cancel_requested']) {
-                $requestedAt=$booking['cancelRequestedAt']??query("SELECT created_at FROM booking_events WHERE booking_id=? AND action='cancelBooking:cancel' ORDER BY id DESC LIMIT 1",[$row['id']])->fetchColumn();
-                if($requestedAt && strtotime($requestedAt)!==false && strtotime($requestedAt)<=$reference)$reference=strtotime($requestedAt);
+            $received = query(
+                "SELECT COALESCE(sum(amount) FILTER(WHERE kind='deposit'),0) AS deposit,COALESCE(sum(amount) FILTER(WHERE kind='balance'),0) AS balance FROM payments WHERE booking_id=?",
+                [$row["id"]],
+            )->fetch(PDO::FETCH_ASSOC);
+            $reference = time();
+            if ($row["cancel_requested"]) {
+                $requestedAt =
+                    $booking["cancelRequestedAt"] ??
+                    query(
+                        "SELECT created_at FROM booking_events WHERE booking_id=? AND action='cancelBooking:cancel' ORDER BY id DESC LIMIT 1",
+                        [$row["id"]],
+                    )->fetchColumn();
+                if (
+                    $requestedAt &&
+                    strtotime($requestedAt) !== false &&
+                    strtotime($requestedAt) <= $reference
+                ) {
+                    $reference = strtotime($requestedAt);
+                }
             }
-            $refundData=refundBreakdown((int)$received['deposit'],(int)$received['balance'],strtotime($row['pickup_at'])-$reference);
-            $refundData['cancellationEffectiveAt']=date(DATE_ATOM,$reference);
+            $refundData = refundBreakdown(
+                (int) $received["deposit"],
+                (int) $received["balance"],
+                strtotime($row["pickup_at"]) - $reference,
+            );
+            $refundData["cancellationEffectiveAt"] = date(DATE_ATOM, $reference);
             query(
                 "UPDATE bookings SET status='cancelled',cancel_requested=false,data=data || ?::jsonb WHERE id=?",
                 [json_encode($refundData), $row["id"]],
@@ -307,28 +361,22 @@ function bookingsAction(string $action, array $data): void
             $row["payment_status"] === "paid"
         ) {
             $booking = bookingView($row);
-            query(
-                "INSERT INTO payments(booking_id,kind,amount,actor_id) VALUES(?,'refund',?,?)",
-                [$row["id"], $booking["refundAmount"] ?? 0, $user["id"]],
-            );
-            query("UPDATE bookings SET payment_status='refunded' WHERE id=?", [
+            query("INSERT INTO payments(booking_id,kind,amount,actor_id) VALUES(?,'refund',?,?)", [
                 $row["id"],
+                $booking["refundAmount"] ?? 0,
+                $user["id"],
             ]);
+            query("UPDATE bookings SET payment_status='refunded' WHERE id=?", [$row["id"]]);
         } elseif (
             $operation === "delivery" &&
             in_array($status, ["confirmed", "ongoing"], true) &&
-            in_array(
-                $data["deliveryStatus"] ?? "",
-                ["waiting", "delivering", "delivered"],
-                true,
-            )
+            in_array($data["deliveryStatus"] ?? "", ["waiting", "delivering", "delivered"], true)
         ) {
             $booking = bookingView($row);
             $next = ["waiting" => "delivering", "delivering" => "delivered"];
             if (
                 ($booking["deliveryMode"] ?? "pickup") !== "delivery" ||
-                ($next[$row["delivery_status"]] ?? null) !==
-                    $data["deliveryStatus"]
+                ($next[$row["delivery_status"]] ?? null) !== $data["deliveryStatus"]
             ) {
                 db()->rollBack();
                 fail("Trạng thái giao xe không hợp lệ.", 409);
@@ -345,15 +393,12 @@ function bookingsAction(string $action, array $data): void
         db()->rollBack();
         fail("Không tìm thấy chức năng.", 404);
     }
-    query(
-        "INSERT INTO booking_events(booking_id,actor_id,action,data) VALUES(?,?,?,?::jsonb)",
-        [
-            $row["id"],
-            $user["id"],
-            $action . ":" . ($data["operation"] ?? "cancel"),
-            json_encode(array_intersect_key($data,array_flip(['reason','deliveryStatus']))),
-        ],
-    );
+    query("INSERT INTO booking_events(booking_id,actor_id,action,data) VALUES(?,?,?,?::jsonb)", [
+        $row["id"],
+        $user["id"],
+        $action . ":" . ($data["operation"] ?? "cancel"),
+        json_encode(array_intersect_key($data, array_flip(["reason", "deliveryStatus"]))),
+    ]);
     db()->commit();
     respond(["ok" => true]);
 }

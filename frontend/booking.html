@@ -12,9 +12,7 @@
 
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
       <!-- Stepper -->
-      <div
-        class="mb-6 bg-white border border-neutral-200 rounded-xl px-5 py-3.5"
-      >
+      <div class="mb-6 bg-white border border-neutral-200 rounded-xl px-5 py-3.5">
         <ol
           class="flex items-center justify-between gap-2 text-xs sm:text-sm font-medium max-w-2xl mx-auto"
         >
@@ -44,24 +42,15 @@
         </ol>
       </div>
 
-      <div
-        id="booking-view"
-        class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
-      >
+      <div id="booking-view" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <!-- Form Column -->
         <form id="booking-form" class="lg:col-span-8 space-y-5">
           <!-- Renter Info -->
-          <section
-            class="bg-white border border-neutral-200 rounded-xl p-5 sm:p-6"
-          >
-            <h1 class="text-lg font-bold text-neutral-900 mb-4">
-              Thông tin người thuê xe
-            </h1>
+          <section class="bg-white border border-neutral-200 rounded-xl p-5 sm:p-6">
+            <h1 class="text-lg font-bold text-neutral-900 mb-4">Thông tin người thuê xe</h1>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label
-                  for="renter-name"
-                  class="block text-xs font-semibold text-neutral-700 mb-1.5"
+                <label for="renter-name" class="block text-xs font-semibold text-neutral-700 mb-1.5"
                   >Họ và tên <span class="text-red-500">*</span></label
                 >
                 <input
@@ -104,17 +93,11 @@
           </section>
 
           <!-- Schedule & Delivery -->
-          <section
-            class="bg-white border border-neutral-200 rounded-xl p-5 sm:p-6 space-y-4"
-          >
-            <h2 class="text-lg font-bold text-neutral-900">
-              Lịch trình & giao nhận xe
-            </h2>
+          <section class="bg-white border border-neutral-200 rounded-xl p-5 sm:p-6 space-y-4">
+            <h2 class="text-lg font-bold text-neutral-900">Lịch trình & giao nhận xe</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label
-                  for="bk-pickup"
-                  class="block text-xs font-semibold text-neutral-700 mb-1.5"
+                <label for="bk-pickup" class="block text-xs font-semibold text-neutral-700 mb-1.5"
                   >Ngày nhận xe</label
                 >
                 <input
@@ -125,9 +108,7 @@
                 />
               </div>
               <div>
-                <label
-                  for="bk-return"
-                  class="block text-xs font-semibold text-neutral-700 mb-1.5"
+                <label for="bk-return" class="block text-xs font-semibold text-neutral-700 mb-1.5"
                   >Ngày trả xe</label
                 >
                 <input
@@ -154,10 +135,7 @@
                   class="block mt-1.5 w-full h-10 px-3 rounded-lg border border-neutral-300 text-sm"
               /></label>
             </div>
-            <div
-              class="grid grid-cols-1 sm:grid-cols-2 gap-3"
-              id="delivery-options"
-            >
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="delivery-options">
               <label
                 class="flex items-start gap-2.5 p-3.5 rounded-xl border border-neutral-200 cursor-pointer has-[:checked]:border-[#10a352] has-[:checked]:bg-emerald-50/40"
               >
@@ -169,12 +147,7 @@
                 />
                 <div class="text-sm">
                   <p class="font-semibold text-neutral-900">Tự đến lấy xe</p>
-                  <p
-                    id="pickup-address-hint"
-                    class="text-xs text-neutral-500 mt-0.5"
-                  >
-                    Miễn phí
-                  </p>
+                  <p id="pickup-address-hint" class="text-xs text-neutral-500 mt-0.5">Miễn phí</p>
                 </div>
               </label>
               <label
@@ -189,10 +162,7 @@
                 />
                 <div class="text-sm">
                   <p class="font-semibold text-neutral-900">Giao xe tận nơi</p>
-                  <p
-                    id="delivery-fee-hint"
-                    class="text-xs text-neutral-500 mt-0.5"
-                  ></p>
+                  <p id="delivery-fee-hint" class="text-xs text-neutral-500 mt-0.5"></p>
                 </div>
               </label>
             </div>
@@ -212,9 +182,7 @@
             </div>
 
             <div>
-              <label
-                for="booking-note"
-                class="block text-xs font-semibold text-neutral-700 mb-1.5"
+              <label for="booking-note" class="block text-xs font-semibold text-neutral-700 mb-1.5"
                 >Ghi chú cho nhân viên giao nhận (không bắt buộc)</label
               >
               <textarea
@@ -226,9 +194,7 @@
             </div>
           </section>
 
-          <section
-            class="bg-white border border-neutral-200 rounded-xl p-5 sm:p-6"
-          >
+          <section class="bg-white border border-neutral-200 rounded-xl p-5 sm:p-6">
             <h2 class="text-lg font-bold mb-3">Mã ưu đãi / Voucher</h2>
             <div class="flex gap-2">
               <input
@@ -248,24 +214,23 @@
             <p id="promo-feedback" role="status" class="text-sm mt-2"></p>
           </section>
           <p class="text-sm text-neutral-600">
-            Một ngày thuê là 24 giờ, tối thiểu 1 ngày; phần giờ thuê thêm = giá ngày × số giờ tròn ÷ 24, làm tròn đến đồng. Chỉ trả trễ mới tính 100.000đ/giờ tròn sau khi tách đủ 24 giờ thành ngày theo giá thuê. Vệ sinh xe bẩn 200.000đ. Nhiên liệu hụt trên 30 điểm % tính toàn bộ mức hụt: ô tô 20.000đ/điểm %, xe máy 10.000đ/điểm %. Không giao/nhận tận nơi từ 22:00 đến trước 05:00.
-            <a
-              href="policies.html"
-              target="_blank"
-              rel="noopener"
-              class="text-[#10a352] underline"
+            Một ngày thuê là 24 giờ, tối thiểu 1 ngày; phần giờ thuê thêm = giá ngày × số giờ tròn ÷
+            24, làm tròn đến đồng. Chỉ trả trễ mới tính 100.000đ/giờ tròn sau khi tách đủ 24 giờ
+            thành ngày theo giá thuê. Vệ sinh xe bẩn 200.000đ. Nhiên liệu hụt trên 30 điểm % tính
+            toàn bộ mức hụt: ô tô 20.000đ/điểm %, xe máy 10.000đ/điểm %. Không giao/nhận tận nơi từ
+            22:00 đến trước 05:00.
+            <a href="policies.html" target="_blank" rel="noopener" class="text-[#10a352] underline"
               >Xem quy định</a
             >.
           </p>
           <!-- Payment Method -->
-          <section
-            class="bg-white border border-neutral-200 rounded-xl p-5 sm:p-6 space-y-3"
-          >
+          <section class="bg-white border border-neutral-200 rounded-xl p-5 sm:p-6 space-y-3">
             <h2 class="text-lg font-bold text-neutral-900">
               Phương thức thanh toán tiền giữ chỗ (30%)
             </h2>
             <p class="text-sm text-neutral-500">
-              Đơn được giữ trong 15 phút. Khi bạn xác nhận đã chuyển khoản, hệ thống ghi nhận đã nhận tiền giữ chỗ và xác nhận đơn.
+              Đơn được giữ trong 15 phút. Khi bạn xác nhận đã chuyển khoản, hệ thống ghi nhận đã
+              nhận tiền giữ chỗ và xác nhận đơn.
             </p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label
@@ -279,16 +244,12 @@
                   class="accent-[#10a352]"
                 />
                 <div>
-                  <p class="text-sm font-semibold text-neutral-900">
-                    Chuyển khoản VietQR
-                  </p>
+                  <p class="text-sm font-semibold text-neutral-900">Chuyển khoản VietQR</p>
                 </div>
               </label>
             </div>
 
-            <label
-              class="flex items-start gap-2.5 pt-3 text-sm text-neutral-700 cursor-pointer"
-            >
+            <label class="flex items-start gap-2.5 pt-3 text-sm text-neutral-700 cursor-pointer">
               <input
                 id="agree-terms"
                 type="checkbox"
@@ -318,9 +279,7 @@
         </form>
 
         <!-- Summary Sidebar -->
-        <aside
-          class="order-first lg:order-none lg:col-span-4 lg:sticky lg:top-20"
-        >
+        <aside class="order-first lg:order-none lg:col-span-4 lg:sticky lg:top-20">
           <div
             id="order-summary"
             class="bg-white border border-neutral-200 rounded-xl p-5 space-y-4"
@@ -344,26 +303,20 @@
         await MiCar.initialize();
         window.addEventListener("unhandledrejection", (event) => {
           event.preventDefault();
-          MiCar.showToast(
-            event.reason?.message || "Không thể xử lý yêu cầu.",
-            "error",
-          );
+          MiCar.showToast(event.reason?.message || "Không thể xử lý yêu cầu.", "error");
         });
         MiCarUI.renderHeader("vehicles");
         MiCarUI.renderFooter();
 
         if (!MiCar.getCurrentUser()) {
           location.replace(
-            "login.html?redirect=" +
-              encodeURIComponent("booking.html" + location.search),
+            "login.html?redirect=" + encodeURIComponent("booking.html" + location.search),
           );
           return;
         }
         const esc = MiCar.escapeHTML;
         const params = new URLSearchParams(window.location.search);
-        const car = MICAR_DATA.vehicles.find(
-          (vehicle) => vehicle.id === (params.get("id") || ""),
-        );
+        const car = MICAR_DATA.vehicles.find((vehicle) => vehicle.id === (params.get("id") || ""));
         if (!car) {
           document.querySelector("main").innerHTML =
             '<div class="max-w-7xl mx-auto px-6 py-16"><h1 class="text-xl font-bold">Xe không còn nhận đơn hoặc không tồn tại</h1><a href="vehicles.html" class="text-[#10a352] inline-block mt-4">Xem các xe đang cho thuê</a></div>';
@@ -377,19 +330,14 @@
           returnDate: params.get("return") || defaults.returnDate,
           returnTime: params.get("returnTime") || "20:00",
           deliveryMode:
-            params.get("delivery") === "delivery" && car.delivery
-              ? "delivery"
-              : "pickup",
+            params.get("delivery") === "delivery" && car.delivery ? "delivery" : "pickup",
           insuranceType: "basic",
           promoCode: "",
           promoDiscount: 0,
         };
 
         document.getElementById("apply-promo").onclick = async () => {
-          const code = document
-            .getElementById("promo-code")
-            .value.trim()
-            .toUpperCase();
+          const code = document.getElementById("promo-code").value.trim().toUpperCase();
           const previous = state.promoCode;
           state.promoCode = code;
           const button = document.getElementById("apply-promo");
@@ -408,16 +356,12 @@
             state.serverQuote = result.quote;
             state.serverQuoteKey = quoteInputKey();
             document.getElementById("promo-feedback").textContent = code
-              ? "Đã áp dụng " +
-                code +
-                " · giảm " +
-                MiCar.formatVND(result.quote.discountAmount)
+              ? "Đã áp dụng " + code + " · giảm " + MiCar.formatVND(result.quote.discountAmount)
               : "Đã bỏ mã ưu đãi.";
             renderSummary();
           } catch (error) {
             state.promoCode = previous;
-            document.getElementById("promo-feedback").textContent =
-              error.message;
+            document.getElementById("promo-feedback").textContent = error.message;
           } finally {
             button.disabled = false;
           }
@@ -428,8 +372,7 @@
           document.getElementById("renter-name").value = user.fullName || "";
           document.getElementById("renter-phone").value = user.phone || "";
           document.getElementById("renter-email").value = user.email || "";
-          document.getElementById("delivery-address").value =
-            user.address || "";
+          document.getElementById("delivery-address").value = user.address || "";
         }
 
         for (const [id, key] of [
@@ -456,9 +399,7 @@
           document.getElementById("delivery-fee-hint").textContent =
             `Phí giao nhận: ${MiCar.formatVND(car.deliveryFee)}`;
         } else {
-          document
-            .getElementById("delivery-radio-wrap")
-            .classList.add("hidden");
+          document.getElementById("delivery-radio-wrap").classList.add("hidden");
           state.deliveryMode = "pickup";
         }
 
@@ -484,7 +425,8 @@
             const quote = state.serverQuote;
             return {
               days: quote.days,
-              rentalHours:quote.rentalHours || 0,hourFee:quote.hourFee || 0,
+              rentalHours: quote.rentalHours || 0,
+              hourFee: quote.hourFee || 0,
               subtotal: quote.subtotal,
               deliveryFee: quote.deliveryFee,
               insuranceFee: quote.insuranceFee,
@@ -493,27 +435,29 @@
               deposit: quote.depositAmount,
             };
           }
-          const duration=MiCar.rentalDuration(state.pickupDate,state.returnDate,state.pickupTime,state.returnTime,car.pricePerDay);
-          const {days,rentalHours,hourFee,subtotal}=duration;
+          const duration = MiCar.rentalDuration(
+            state.pickupDate,
+            state.returnDate,
+            state.pickupTime,
+            state.returnTime,
+            car.pricePerDay,
+          );
+          const { days, rentalHours, hourFee, subtotal } = duration;
           const deliveryFee =
-            state.deliveryMode === "delivery" && car.delivery
-              ? car.deliveryFee
-              : 0;
-          const insuranceFee =
-            state.insuranceType === "standard" ? 65000 * days : 0;
+            state.deliveryMode === "delivery" && car.delivery ? car.deliveryFee : 0;
+          const insuranceFee = state.insuranceType === "standard" ? 65000 * days : 0;
           let promoDiscount = 0;
           if (state.promoCode) {
             const res = MiCar.validatePromo(state.promoCode, subtotal, days);
             if (res.valid) promoDiscount = res.discount;
           }
           state.promoDiscount = promoDiscount;
-          const total = Math.max(
-            0,
-            subtotal + deliveryFee + insuranceFee - promoDiscount,
-          );
+          const total = Math.max(0, subtotal + deliveryFee + insuranceFee - promoDiscount);
           const deposit = Math.round(total * 0.3);
           return {
-            days,rentalHours,hourFee,
+            days,
+            rentalHours,
+            hourFee,
             subtotal,
             deliveryFee,
             insuranceFee,
@@ -524,10 +468,7 @@
         }
 
         function renderSummary() {
-          addrWrap.classList.toggle(
-            "hidden",
-            state.deliveryMode !== "delivery",
-          );
+          addrWrap.classList.toggle("hidden", state.deliveryMode !== "delivery");
           addrInput.required = state.deliveryMode === "delivery";
 
           const t = computeTotals();
@@ -553,13 +494,13 @@
           </div>
           <div class="flex justify-between">
             <span class="text-neutral-500">Thời gian thuê</span>
-            <span class="font-semibold text-neutral-900">${t.days} ngày${t.rentalHours ? ' + '+t.rentalHours+' giờ' : ''}</span>
+            <span class="font-semibold text-neutral-900">${t.days} ngày${t.rentalHours ? " + " + t.rentalHours + " giờ" : ""}</span>
           </div>
         </div>
 
         <div class="space-y-2 text-sm pt-2 border-t border-neutral-100">
           <div class="flex justify-between text-neutral-600">
-            <span>Giá thuê (${t.days} ngày${t.rentalHours ? ' + '+t.rentalHours+' giờ' : ''})</span>
+            <span>Giá thuê (${t.days} ngày${t.rentalHours ? " + " + t.rentalHours + " giờ" : ""})</span>
             <span class="font-medium text-neutral-900">${MiCar.formatVND(t.subtotal)}</span>
           </div>
           <div class="flex justify-between text-neutral-600">
@@ -618,84 +559,80 @@
           });
         });
 
-        document
-          .getElementById("booking-form")
-          .addEventListener("submit", async (e) => {
-            e.preventDefault();
-            const submit = e.currentTarget.querySelector("[type=submit]");
-            if (submit.disabled) return;
-            submit.disabled = true;
-            try {
-              const t = computeTotals();
-              const paymentMethod = document.querySelector(
-                'input[name="paymentMethod"]:checked',
-              ).value;
-              const contact=MiCar.validateAccount({renterName:document.getElementById('renter-name').value,renterPhone:document.getElementById('renter-phone').value});
-              const booking = await MiCar.createBooking({
-                carId: car.id,
-                renterName: contact.renterName,
-                renterPhone: contact.renterPhone,
-                renterEmail: document
-                  .getElementById("renter-email")
-                  .value.trim(),
-                pickupDate: state.pickupDate,
-                pickupTime: state.pickupTime,
-                returnDate: state.returnDate,
-                returnTime: state.returnTime,
-                days: t.days,
-                deliveryMode: state.deliveryMode,
-                deliveryAddress:
-                  state.deliveryMode === "delivery"
-                    ? document.getElementById("delivery-address").value.trim()
-                    : car.address,
-                insuranceType: state.insuranceType,
-                pricePerDay: car.pricePerDay,
-                deliveryFee: t.deliveryFee,
-                insuranceFee: t.insuranceFee,
-                discountAmount: t.promoDiscount,
-                promoCode: state.promoCode,
-                totalAmount: t.total,
-                depositAmount: t.deposit,
-                paymentMethod,
-                note: document.getElementById("booking-note").value.trim(),
-              });
+        document.getElementById("booking-form").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const submit = e.currentTarget.querySelector("[type=submit]");
+          if (submit.disabled) return;
+          submit.disabled = true;
+          try {
+            const t = computeTotals();
+            const paymentMethod = document.querySelector(
+              'input[name="paymentMethod"]:checked',
+            ).value;
+            const contact = MiCar.validateAccount({
+              renterName: document.getElementById("renter-name").value,
+              renterPhone: document.getElementById("renter-phone").value,
+            });
+            const booking = await MiCar.createBooking({
+              carId: car.id,
+              renterName: contact.renterName,
+              renterPhone: contact.renterPhone,
+              renterEmail: document.getElementById("renter-email").value.trim(),
+              pickupDate: state.pickupDate,
+              pickupTime: state.pickupTime,
+              returnDate: state.returnDate,
+              returnTime: state.returnTime,
+              days: t.days,
+              deliveryMode: state.deliveryMode,
+              deliveryAddress:
+                state.deliveryMode === "delivery"
+                  ? document.getElementById("delivery-address").value.trim()
+                  : car.address,
+              insuranceType: state.insuranceType,
+              pricePerDay: car.pricePerDay,
+              deliveryFee: t.deliveryFee,
+              insuranceFee: t.insuranceFee,
+              discountAmount: t.promoDiscount,
+              promoCode: state.promoCode,
+              totalAmount: t.total,
+              depositAmount: t.deposit,
+              paymentMethod,
+              note: document.getElementById("booking-note").value.trim(),
+            });
 
-              const countdown = document.createElement("p");
-              countdown.className = "p-4 text-center font-semibold";
-              countdown.setAttribute("role", "status");
-              document.querySelector("main").prepend(countdown);
-              const updateCountdown = () => {
-                const seconds = Math.max(
-                  0,
-                  Math.ceil(
-                    (Date.parse(booking.expiresAt) - Date.now()) / 1000,
-                  ),
-                );
-                countdown.textContent = seconds
-                  ? "Giữ xe còn " +
-                    Math.floor(seconds / 60) +
-                    ":" +
-                    String(seconds % 60).padStart(2, "0") +
-                    ". Bấm xác nhận đã chuyển khoản để xác nhận đơn."
-                  : "Đã hết thời gian giữ chỗ. Kiểm tra đơn trong Chuyến của tôi.";
-              };
-              updateCountdown();
-              setInterval(updateCountdown, 1000);
+            const countdown = document.createElement("p");
+            countdown.className = "p-4 text-center font-semibold";
+            countdown.setAttribute("role", "status");
+            document.querySelector("main").prepend(countdown);
+            const updateCountdown = () => {
+              const seconds = Math.max(
+                0,
+                Math.ceil((Date.parse(booking.expiresAt) - Date.now()) / 1000),
+              );
+              countdown.textContent = seconds
+                ? "Giữ xe còn " +
+                  Math.floor(seconds / 60) +
+                  ":" +
+                  String(seconds % 60).padStart(2, "0") +
+                  ". Bấm xác nhận đã chuyển khoản để xác nhận đơn."
+                : "Đã hết thời gian giữ chỗ. Kiểm tra đơn trong Chuyến của tôi.";
+            };
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
 
-              document.getElementById('step-2-ind').setAttribute('aria-current','step');
-              // Update stepper
-              ["step-2-ind"].forEach((id) => {
-                const el = document.getElementById(id);
-                el.className =
-                  "flex items-center gap-2 text-[#10a352] font-semibold";
-                el.querySelector("span").className =
-                  "w-6 h-6 rounded-full bg-[#10a352] text-white text-xs flex items-center justify-center";
-              });
+            document.getElementById("step-2-ind").setAttribute("aria-current", "step");
+            // Update stepper
+            ["step-2-ind"].forEach((id) => {
+              const el = document.getElementById(id);
+              el.className = "flex items-center gap-2 text-[#10a352] font-semibold";
+              el.querySelector("span").className =
+                "w-6 h-6 rounded-full bg-[#10a352] text-white text-xs flex items-center justify-center";
+            });
 
-              document.getElementById("booking-view").classList.add("hidden");
-              const success = document.getElementById("success-view");
-              success.classList.remove("hidden");
-              success.innerHTML = `
+            document.getElementById("booking-view").classList.add("hidden");
+            const success = document.getElementById("success-view");
+            success.classList.remove("hidden");
+            success.innerHTML = `
         <div class="w-14 h-14 rounded-full bg-emerald-100 text-[#10a352] flex items-center justify-center mx-auto mb-4">
           <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7"/></svg>
         </div>
@@ -707,7 +644,7 @@
         <div class="mt-6 p-4 rounded-xl bg-neutral-50 border border-neutral-200 text-left text-sm space-y-2">
           <div class="flex justify-between"><span class="text-neutral-500">Mã đơn thuê</span><span class="font-bold text-neutral-900">${esc(booking.id)}</span></div>
           <div class="flex justify-between"><span class="text-neutral-500">Xe đặt</span><span class="font-semibold text-neutral-900">${esc(car.name)}</span></div>
-          <div class="flex justify-between"><span class="text-neutral-500">Thời gian</span><span class="font-medium text-neutral-900">${MiCar.formatDateVN(booking.pickupDate)} → ${MiCar.formatDateVN(booking.returnDate)} (${booking.days} ngày${booking.rentalHours ? ' + '+booking.rentalHours+' giờ' : ''})</span></div>
+          <div class="flex justify-between"><span class="text-neutral-500">Thời gian</span><span class="font-medium text-neutral-900">${MiCar.formatDateVN(booking.pickupDate)} → ${MiCar.formatDateVN(booking.returnDate)} (${booking.days} ngày${booking.rentalHours ? " + " + booking.rentalHours + " giờ" : ""})</span></div>
           <div class="flex justify-between"><span class="text-neutral-500">Thanh toán giữ chỗ (30%)</span><span class="font-bold text-[#10a352]">${MiCar.formatVND(booking.depositAmount)} (${esc(booking.paymentMethod)})</span></div>
           <div class="flex justify-between"><span class="text-neutral-500">Tổng giá trị đơn</span><span class="font-bold text-neutral-900">${MiCar.formatVND(booking.totalAmount)}</span></div>
         </div>
@@ -718,29 +655,36 @@
           <a href="index.html" class="px-5 py-2.5 rounded-lg border border-neutral-300 hover:border-neutral-400 text-neutral-800 text-sm font-semibold">Về trang chủ</a>
         </div>
       `;
-              success.insertAdjacentHTML(
-                "beforeend",
-                MiCarUI.renderPayment(booking) +
-                  '<a class="inline-block mt-4 text-[#10a352] font-semibold" href="booking-status.html?id=' +
-                  encodeURIComponent(booking.id) +
-                  '">Chi tiết trạng thái</a>',
-              );
-              window.scrollTo({ top: 0, behavior: "smooth" });
-              MiCar.showToast(`Đã tạo đơn thuê ${booking.id}`);
-            } catch (error) {
-              if (error.data?.code === "QUOTE_CHANGED") {
-                state.serverQuote = error.data.quote;
-                state.serverQuoteKey = quoteInputKey();
-                car.pricePerDay = error.data.quote.pricePerDay;
-                car.deliveryFee = error.data.quote.deliveryFee;
-                renderSummary();
-              }
-              MiCar.showFieldErrors(e.target,error.errors || error.data?.errors,{renterName:'renter-name',renterPhone:'renter-phone',renterEmail:'renter-email',deliveryAddress:'delivery-address',pickupDate:'bk-pickup',returnDate:'bk-return'});
-              MiCar.showToast(error.message, "error");
-            } finally {
-              submit.disabled = false;
+            success.insertAdjacentHTML(
+              "beforeend",
+              MiCarUI.renderPayment(booking) +
+                '<a class="inline-block mt-4 text-[#10a352] font-semibold" href="booking-status.html?id=' +
+                encodeURIComponent(booking.id) +
+                '">Chi tiết trạng thái</a>',
+            );
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            MiCar.showToast(`Đã tạo đơn thuê ${booking.id}`);
+          } catch (error) {
+            if (error.data?.code === "QUOTE_CHANGED") {
+              state.serverQuote = error.data.quote;
+              state.serverQuoteKey = quoteInputKey();
+              car.pricePerDay = error.data.quote.pricePerDay;
+              car.deliveryFee = error.data.quote.deliveryFee;
+              renderSummary();
             }
-          });
+            MiCar.showFieldErrors(e.target, error.errors || error.data?.errors, {
+              renterName: "renter-name",
+              renterPhone: "renter-phone",
+              renterEmail: "renter-email",
+              deliveryAddress: "delivery-address",
+              pickupDate: "bk-pickup",
+              returnDate: "bk-return",
+            });
+            MiCar.showToast(error.message, "error");
+          } finally {
+            submit.disabled = false;
+          }
+        });
 
         renderSummary();
         const incomingCode = (params.get("code") || "").trim().toUpperCase();

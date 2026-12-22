@@ -7,15 +7,12 @@ db()->beginTransaction();
 db()->exec(file_get_contents(__DIR__ . "/schema.sql"));
 db()->exec(file_get_contents(__DIR__ . "/logistics.sql"));
 db()->commit();
-$initialContent = json_decode(
-    file_get_contents(__DIR__ . "/content.json"),
-    true,
-);
+$initialContent = json_decode(file_get_contents(__DIR__ . "/content.json"), true);
 foreach ($initialContent as $key => $value) {
-    query(
-        "INSERT INTO site_content(key,data) VALUES(?,?::jsonb) ON CONFLICT(key) DO NOTHING",
-        [$key, json_encode($value)],
-    );
+    query("INSERT INTO site_content(key,data) VALUES(?,?::jsonb) ON CONFLICT(key) DO NOTHING", [
+        $key,
+        json_encode($value),
+    ]);
 }
 $email = getenv("MICAR_STAFF_EMAIL");
 $password = getenv("MICAR_STAFF_PASSWORD");

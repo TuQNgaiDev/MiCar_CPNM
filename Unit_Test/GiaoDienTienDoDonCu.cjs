@@ -111,9 +111,7 @@ const assert = require("node:assert/strict");
       await page.waitForSelector(".flow-car-thumb");
       if (path === "my-bookings.html")
         await page.waitForFunction(
-          () =>
-            getComputedStyle(document.querySelector("#site-header .w-6"))
-              .width === "24px",
+          () => getComputedStyle(document.querySelector("#site-header .w-6")).width === "24px",
         );
       assert.equal(await page.locator(".flow-row").count(), 2);
       await page.waitForFunction(() =>
@@ -121,16 +119,11 @@ const assert = require("node:assert/strict");
           (i) => i.complete && i.naturalWidth > 0,
         ),
       );
-      assert.equal(
-        await page.locator(".flow-car-thumb[data-fallback]").count(),
-        1,
-      );
+      assert.equal(await page.locator(".flow-car-thumb[data-fallback]").count(), 1);
       for (const width of [390, 768, 1440]) {
         await page.setViewportSize({ width, height: 950 });
         assert.ok(
-          await page.evaluate(
-            () => document.documentElement.scrollWidth <= innerWidth,
-          ),
+          await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
           path + " overflow " + width,
         );
         if (width === 390)
@@ -144,9 +137,7 @@ const assert = require("node:assert/strict");
         fullPage: true,
       });
       await page.locator('[data-tab="done"]').click();
-      await page.waitForFunction(
-        () => document.querySelectorAll(".flow-row").length === 1,
-      );
+      await page.waitForFunction(() => document.querySelectorAll(".flow-row").length === 1);
     }
     for (const path of ["manage.html", "booking-status.html"])
       for (const [id, current] of [
@@ -161,32 +152,17 @@ const assert = require("node:assert/strict");
         await page.waitForSelector(".flow-timeline");
         assert.equal(await page.locator(".flow-timeline li").count(), 7);
         assert.ok(
-          (
-            await page
-              .locator('.flow-timeline [aria-current="step"]')
-              .innerText()
-          ).includes(current),
-        );
-        assert.ok(
-          (await page.locator(".flow-timeline").innerText()).includes(
-            "17/12/2026",
+          (await page.locator('.flow-timeline [aria-current="step"]').innerText()).includes(
+            current,
           ),
         );
+        assert.ok((await page.locator(".flow-timeline").innerText()).includes("17/12/2026"));
         if (id === "old-ongoing")
-          assert.equal(
-            await page
-              .locator(".flow-timeline li")
-              .nth(4)
-              .locator("small")
-              .count(),
-            0,
-          );
+          assert.equal(await page.locator(".flow-timeline li").nth(4).locator("small").count(), 0);
         for (const width of [390, 768, 1440]) {
           await page.setViewportSize({ width, height: 950 });
           assert.ok(
-            await page.evaluate(
-              () => document.documentElement.scrollWidth <= innerWidth,
-            ),
+            await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
             path + " " + id + " overflow " + width,
           );
         }
@@ -196,10 +172,12 @@ const assert = require("node:assert/strict");
       waitUntil: "domcontentloaded",
     });
     await page.waitForSelector("[data-select]");
-    assert.deepEqual(
-      await page.locator("#navigation .nav-label").allTextContents(),
-      ["Đơn thuê", "Xe cho thuê", "Tài khoản", "Quản lý ưu đãi"],
-    );
+    assert.deepEqual(await page.locator("#navigation .nav-label").allTextContents(), [
+      "Đơn thuê",
+      "Xe cho thuê",
+      "Tài khoản",
+      "Quản lý ưu đãi",
+    ]);
     await page.locator('#navigation a[href="manage.html#vehicles"]').click();
     await page.waitForSelector('[data-action="createVehicle"]');
     assert.equal(
@@ -208,8 +186,7 @@ const assert = require("node:assert/strict");
     );
     await page.locator('#navigation a[href="manage.html#customers"]').click();
     await page.waitForFunction(
-      () =>
-        document.getElementById("title").textContent === "Quản lý tài khoản",
+      () => document.getElementById("title").textContent === "Quản lý tài khoản",
     );
     await page.locator('#navigation a[href="manage.html#bookings"]').click();
     await page.waitForSelector("[data-select]");
@@ -229,18 +206,11 @@ const assert = require("node:assert/strict");
     });
     await page.waitForSelector("[data-select]");
     assert.equal(await page.locator("#navigation a").count(), 1);
-    assert.equal(
-      await page.locator("#navigation .nav-label").innerText(),
-      "Công việc",
-    );
+    assert.equal(await page.locator("#navigation .nav-label").innerText(), "Công việc");
     for (const width of [390, 768, 1440]) {
       await page.setViewportSize({ width, height: 950 });
       assert.ok(await page.locator("#navigation .nav-label").isVisible());
-      assert.ok(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
-      );
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     }
     role = "customer";
     await page.goto("http://127.0.0.1:8098/manage.html", {

@@ -8,10 +8,7 @@ function documentsAction(): void
     $directory = dirname(__DIR__) . "/storage/documents";
     if ($_SERVER["REQUEST_METHOD"] === "GET") {
         $owner = (string) ($_GET["userId"] ?? $user["id"]);
-        if (
-            $owner !== $user["id"] &&
-            !in_array($user["role"], ["admin", "staff"], true)
-        ) {
+        if ($owner !== $user["id"] && !in_array($user["role"], ["admin", "staff"], true)) {
             fail("Không có quyền xem giấy tờ.", 403);
         }
         if ($user["role"] === "staff" && $owner !== $user["id"]) {
@@ -20,17 +17,11 @@ function documentsAction(): void
                 [$owner, $user["id"]],
             )->fetchColumn();
             if (!$assigned) {
-                fail(
-                    "Bạn chỉ được xem giấy tờ của chuyến đang phụ trách.",
-                    403,
-                );
+                fail("Bạn chỉ được xem giấy tờ của chuyến đang phụ trách.", 403);
             }
         }
         $kind = $_GET["kind"] ?? "";
-        if (
-            !in_array($kind, ["license", "identity"], true) ||
-            !ctype_digit($owner)
-        ) {
+        if (!in_array($kind, ["license", "identity"], true) || !ctype_digit($owner)) {
             fail("Giấy tờ không hợp lệ.");
         }
         $path = $directory . "/" . $owner . "-" . $kind;
@@ -57,10 +48,7 @@ function documentsAction(): void
         fail("Chọn ảnh JPG/PNG tối đa 5 MB.");
     }
     $mime = new finfo(FILEINFO_MIME_TYPE)->file($file["tmp_name"]);
-    if (
-        !in_array($mime, ["image/jpeg", "image/png"], true) ||
-        !getimagesize($file["tmp_name"])
-    ) {
+    if (!in_array($mime, ["image/jpeg", "image/png"], true) || !getimagesize($file["tmp_name"])) {
         fail("Ảnh không hợp lệ.");
     }
     if (!is_dir($directory)) {

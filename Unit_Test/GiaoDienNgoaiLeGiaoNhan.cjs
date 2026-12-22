@@ -14,7 +14,7 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated server only");
     browser.newContext(),
   ]);
   const [admin, owner, worker] = await Promise.all(
-    contexts.map((c) => c.newPage({timezoneId:"UTC"})),
+    contexts.map((c) => c.newPage({ timezoneId: "UTC" })),
   );
   const errors = [];
   try {
@@ -29,18 +29,15 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated server only");
           }),
         );
     }
-    const go = (p, path) =>
-      p.goto(BASE + "/" + path, { waitUntil: "domcontentloaded" });
+    const go = (p, path) => p.goto(BASE + "/" + path, { waitUntil: "domcontentloaded" });
     const api = (p, action, data) =>
       p.evaluate(async ({ action, data }) => MiCar.api(action, data), {
         action,
         data,
       });
-    const form = (p, op) =>
-      p.locator('form:has(input[name=operation][value="' + op + '"])');
+    const form = (p, op) => p.locator('form:has(input[name=operation][value="' + op + '"])');
     const expand = async (f) => {
-      if (!(await f.isVisible()))
-        await f.locator("..").locator(":scope > summary").click();
+      if (!(await f.isVisible())) await f.locator("..").locator(":scope > summary").click();
     };
     const submit = async (f) => {
       const handle = await f.elementHandle();
@@ -49,13 +46,11 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated server only");
     };
     const click = async (p, op) => {
       if (op === "start") {
-        const taskId = await p
-          .locator("[data-task]")
-          .last()
-          .getAttribute("data-task");
+        const taskId = await p.locator("[data-task]").last().getAttribute("data-task");
         require("node:child_process").execFileSync("python3", [
           "Unit_Test/HoTroThietLapThoiGian.py",
-          taskId,'--historical',
+          taskId,
+          "--historical",
         ]);
         await p.reload({ waitUntil: "domcontentloaded" });
         await p.waitForSelector("[data-flow-op=start]");
@@ -66,26 +61,19 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated server only");
       await p.waitForFunction((e) => !e.isConnected, h);
     };
     const refresh = async (p) => {
-      const h = await p
-        .locator("#flow-root > .flow-top,#flow-root .flow-top")
-        .elementHandle();
+      const h = await p.locator("#flow-root > .flow-top,#flow-root .flow-top").elementHandle();
       await p.locator("[data-refresh]").click();
       await p.waitForFunction((e) => !e.isConnected, h);
     };
     const bookPage = async (p, id, staff = false) => {
-      await go(
-        p,
-        (staff ? "manage.html" : "booking-status.html") + "?id=" + id,
-      );
+      await go(p, (staff ? "manage.html" : "booking-status.html") + "?id=" + id);
       await p.waitForSelector(".flow-timeline");
     };
     const checkSize = async (p, name) => {
       for (const width of [390, 768, 1440]) {
         await p.setViewportSize({ width, height: 1000 });
         assert.ok(
-          await p.evaluate(
-            () => document.documentElement.scrollWidth <= innerWidth,
-          ),
+          await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
           name + " overflow " + width,
         );
       }
@@ -96,9 +84,7 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated server only");
     };
     const stamp = Date.now();
     await go(admin, "login.html?redirect=manage.html");
-    await admin
-      .locator("#login-id")
-      .fill(process.env.MICAR_TEST_ADMIN_EMAIL || "admin@gmail.com");
+    await admin.locator("#login-id").fill(process.env.MICAR_TEST_ADMIN_EMAIL || "admin@gmail.com");
     await admin
       .locator("#login-password")
       .fill(process.env.MICAR_TEST_ADMIN_PASSWORD || "12345678");
@@ -108,13 +94,20 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated server only");
     async function register(p, label) {
       await go(p, "register.html");
       await p.waitForFunction(
-        () =>
-          document.getElementById("register-form")?.dataset.ready === "true",
+        () => document.getElementById("register-form")?.dataset.ready === "true",
       );
       await p.evaluate(
         async ({ stamp, label }) => {
           const r = await MiCar.register({
-            fullName: (({admin:'Trần Quốc Huy',staff:'Lê Hoàng Nam',worker:'Lê Hoàng Nam',owner:'Nguyễn Minh An',customer:'Nguyễn Minh An',outsider:'Phạm Quang Minh'})[label] || 'Nguyễn Minh An'),
+            fullName:
+              {
+                admin: "Trần Quốc Huy",
+                staff: "Lê Hoàng Nam",
+                worker: "Lê Hoàng Nam",
+                owner: "Nguyễn Minh An",
+                customer: "Nguyễn Minh An",
+                outsider: "Phạm Quang Minh",
+              }[label] || "Nguyễn Minh An",
             email: label + stamp + "@example.com",
             phone: "09" + String(Date.now()).slice(-8),
             password: "ExceptionUIpass123",
@@ -167,11 +160,7 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated server only");
     await expand(f);
     await f.locator("[name=reason]").fill("Đổi kế hoạch chưa thanh toán");
     await submit(f);
-    assert.ok(
-      (await owner.locator(".flow-top .flow-pill").innerText()).includes(
-        "Đã hủy",
-      ),
-    );
+    assert.ok((await owner.locator(".flow-top .flow-pill").innerText()).includes("Đã hủy"));
     bid = await create(2063);
     await bookPage(owner, bid);
     f = form(owner, "requestCancel");
@@ -185,11 +174,7 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated server only");
     await f.locator("[name=reason]").fill("Khách đề nghị tiếp tục");
     await submit(f);
     await refresh(owner);
-    assert.ok(
-      (await owner.locator("#flow-root").innerText()).includes(
-        "Khách đề nghị tiếp tục",
-      ),
-    );
+    assert.ok((await owner.locator("#flow-root").innerText()).includes("Khách đề nghị tiếp tục"));
     f = form(owner, "requestCancel");
     await expand(f);
     await f.locator("[name=reason]").fill("Đổi lại kế hoạch, xin hủy");
@@ -199,40 +184,27 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated server only");
     await f.locator("[name=reason]").fill("Duyệt hủy theo yêu cầu");
     await submit(f);
     await click(admin, "refund");
-    assert.ok(
-      (await admin.locator("#flow-root").innerText()).includes(
-        "Đã ghi nhận hoàn",
-      ),
-    );
+    assert.ok((await admin.locator("#flow-root").innerText()).includes("Đã ghi nhận hoàn"));
     console.log(
       "PASS UI pending cancellation, confirmed request/reject/approve, demo refund and responsive admin decision.",
     );
     await go(admin, "manage.html#customers");
-    await admin.waitForSelector(
-      '[data-action=customer][data-id="' + wid + '"]',
-    );
-    await admin
-      .locator('[data-action=customer][data-id="' + wid + '"]')
-      .click();
+    await admin.waitForSelector('[data-action=customer][data-id="' + wid + '"]');
+    await admin.locator('[data-action=customer][data-id="' + wid + '"]').click();
     f = admin.locator("form:has(select[name=active])");
     await f.locator("[name=active]").selectOption("false");
     await f.locator("[type=submit]").click();
     await admin.waitForFunction(() => !document.querySelector("dialog").open);
     assert.equal(
-      (await api(admin, "adminData")).users.find((u) => String(u.id) === wid)
-        .logistics_active,
+      (await api(admin, "adminData")).users.find((u) => String(u.id) === wid).logistics_active,
       false,
     );
-    await admin
-      .locator('[data-action=customer][data-id="' + wid + '"]')
-      .click();
+    await admin.locator('[data-action=customer][data-id="' + wid + '"]').click();
     f = admin.locator("form:has(select[name=active])");
     await f.locator("[name=active]").selectOption("true");
     await f.locator("[type=submit]").click();
     await admin.waitForFunction(() => !document.querySelector("dialog").open);
-    console.log(
-      "PASS UI employee availability toggle in existing account dashboard.",
-    );
+    console.log("PASS UI employee availability toggle in existing account dashboard.");
     bid = await create(2064);
     await bookPage(admin, bid, true);
     f = form(admin, "assign");
@@ -240,43 +212,26 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated server only");
     await submit(f);
     await bookPage(worker, bid, true);
     await click(worker, "start");
-    assert.ok(
-      (await worker.locator("#flow-root").innerText()).includes(
-        "Gặp khách ở cổng B",
-      ),
-    );
+    assert.ok((await worker.locator("#flow-root").innerText()).includes("Gặp khách ở cổng B"));
     let releaseRefresh;
     const waitForEdit = new Promise((resolve) => (releaseRefresh = resolve));
-    await worker.route(
-      "**/api/index.php?action=deliveryFlow",
-      async (route) => {
-        const response = await route.fetch();
-        await waitForEdit;
-        await route.fulfill({ response });
-      },
-    );
-    const refreshResponse = worker.waitForResponse(
-      "**/api/index.php?action=deliveryFlow",
-    );
+    await worker.route("**/api/index.php?action=deliveryFlow", async (route) => {
+      const response = await route.fetch();
+      await waitForEdit;
+      await route.fulfill({ response });
+    });
+    const refreshResponse = worker.waitForResponse("**/api/index.php?action=deliveryFlow");
     await worker.locator("[data-refresh]").click();
     await worker.locator("[name=conditionNote]").fill("Thông tin đang nhập");
     releaseRefresh();
     await refreshResponse;
-    await worker.waitForFunction(
-      () => !document.querySelector("[data-refresh]").disabled,
-    );
+    await worker.waitForFunction(() => !document.querySelector("[data-refresh]").disabled);
     await worker.unroute("**/api/index.php?action=deliveryFlow");
-    assert.equal(
-      await worker.locator("[name=conditionNote]").inputValue(),
-      "Thông tin đang nhập",
-    );
+    assert.equal(await worker.locator("[name=conditionNote]").inputValue(), "Thông tin đang nhập");
     worker.removeAllListeners("dialog");
     worker.once("dialog", (d) => d.dismiss());
     await worker.locator("[data-back]").click();
-    assert.equal(
-      await worker.locator("[name=conditionNote]").inputValue(),
-      "Thông tin đang nhập",
-    );
+    assert.equal(await worker.locator("[name=conditionNote]").inputValue(), "Thông tin đang nhập");
     worker.once("dialog", (d) => d.accept());
     await worker.locator("[data-back]").click();
     await worker.waitForSelector("[data-select]");
@@ -295,9 +250,7 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated server only");
       await f.locator("[name=fuelPercent]").fill("80");
       await f.locator("[name=conditionNote]").fill("Xe bình thường");
       await f.locator("[name=accessoriesNote]").fill("Đủ phụ kiện");
-      await f
-        .locator("[name=damageNote]")
-        .fill(km > 100 ? "Trầy cửa trái cần xử lý" : "Không có");
+      await f.locator("[name=damageNote]").fill(km > 100 ? "Trầy cửa trái cần xử lý" : "Không có");
       if (await f.locator("[name=dirty]").count()) {
         await f.locator("[name=dirty]").selectOption("1");
         await f.locator("[name=damageFee]").fill("100000");
@@ -349,9 +302,7 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated server only");
     await submit(f);
     await refresh(owner);
     assert.ok(
-      (await owner.locator("#flow-root").innerText()).includes(
-        "Khách thống nhất giữ lịch cũ",
-      ),
+      (await owner.locator("#flow-root").innerText()).includes("Khách thống nhất giữ lịch cũ"),
     );
     await request("Địa chỉ nhận trả chính xác");
     await refresh(admin);
@@ -367,14 +318,9 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated server only");
     await submit(f);
     await refresh(admin);
     const retry = admin.locator("[data-flow-op=retry]");
-    await retry
-      .locator("xpath=ancestor::details[1]")
-      .locator(":scope > summary")
-      .click();
+    await retry.locator("xpath=ancestor::details[1]").locator(":scope > summary").click();
     await click(admin, "retry");
-    let data = (await api(admin, "deliveryFlow")).items.find(
-      (b) => b.id === bid,
-    );
+    let data = (await api(admin, "deliveryFlow")).items.find((b) => b.id === bid);
     assert.equal(data.tasks.at(-1).address, "Địa chỉ nhận trả chính xác");
     f = form(admin, "assign");
     await f.locator("[name=employeeId]").selectOption(wid);
@@ -393,22 +339,14 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated server only");
     await refresh(admin);
     assert.equal(await admin.locator("[data-flow-op=balance]").count(), 1);
     await click(admin, "balance");
-    assert.ok(
-      (await admin.locator(".flow-top .flow-pill").innerText()).includes(
-        "Hoàn thành",
-      ),
-    );
-    const settled = (await api(admin, "deliveryFlow")).items.find(
-      (b) => b.id === bid,
-    );
+    assert.ok((await admin.locator(".flow-top .flow-pill").innerText()).includes("Hoàn thành"));
+    const settled = (await api(admin, "deliveryFlow")).items.find((b) => b.id === bid);
     assert.equal(settled.feeAssessment.total, 1300000);
     assert.ok(settled.surchargePaid);
     await admin.route("**/api/index.php?action=deliveryFlow", (r) => r.abort());
     await admin.locator("[data-refresh]").click();
     await admin.waitForFunction(() =>
-      document
-        .getElementById("flow-error")
-        .textContent.includes("Kiểm tra kết nối"),
+      document.getElementById("flow-error").textContent.includes("Kiểm tra kết nối"),
     );
     await admin.unroute("**/api/index.php?action=deliveryFlow");
     await refresh(admin);

@@ -1,5 +1,6 @@
-MiCar — Nghiệm thu schema 15 bảng
+MiCar — Kiểm tra sau định dạng mã nguồn
 27 suite đạt, 0 lỗi; 130 phép kiểm tra đơn vị.
+SQL tokens/literals, Python AST và PHP AST chuẩn hóa đã đối chiếu không đổi.
 
 DonViQuyTacNghiepVu — PASS
 PASS UT-PRICE-01 two calendar days
@@ -216,9 +217,9 @@ PASS HTTP-01 invalid/missing CSRF, malformed/array/oversized JSON, unsupported m
 PASS HTTP-02 document and vehicle images accept 5MiB, reject 5MiB+1/fake content, preserve prior files and enforce roles.
 PASS HTTP-03 current 26h quote/deposit30%, single payment, report photo 5MiB boundary, private access and frozen evidence.
 PASS HTTP-04 exactly 15 tables, repeatable legacy-table migration preserves users, retired APIs reject and dashboard still loads.
-psql:backend/database/giam-con-15-bang.sql:4: NOTICE:  table "reviews" does not exist, skipping
-psql:backend/database/giam-con-15-bang.sql:5: NOTICE:  table "contact_messages" does not exist, skipping
-psql:backend/database/giam-con-15-bang.sql:6: NOTICE:  table "employee_activity_events" does not exist, skipping
+psql:backend/database/giam-con-15-bang.sql:5: NOTICE:  table "reviews" does not exist, skipping
+psql:backend/database/giam-con-15-bang.sql:7: NOTICE:  table "contact_messages" does not exist, skipping
+psql:backend/database/giam-con-15-bang.sql:9: NOTICE:  table "employee_activity_events" does not exist, skipping
 
 ApiTichHopHeThong — PASS
 Database ready.

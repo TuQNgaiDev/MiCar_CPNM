@@ -258,8 +258,7 @@ details.faq-item[open] .faq-chevron {
     border-color 150ms ease,
     box-shadow 150ms ease;
 }
-.customer
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+.customer input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
 .customer select:focus,
 .customer textarea:focus {
   border-color: #10a352;
@@ -336,8 +335,7 @@ details.faq-item[open] .faq-chevron {
   .customer main h1 {
     letter-spacing: -0.04em;
   }
-  .customer
-    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  .customer input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
   .customer select,
   .customer textarea {
     font-size: 16px;
@@ -374,7 +372,10 @@ details.faq-item[open] .faq-chevron {
   font-weight: 600;
   line-height: 20px;
   white-space: nowrap;
-  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
 }
 .header-auth-register {
   color: #166534;
@@ -400,7 +401,10 @@ details.faq-item[open] .faq-chevron {
   outline-offset: 3px;
 }
 @media (max-width: 767px) {
-  .header-auth-link { min-height: 44px; width: 100%; }
+  .header-auth-link {
+    min-height: 44px;
+    width: 100%;
+  }
 }
 
 @media (min-width: 1024px) {
@@ -409,9 +413,15 @@ details.faq-item[open] .faq-chevron {
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
   }
-  .site-header-brand { justify-self: start; }
-  .site-header-nav { justify-self: center; }
-  .site-header-account { justify-self: end; }
+  .site-header-brand {
+    justify-self: start;
+  }
+  .site-header-nav {
+    justify-self: center;
+  }
+  .site-header-account {
+    justify-self: end;
+  }
 }
 
 .micar-brand-car {
@@ -423,19 +433,76 @@ details.faq-item[open] .faq-chevron {
   color: #10a352;
 }
 
-.condition-evidence { margin-top: 24px; padding-top: 20px; border-top: 1px solid #e2e9e5; text-align: left; }
-.condition-evidence h3, .condition-upload h3 { font-size: 16px; font-weight: 700; margin-bottom: 12px; }
-.condition-stages { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
-.condition-stages h4 { font-size: 14px; font-weight: 600; margin-bottom: 10px; }
-.condition-gallery { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
-.condition-gallery figure { margin: 0; min-width: 0; }
-.condition-gallery img { width: 100%; height: 110px; object-fit: cover; border-radius: 8px; }
-.condition-gallery figcaption { font-size: 11px; color: #617068; line-height: 1.5; margin-top: 5px; overflow-wrap: anywhere; }
-.condition-empty { font-size: 13px; color: #718078; }
-.condition-upload { margin-top: 20px; padding-top: 20px; border-top: 1px solid #e2e9e5; display: grid; gap: 12px; }
-.condition-upload label { display: grid; gap: 6px; font-size: 13px; }
-.condition-upload input, .condition-upload select, .condition-upload textarea { max-width: 100%; }
-@media(max-width:639px) { .condition-stages { grid-template-columns: 1fr; } }
+.condition-evidence {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #e2e9e5;
+  text-align: left;
+}
+.condition-evidence h3,
+.condition-upload h3 {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.condition-stages {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.condition-stages h4 {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.condition-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.condition-gallery figure {
+  margin: 0;
+  min-width: 0;
+}
+.condition-gallery img {
+  width: 100%;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.condition-gallery figcaption {
+  font-size: 11px;
+  color: #617068;
+  line-height: 1.5;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+.condition-empty {
+  font-size: 13px;
+  color: #718078;
+}
+.condition-upload {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #e2e9e5;
+  display: grid;
+  gap: 12px;
+}
+.condition-upload label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+.condition-upload input,
+.condition-upload select,
+.condition-upload textarea {
+  max-width: 100%;
+}
+@media (max-width: 639px) {
+  .condition-stages {
+    grid-template-columns: 1fr;
+  }
+}
 
 /* Unslop spacing pass: scoped to small actions and feedback inside existing UI. */
 .customer #booking-form #promo-code,
