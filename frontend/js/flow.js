@@ -204,14 +204,17 @@
       return `<details class="flow-step"><summary>${types[t.type]} · Đã xác nhận</summary>${report(t)}</details>`;
     const employee = String(t.employee_id) === user.id;
     const sent = t.confirmations.some((c) => c.role === "EMPLOYEE");
-    let html = `<div class="flow-step" data-task="${t.id}"><h3>${types[t.type]} <span class="flow-pill">${statuses[t.status]}</span></h3><div class="flow-info">${field("Thời gian", dates(t.scheduled_start))}${field("Nhân viên", t.employee_name || "Đang chờ phân công")}${field("Địa điểm", t.address)}${field("Liên hệ", (b.renterName || "") + " · " + b.renterPhone)}</div>${assign(t, b)}${t.type === "DELIVERY" ? '<p class="flow-muted">Có thể giao và xác nhận nhận xe sớm tối đa 2 tiếng so với lịch hẹn; giờ thuê và tiền thuê đã đặt không thay đổi.</p>' : ""}`;
-    const startsAt =
-      Math.max(
-        Date.parse(t.scheduled_start),
-        t.type === "DELIVERY"
-          ? Date.parse(b.pickupDate + "T" + b.pickupTime + "+07:00")
-          : 0,
-      ) - (t.type === "DELIVERY" ? 2 * 3600000 : 0);
+    let html = `<div class="flow-step" data-task="${t.id}"><h3>${types[t.type]} <span class="flow-pill">${statuses[t.status]}</span></h3><div class="flow-info">${field("Thời gian", dates(t.scheduled_start))}${field("Nhân viên", t.employee_name || "Đang chờ phân công")}${field("Địa điểm", t.address)}${field("Liên hệ", (b.renterName || "") + " · " + b.renterPhone)}</div>${assign(t, b)}${t.type === "DELIVERY" ? '<p class="flow-muted">Có thể giao và xác nhận nhận xe sớm tối đa 2 tiếng so với lịch hẹn; giờ thuê và tiền thuê đã đặt không thay đổi.</p>' : t.type === "PICKUP" && t.mode === "AT_STORE" ? '<p class="flow-muted">Khách đến cửa hàng sớm: nhân viên được phân công có thể tiếp nhận ngay khi đơn đang thuê, không cần đổi lịch trả. Vẫn lập biên bản và chờ khách xác nhận.</p>' : ""}`;
+    const earlyStoreReturn =
+      t.type === "PICKUP" && t.mode === "AT_STORE" && b.status === "ongoing";
+    const startsAt = earlyStoreReturn
+      ? 0
+      : Math.max(
+          Date.parse(t.scheduled_start),
+          t.type === "DELIVERY"
+            ? Date.parse(b.pickupDate + "T" + b.pickupTime + "+07:00")
+            : 0,
+        ) - (t.type === "DELIVERY" ? 2 * 3600000 : 0);
     const night =
       (b.feePolicy?.version || 1) >= 2 &&
       t.mode === "AT_ADDRESS" &&

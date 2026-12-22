@@ -275,6 +275,9 @@ function flowAssessReturn(array $task, array $b, array $user, array $data): void
 
 function flowAssertTaskTime(array $task, array $b): void
 {
+    if ($task["type"] === "PICKUP" && $b["status"] !== "ongoing") {
+        fail("Chỉ tiếp nhận xe trả sau khi đã giao xe thành công và đơn đang thuê.", 409);
+    }
     if ((json_decode($b["data"], true)["feePolicy"]["version"] ?? 1) >= 2) {
         assertServiceHours($task["mode"], new DateTimeImmutable($task["scheduled_start"]));
         assertServiceHours($task["mode"], new DateTimeImmutable());
@@ -283,6 +286,7 @@ function flowAssertTaskTime(array $task, array $b): void
         $task["type"],
         strtotime($task["scheduled_start"]),
         strtotime($b["pickup_at"]),
+        $task["mode"],
     );
     if ($scheduled > time()) {
         fail(

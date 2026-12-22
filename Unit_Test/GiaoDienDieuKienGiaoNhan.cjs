@@ -322,7 +322,7 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated local server only");
       taskId: tid,
       employeeId: wid,
     });
-    clock(tid);
+    // The return appointment is in the future, but the customer is at the store now.
     await go(worker, "manage.html?id=" + bid);
     await worker.waitForSelector("[data-flow-op=start]");
     await click(worker, "start");
@@ -332,6 +332,8 @@ if (BASE !== "http://127.0.0.1:8098") throw Error("Isolated local server only");
     await click(owner, "customerConfirm");
     b = await get();
     assert.ok(b.returnedAt);
+    assert.equal(b.totalAmount, rentalTotal);
+    assert.equal(b.feeAssessment.timeFee, 0);
     assert.equal(b.depotCondition, "NEEDS_INSPECTION");
     let history = owner.locator(".flow-history").locator("..");
     await history.locator(":scope > summary").click();

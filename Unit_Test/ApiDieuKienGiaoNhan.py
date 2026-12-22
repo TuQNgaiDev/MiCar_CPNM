@@ -266,7 +266,14 @@ assert get()["returnRequests"][0]["address"] == v["address"]
 op(a, "planReturn", bookingId=bid)
 pt = get()["tasks"][-1]["id"]
 op(a, "assign", taskId=pt, employeeId=wid)
+# A doorstep collection must still wait for the approved schedule.
+sql(f"UPDATE logistics_tasks SET mode='AT_ADDRESS' WHERE id={pt}")
 w.call("deliveryFlow", dict(operation="start", taskId=pt), 409)
+sql(f"UPDATE logistics_tasks SET mode='AT_STORE' WHERE id={pt}")
+# The customer has arrived at the store early; only the assigned employee can receive.
+o.call("deliveryFlow", dict(operation="start", taskId=pt), 403)
+original_return = get()["returnDate"], get()["returnTime"]
+original_total = get()["totalAmount"]
 
 
 def quote_at(at):
@@ -282,10 +289,9 @@ def quote_at(at):
 o.call("quote", quote_at(start), 409)
 assert o.call("quote", quote_at(end + datetime.timedelta(minutes=10)))["quote"]
 print(
-    "PASS GUARD-03 authoritative store/custom addresses, approved early-return schedule, pre-schedule pickup rejected, future bookings allowed after approved ETA.",
+    "PASS GUARD-03 authoritative store/custom addresses, approved early-return schedule, pre-schedule doorstep pickup rejected, future bookings allowed after approved ETA.",
     flush=True,
 )
-prepare_task(pt)
 op(w, "start", taskId=pt)
 inspect(pt, 120)
 w.call("deliveryFlow", dict(operation="submit", taskId=pt), 422)
@@ -294,6 +300,9 @@ op(w, "submit", taskId=pt, condition="NEEDS_INSPECTION")
 op(o, "customerConfirm", taskId=pt)
 b = get()
 assert b["returnedAt"] and b["depotCondition"] == "NEEDS_INSPECTION" and b["status"] == "ongoing"
+assert (b["returnDate"], b["returnTime"]) == original_return
+assert b["totalAmount"] == original_total
+assert b["feeAssessment"]["timeFee"] == 0
 events = b["events"]
 customer = next(e for e in events if e["action"] == "customer_returned")
 assert customer["actor"] == "Nguyễn Minh An"

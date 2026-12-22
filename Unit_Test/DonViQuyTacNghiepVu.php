@@ -668,5 +668,14 @@ test(
     fn() => same(logisticsEarliestStart("PICKUP", 10000, 10000), 10000),
 );
 
+test(
+    "UT-EARLY-store-return",
+    fn() => same(logisticsEarliestStart("PICKUP", 10000, 1000, "AT_STORE"), 0),
+);
+test(
+    "UT-EARLY-doorstep-return-keeps-schedule",
+    fn() => same(logisticsEarliestStart("PICKUP", 10000, 1000, "AT_ADDRESS"), 10000),
+);
+
 echo "RESULT passed=$passed failed=$failed\n";
 exit($failed ? 1 : 0);

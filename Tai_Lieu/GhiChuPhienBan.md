@@ -169,8 +169,12 @@ sửa.
 
 ## Giao xe sớm tối đa hai tiếng
 
-Nhân viên được bắt đầu giao, gửi biên bản và khách xác nhận nhận xe từ thời điểm lịch hẹn trừ hai tiếng. Lịch và số tiền thuê gốc giữ nguyên. Thu hồi/trả xe không được tự bắt đầu sớm; trả sớm vẫn đi qua đề nghị đã duyệt. Giữ chặn xe chưa thu hồi, xe cần kiểm tra/bảo dưỡng, quyền người thực hiện và giờ cấm giao/nhận tận nơi.
+Nhân viên được bắt đầu giao, gửi biên bản và khách xác nhận nhận xe từ thời điểm lịch hẹn trừ hai tiếng. Lịch và số tiền thuê gốc giữ nguyên. Thu hồi tận nơi theo lịch đã duyệt; tại cửa hàng, nhân viên được phân công có thể tiếp nhận sớm khi khách đến và đơn đang thuê. Giữ chặn xe chưa thu hồi, xe cần kiểm tra/bảo dưỡng, quyền người thực hiện và giờ cấm giao/nhận tận nơi.
 
 ## Chọn ngày và giờ trả xe sớm
 
 Trong Chi tiết trạng thái của đơn đang thuê, khách thấy ngay phần chọn lịch trả xe với hai ô ngày và giờ riêng. Có thể chọn trả trước lịch thuê, gửi điều phối duyệt và sửa/rút khi đề nghị còn chờ. Lịch đã chọn hiển thị cùng địa chỉ để đối chiếu; sau khi duyệt, nhân viên nhận đúng lịch. Khoảng xử lý mặc định một giờ; khi sửa lịch đã có, giữ thời lượng xử lý cũ. Không tự thay đổi lịch thuê gốc hoặc tiền thuê đã chốt; vẫn kiểm tra thời điểm quá khứ và giờ phục vụ tận nơi ở backend.
+
+## Nhân viên tiếp nhận xe trả sớm tại cửa hàng
+
+Công việc thu hồi tại cửa hàng đã phân công được bắt đầu, lập biên bản và xác nhận trước giờ hẹn khi đơn đang thuê. Giữ nguyên kiểm tra quyền nhân viên, yêu cầu xử lý đề nghị đổi lịch còn chờ, tình trạng xe, ảnh và xác nhận của khách. Ghi nhận thời điểm trả thực tế để đối chiếu phí; lịch thuê và tiền thuê gốc không tự thay đổi. Công việc thu hồi tận nơi vẫn theo lịch đã duyệt và giờ phục vụ.

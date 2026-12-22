@@ -2,9 +2,17 @@
 declare(strict_types=1);
 
 // Delivery may start and complete up to two hours before the booked handover.
-// Pickup/return jobs retain their approved schedule.
-function logisticsEarliestStart(string $type, int $scheduledAt, int $pickupAt): int
-{
+// Store returns can be received early after a successful handover.
+// Doorstep collection retains its approved schedule.
+function logisticsEarliestStart(
+    string $type,
+    int $scheduledAt,
+    int $pickupAt,
+    string $mode = "AT_ADDRESS",
+): int {
+    if ($type === "PICKUP" && $mode === "AT_STORE") {
+        return 0;
+    }
     return $type === "DELIVERY" ? max($scheduledAt, $pickupAt) - 2 * 3600 : $scheduledAt;
 }
 
