@@ -139,3 +139,7 @@ triển khai; không coi kết quả CI đầu là thành công.
   680.000đ/ngày thuê 26 giờ: 680.000 + 56.667 = 736.667đ.
 - Bổ sung ca làm tròn tiền và giá xe máy, kiểm tra báo giá API cho hai loại xe
   và danh sách đầy đủ giờ trên trình duyệt.
+
+## 9. Danh mục xe trên trang chủ
+
+Trang chủ hiển thị toàn bộ danh mục công khai thay vì giới hạn tám xe đầu. Bộ lọc Tất cả/Ô tô/Xe máy lọc trực tiếp danh mục và có trạng thái lựa chọn. Xe đang thuê vẫn hiển thị với nhãn tương ứng; lịch trống và quyền đặt xe được backend kiểm tra theo thời gian chọn. Xe tạm ngừng/cần kiểm tra hoặc bảo dưỡng tiếp tục tuân theo quy tắc công khai hiện có.

@@ -38,6 +38,7 @@ for kind,rate in [('car',20000),('motorbike',10000)]:
  prepare_task(tid);op(w,'start',taskId=tid)
  def inspect(task,fuel):w.call('logistics',dict(operation='inspection',taskId=task,odometerKm=100,fuelPercent=fuel,conditionNote='Xe vận hành bình thường',accessoriesNote='Đủ chìa khóa và giấy tờ xe',damageNote='Không có'));w.photo(task)
  inspect(tid,80);op(w,'submit',taskId=tid);op(o,'customerConfirm',taskId=tid)
+ assert next(car for car in o.call('bootstrap')['catalog']['vehicles'] if car['id']==v['id'])['isRented'] is True
  now=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7)))
  for mode in ['AT_ADDRESS']:
   start=(now+datetime.timedelta(days=1)).replace(hour=23,minute=0);o.call('logistics',dict(operation='requestReturn',bookingId=bid,mode=mode,address='85 Trần Thái Tông, Cầu Giấy, Hà Nội',scheduledStart=start.strftime('%Y-%m-%dT%H:%M'),scheduledEnd=(start+datetime.timedelta(hours=1)).strftime('%Y-%m-%dT%H:%M')),422)
@@ -52,4 +53,5 @@ for kind,rate in [('car',20000),('motorbike',10000)]:
   sql(f"UPDATE logistics_tasks SET mode='AT_STORE' WHERE id={pt}")
  op(w,'start',taskId=pt);inspect(pt,40);op(w,'submit',taskId=pt,condition='READY');b=get();f=b['feeAssessment'];assert (f['chargedDays'],f['chargedHours'],f['timeFee'],f['fuelLoss'],f['fuelFee'],f['total'])==(1,2,700000,40,40*rate,700000+40*rate),f
  op(o,'customerConfirm',taskId=pt,expectedFeeTotal=f['total']);op(a,'balance',bookingId=bid,expectedAmount=q['totalAmount']-q['depositAmount']+f['total']);assert get()['status']=='completed'
+ assert next(car for car in o.call('bootstrap')['catalog']['vehicles'] if car['id']==v['id'])['isRented'] is False
  print('PASS POLICY-V2 '+kind+': 26h quote, night booking/return guard, versioned price/fuel, 26h late + full 40-point fuel loss, customer approval and settlement.',flush=True)

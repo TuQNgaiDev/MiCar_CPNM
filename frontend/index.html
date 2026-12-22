@@ -140,7 +140,7 @@
           <div>
             <h2 class="text-2xl font-bold text-neutral-900">Xe dành cho bạn</h2>
             <p class="text-sm text-neutral-600 mt-1">
-              Danh sách xe hiện đang mở nhận đơn.
+              Xe đang kinh doanh; chọn lịch để kiểm tra thời gian còn trống.
             </p>
           </div>
           <a
@@ -149,6 +149,11 @@
           >
             Xem tất cả →
           </a>
+        </div>
+        <div class="flex flex-wrap gap-2 mb-5" role="group" aria-label="Lọc loại xe trang chủ">
+          <button type="button" data-home-type="all" aria-pressed="true" class="px-4 py-2 rounded-lg border text-sm font-semibold border-[#10a352] bg-emerald-50 text-[#0d8a44]">Tất cả</button>
+          <button type="button" data-home-type="car" aria-pressed="false" class="px-4 py-2 rounded-lg border text-sm font-semibold border-neutral-200 bg-white text-neutral-600">Ô tô</button>
+          <button type="button" data-home-type="motorbike" aria-pressed="false" class="px-4 py-2 rounded-lg border text-sm font-semibold border-neutral-200 bg-white text-neutral-600">Xe máy</button>
         </div>
         <div
           id="featured-cars"
@@ -516,14 +521,21 @@
           });
         });
 
-        // Render 8 featured cars
+        // Filter the full active catalog; rented cars remain visible.
         const carsGrid = document.getElementById("featured-cars");
-        carsGrid.innerHTML =
-          MICAR_DATA.vehicles
-            .slice(0, 8)
-            .map((car) => MiCarUI.renderCarCard(car))
-            .join("") ||
-          '<p class="col-span-full py-8 text-neutral-500">Chưa có xe đang mở cho thuê. Vui lòng quay lại sau hoặc gửi yêu cầu liên hệ.</p>';
+        const homeFilters = [...document.querySelectorAll("[data-home-type]")];
+        const renderHomeCars = (type) => {
+          const cars = MICAR_DATA.vehicles.filter(car => type === "all" || (car.vehicleType || "car") === type);
+          carsGrid.innerHTML = cars.map(car => MiCarUI.renderCarCard(car)).join("") ||
+            '<p class="col-span-full py-8 text-neutral-500" role="status">Chưa có xe thuộc loại này đang mở cho thuê.</p>';
+          homeFilters.forEach(button => {
+            const selected = button.dataset.homeType === type;
+            button.setAttribute("aria-pressed", String(selected));
+            button.className = "px-4 py-2 rounded-lg border text-sm font-semibold " + (selected ? "border-[#10a352] bg-emerald-50 text-[#0d8a44]" : "border-neutral-200 bg-white text-neutral-600");
+          });
+        };
+        homeFilters.forEach(button => button.addEventListener("click", () => renderHomeCars(button.dataset.homeType)));
+        renderHomeCars("all");
 
         // Render cities
         const cityGrid = document.getElementById("city-grid");

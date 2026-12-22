@@ -16,11 +16,12 @@ function catalog(): array
         ),
     );
     $statistics = query(
-        "SELECT v.id,(SELECT count(*) FROM bookings b WHERE b.car_id=v.id AND b.status='completed') AS trips,(SELECT avg(r.rating) FROM reviews r WHERE r.car_id=v.id AND r.hidden=false) AS rating FROM vehicles v",
+        "SELECT v.id,EXISTS(SELECT 1 FROM bookings b WHERE b.car_id=v.id AND b.status='ongoing' AND COALESCE(b.data->>'returnedAt','')='') AS is_rented,(SELECT count(*) FROM bookings b WHERE b.car_id=v.id AND b.status='completed') AS trips,(SELECT avg(r.rating) FROM reviews r WHERE r.car_id=v.id AND r.hidden=false) AS rating FROM vehicles v",
     )->fetchAll(PDO::FETCH_ASSOC);
     $stats = array_column($statistics, null, "id");
     foreach ($catalog["vehicles"] as &$car) {
         $car["trips"] = (int) $stats[$car["id"]]["trips"];
+        $car["isRented"] = in_array($stats[$car["id"]]["is_rented"], [true, 1, "1", "t"], true);
         $car["rating"] = (float) ($stats[$car["id"]]["rating"] ?? 0);
         $car["reviews"] = [];
         $car["owner"]["completedTrips"] = $car["trips"];
